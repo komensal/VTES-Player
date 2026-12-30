@@ -854,7 +854,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.816 100816 Ghost-Eater (Action)
 - [x] 3.817 100817 Ghoul Escort (Retainer)
 - [x] 3.818 100818 Ghoul Messenger (Retainer)
-- [ ] 3.819 100819 Ghoul Retainer (Retainer)
+- [x] 3.819 100819 Ghoul Retainer (Retainer)
 - [x] 3.820 100820 Ghouled (Action Modifier)
 - [x] 3.821 100821 Ghouled Street Thug (Ally)
 - [x] 3.822 100822 The Ghouls of Plaza Morería (Ally)
@@ -4825,10 +4825,10 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7620.100813|Gear Up — verify ruling against engine: "'[nec] The card to retrieve must be announced when declaring the action. [LSJ 20010627]'" ([nec], [LSJ 20010627])
 - [ ] 7621.100814|Gemini's Mirror — verify ruling against engine: "Does not protect the minion's equipment, retainers, or any other cards on him. Just him and his blood. [LSJ 20031118]" ([LSJ 20031118])
 - [x] 7622.100817|Ghoul Escort — verify ruling against engine: "Cannot be used if blocked when leaving torpor, as no combat would happen. [ANK 20181122-1]" ([ANK 20181122-1])
-- [ ] 7623.100819|Ghoul Retainer — verify ruling against engine: "The 1 Damage is not inflicted at long range. [ANK 20210929]" ([ANK 20210929])
-- [ ] 7624.100819|Ghoul Retainer — verify ruling against engine: "The Ghoul is not the bearer of the weapon, the employer is (eg. using {100810|Garrote} does not allow the bearer to burn"
-- [ ] 7625.100819|Ghoul Retainer — verify ruling against engine: "The Ghoul uses weapon as if making the strike, including all side-effects (eg. {102208|Zip Gun}'s damage, {102169|Weighted"
-- [ ] 7626.100819|Ghoul Retainer — verify ruling against engine: "The Ghoul cannot play ammo cards (not even with a {101142|Magazine}), although it can benefit from ammo cards played by"
+- [x] 7623.100819|Ghoul Retainer — verify ruling against engine: "The 1 Damage is not inflicted at long range. [ANK 20210929]" ([ANK 20210929])
+- [x] 7624.100819|Ghoul Retainer — verify ruling against engine: "The Ghoul is not the bearer of the weapon, the employer is (eg. using {100810|Garrote} does not allow the bearer to burn"
+- [x] 7625.100819|Ghoul Retainer — verify ruling against engine: "The Ghoul uses weapon as if making the strike, including all side-effects (eg. {102208|Zip Gun}'s damage, {102169|Weighted"
+- [x] 7626.100819|Ghoul Retainer — verify ruling against engine: "The Ghoul cannot play ammo cards (not even with a {101142|Magazine}), although it can benefit from ammo cards played by"
 - [x] 7627.100820|Ghouled — verify ruling against engine: "The ally is recruited as a mortal and changed to a ghoul afterwards (eg. {101904|Sunset Strip, Hollywood} can be used"
 - [x] 7628.100820|Ghouled — verify ruling against engine: "Goes to the ash heap when played, if it has been removed when the action succeeds, it has no effect. [ANK 20220805]" ([ANK 20220805])
 - [ ] 7629.100823|Gianna di Canneto — verify ruling against engine: "She can use her ability to burn an equipment an opponent has commited to use as a strike (eg. by using the maneuver of"
@@ -4993,7 +4993,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7788.101019|Jake Washington — verify ruling against engine: "His "starting life amount" is 1 ({102087|Vagabond Mystic} cannot give hime more life). [LSJ 20030520-2]" ([LSJ 20030520-2])
 - [ ] 7789.101020|Jar of Skin Eaters — verify ruling against engine: "Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]" ([ANK 20190203])
 - [ ] 7790.101020|Jar of Skin Eaters — verify ruling against engine: "Using the Jar action does not force the minion to strike with it if he is blocked. [LSJ 19971215]" ([LSJ 19971215])
-- [ ] 7791.101020|Jar of Skin Eaters — verify ruling against engine: "'{100819|Ghoul Retainer} is not the bearer so he can use the Jar even if it has no counter on it. [ANK 20171003]'" ([ANK 20171003])
+- [x] 7791.101020|Jar of Skin Eaters — verify ruling against engine: "'{100819|Ghoul Retainer} is not the bearer so he can use the Jar even if it has no counter on it. [ANK 20171003]'" ([ANK 20171003])
 - [ ] 7792.101020|Jar of Skin Eaters — verify ruling against engine: "'When used as a strike, it does not burn if combat ends before it resolves (eg. if the opponent uses a "strike: combat"
 - [x] 7793.101021|Jar the Soul — verify ruling against engine: "'Does not damage vampires: an empty vampire will simply attempt to burn blood and fail. [TOM 19951212-2]'" ([TOM 19951212-2])
 - [x] 7794.101021|Jar the Soul — verify ruling against engine: ""[SER] If it burns an ally as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}).\" ([SER])

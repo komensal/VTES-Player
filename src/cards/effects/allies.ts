@@ -290,6 +290,45 @@ function duma(spec: CardSpec): CardHandler {
   };
 }
 
+/** "During the initial strike resolution each round, the Ghoul Retainer
+ *  inflicts 1 damage or may use a weapon not used by the employing minion
+ *  (or another retainer) that round." The 1 damage is close range only
+ *  [ANK 20210929]; a weapon keeps its own range.
+ *  docs/ghoul-retainer-design.md */
+function ghoul(spec: CardSpec): CardHandler {
+  const base = compileSpec(spec);
+  type Wield = { card: string; action: string; target?: string; label: string };
+  return {
+    ...base,
+    retainerHookAtLongRange: true,
+    onRetainerStrikeResolution(entry, owner, victim, ops) {
+      const bearer = owner.minion;
+      if (!bearer) return false;
+      const weapons = ops.retainerWeaponStrikes(bearer);
+      if (weapons.length === 0) return false;
+      ops.raiseChoice({ seat: controllerOf(entry, owner), cardName: spec.name, cardId: entry.card.id, key: "wield", params: { victim, bearer, weapons: JSON.stringify(weapons) }, optional: false });
+      return true;
+    },
+    choiceOptions(frame, state) {
+      const cf = state.frames.find((f) => f.kind === "combat");
+      if (cf?.kind !== "combat") return [];
+      const used = cf.retainerWeapons?.round === cf.round ? cf.retainerWeapons.cards : [];
+      const weapons = (JSON.parse(frame.params["weapons"]!) as Wield[]).filter((w) => !used.includes(w.card));
+      return [
+        cf.range === "close"
+          ? answer(spec.name, frame.cardId, "wield", "damage", `${spec.name}: 1 damage`, { do: "damage" })
+          : answer(spec.name, frame.cardId, "wield", "nothing", `${spec.name}: do nothing`, { do: "nothing" }),
+        ...weapons.map((w) => answer(spec.name, frame.cardId, "wield", `${w.card}:${w.action}${w.target ? `:${w.target}` : ""}`, `${spec.name}: ${w.label}`,
+          { do: "weapon", card: w.card, action: w.action, ...(w.target ? { target: w.target } : {}) })),
+      ];
+    },
+    applyChoice(frame, choice, ops) {
+      if (choice.params["do"] === "damage") ops.retainerDamage(frame.params["victim"]!, 1);
+      else if (choice.params["do"] === "weapon") ops.retainerUseWeapon(frame.params["bearer"]!, choice.params["card"]!, choice.params["action"]!, choice.params["target"]);
+    },
+  };
+}
+
 /** "During your unlock phase, if you control fewer copies of Emerald
  *  Legionnaire than ready unique Harbinger of Skulls, you can remove 7 cards
  *  in your ash heap from the game to move an Emerald Legionnaire from your ash
@@ -488,6 +527,7 @@ export function allyHandlers(specByName: (name: string) => CardSpec, isDisciplin
     ["Reanimated Corpse", corpse],
     ["Camarilla Vitae Slave", vitaeSlave],
     ["Duma Rafiki", duma],
+    ["Ghoul Retainer", ghoul],
     ["Emerald Legionnaire", legionnaire],
     ["Caiaphas Smith", caiaphas],
     ["Informant", informant],

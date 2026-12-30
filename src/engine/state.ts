@@ -6172,6 +6172,16 @@ export interface CombatFrame {
    *  restriction on the defender, gated where strikes are OFFERED so it
    *  needs no second check at resolution. Keyed by the barred side. */
   cannotStrikeRound?: { acting: boolean; opposing: boolean };
+  /** Weapons a retainer used this round (Ghoul Retainer): neither the
+   *  employer nor another retainer may use them until the next round.
+   *  docs/ghoul-retainer-design.md */
+  retainerWeapons?: { round: number; cards: CardInstanceId[] };
+  /** Set while a retainer is asking or using a weapon: restrictions that
+   *  bind "the bearer" do not bind it [ANK 20171003]. */
+  retainerWielding?: boolean;
+  /** The weapon use being resolved right now; set only inside
+   *  `resolveStrikes(cf, "retainer")`. */
+  retainerStrike?: { side: "acting" | "opposing"; strike: Strike };
   /** "…strikes and damage from retainers have no effect on this vampire"
    *  (Eyes of Blades [AUS][CEL]) — this round, keyed by the protected side. */
   retainerImmuneRound?: { acting: boolean; opposing: boolean };

@@ -1323,6 +1323,10 @@ export interface EngineOps {
   commitDiablerie(diablerist: MinionId, victim: MinionId): void;
   /** Burn life from a retainer; at 0 life the retainer is burned (p. 22). */
   retainerDamage(minion: MinionId, amount: number): void;
+  /** Ghoul Retainer: its employer's weapons it may use now, and using one.
+   *  docs/ghoul-retainer-design.md */
+  retainerWeaponStrikes(minion: MinionId): { card: CardInstanceId; action: string; target?: string; label: string }[];
+  retainerUseWeapon(minion: MinionId, card: CardInstanceId, action: string, target?: string): void;
   equipFromHand(seat: SeatId, cardId: CardInstanceId, bearer: MinionId): void;
   /** Unlock one minion the way the unlock phase does (sink, surcharge,
    *  disease) — for a choice answered after the sweep. */
@@ -3046,6 +3050,9 @@ export interface CardHandler {
   ): void;
   /** A retainer whose strike-resolution damage is a choice (Duma Rafiki).
    *  Return true to replace the printed damage. */
+  /** The hook also runs at long range (a retainer that may use a ranged
+   *  weapon there). */
+  retainerHookAtLongRange?: boolean;
   onRetainerStrikeResolution?(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, victim: MinionId, ops: EngineOps): boolean;
   /** What this version adds to the printed blood cost (Redcap Wilder). */
   /** A price change that depends on who plays it. */

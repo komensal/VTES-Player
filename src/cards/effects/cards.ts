@@ -23718,12 +23718,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Ghoul Retainer [100819] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Ghoul Retainer [100819] — the weapon use is a bespoke hook in
+    // allies.ts; docs/ghoul-retainer-design.md
     krcgId: 100819,
     name: "Ghoul Retainer",
     cardType: "retainer",
     bloodCost: 0,
     poolCost: 2,
+    permanent: { where: "bearer", statics: { combatRoundDamage: { amount: 1, ranged: false } }, tags: ["retainer", "ghoul"] },
     usable: [],
     modes: [
       { level: "basic", discipline: null, retainerLife: 2, effects: [] }

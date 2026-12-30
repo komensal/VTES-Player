@@ -7800,7 +7800,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
               // fallback. If the minion has no melee weapon there is no
               // legal strike option, so the card is not offered.
               for (const p of m.attached) {
-                if (!p.tags.includes("weapon") || !p.tags.includes("melee")) continue;
+                if (!p.tags.includes("weapon") || !p.tags.includes("melee") || usedByRetainer(cf, p.card.id)) continue;
                 if (cannotUseEquipmentEntry(m, p, ctx.registry[p.card.name]?.isEquipment === true)) continue;
                 options.push(makeOption(spec, card, m, mode, { weapon: p.card.id }));
               }
@@ -7813,14 +7813,14 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             const sa = mode.effects.find((x) => x.kind === "strikeAttachToVictim");
             if (sa?.kind === "strikeAttachToVictim" && sa.orMeleeWeapon) {
               for (const p of m.attached) {
-                if (!p.tags.includes("weapon") || !p.tags.includes("melee")) continue;
+                if (!p.tags.includes("weapon") || !p.tags.includes("melee") || usedByRetainer(cf, p.card.id)) continue;
                 if (cannotUseEquipmentEntry(m, p, ctx.registry[p.card.name]?.isEquipment === true)) continue;
                 options.push(makeOption(spec, card, m, mode, { weapon: p.card.id }));
               }
             }
             if (hb?.kind === "strikeHandBonus" && hb.orMeleeWeapon) {
               for (const p of m.attached) {
-                if (!p.tags.includes("weapon") || !p.tags.includes("melee")) continue;
+                if (!p.tags.includes("weapon") || !p.tags.includes("melee") || usedByRetainer(cf, p.card.id)) continue;
                 if (cannotUseEquipmentEntry(m, p, ctx.registry[p.card.name]?.isEquipment === true)) continue;
                 options.push(
                   makeOption(spec, card, m, mode, { weapon: p.card.id }),
@@ -7835,7 +7835,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             const sd = mode.effects.find((x) => x.kind === "strikeDamage");
             if (sd?.kind === "strikeDamage" && sd.orRangedWeapon) {
               for (const p of m.attached) {
-                if (!p.tags.includes("weapon") || p.tags.includes("melee")) continue;
+                if (!p.tags.includes("weapon") || p.tags.includes("melee") || usedByRetainer(cf, p.card.id)) continue;
                 if (cannotUseEquipmentEntry(m, p, ctx.registry[p.card.name]?.isEquipment === true)) continue;
                 options.push(makeOption(spec, card, m, mode, { weapon: p.card.id }));
               }
@@ -17417,7 +17417,9 @@ function addWeaponAbilities(spec: CardSpec, handler: CardHandler): void {
         if (w.usableOnce === "round" && cf.usedThisRound.includes(entry.card.id)) return [];
         // "The bearer may use this weapon ONLY IF IT HAS A BLOOD ON IT"
         // (Jar of Skin Eaters).
-        if (w.requiresBloodOnCard && (entry.counters ?? 0) < 1) return [];
+        // A retainer is not the bearer, so the gate does not bind it
+        // [ANK 20171003].
+        if (w.requiresBloodOnCard && !cf.retainerWielding && (entry.counters ?? 0) < 1) return [];
         // "NOT USABLE AGAINST a vampire with Celerity, an ally, or a
         // retainer" (Waxen Poetica) — read from the opposing minion, and
         // a gate on the option rather than a fizzle, so the bearer is
@@ -17686,6 +17688,11 @@ function addWeaponAbilities(spec: CardSpec, handler: CardHandler): void {
       priorUse?.(entry, owner, choice, ops);
     };
   }
+}
+
+/** A weapon a retainer used this round cannot be used by its employer. */
+function usedByRetainer(cf: { round: number; retainerWeapons?: { round: number; cards: string[] } }, card: string): boolean {
+  return cf.retainerWeapons?.round === cf.round && cf.retainerWeapons.cards.includes(card);
 }
 
 /** Shared option enumeration for the three "bring a permanent resource

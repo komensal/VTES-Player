@@ -4152,6 +4152,119 @@ export class VtesEngine implements EngineOps {
     });
   }
 
+  /** The strikes a retainer may make with its employer's weapons (Ghoul
+   *  Retainer): each weapon's own strike options, asked as if the employer
+   *  were choosing a strike, minus weapons already used this round.
+   *  docs/ghoul-retainer-design.md */
+  retainerWeaponStrikes(minion: MinionId): { card: CardInstanceId; action: string; target?: string; label: string }[] {
+    const cf = this.combatFrame();
+    const bearer = findMinion(this.state, minion);
+    if (!cf || !bearer) return [];
+    const side = this.sideOf(cf, minion);
+    const used = new Set<CardInstanceId>(cf.retainerWeapons?.round === cf.round ? cf.retainerWeapons.cards : []);
+    const own = cf.strikes[side]?.weaponCard;
+    if (own) used.add(own);
+    const committed = cf.committedStrike[side];
+    if (committed !== null) used.add(committed);
+    const out: { card: CardInstanceId; action: string; target?: string; label: string }[] = [];
+    this.asIfStriking(cf, side, () => {
+      for (const p of bearer.attached) {
+        if (!p.tags.includes("weapon") || used.has(p.card.id)) continue;
+        const handler = this.registry[p.card.name];
+        if (!handler?.abilityOptions || cannotUseEquipmentEntry(bearer, p, handler.isEquipment === true)) continue;
+        for (const o of handler.abilityOptions(p, { seat: bearer.controller, minion }, this.strikeContext(bearer.controller))) {
+          if (o.kind !== "useAbility") continue;
+          const action = o.params["action"] ?? "";
+          if (!["strike", "altStrike", "destroy", "burnLife"].includes(action)) continue;
+          const target = o.params["target"];
+          out.push({ card: p.card.id, action, label: o.label, ...(target !== undefined ? { target } : {}) });
+        }
+      }
+    });
+    return out;
+  }
+
+  /** The retainer uses the weapon: build its strike through the weapon's own
+   *  handler (so uses, costs and riders are the weapon's), then resolve only
+   *  that, as retainer damage. Not a strike: no additional strike, press or
+   *  maneuver comes of it. */
+  retainerUseWeapon(minion: MinionId, card: CardInstanceId, action: string, target?: string): void {
+    const cf = this.combatFrame();
+    const bearer = findMinion(this.state, minion);
+    const entry = bearer?.attached.find((p) => p.card.id === card);
+    if (!cf || !bearer || !entry) return;
+    const side = this.sideOf(cf, minion);
+    const built: { strike: Strike | null } = { strike: null };
+    this.asIfStriking(cf, side, () => {
+      this.registry[entry.card.name]?.useAbility?.(
+        entry,
+        { seat: bearer.controller, minion },
+        { id: "", kind: "useAbility", label: "", source: card, params: { action, ...(target !== undefined ? { target } : {}) } },
+        this,
+      );
+      built.strike = cf.strikes[side];
+    });
+    if (!built.strike) return;
+    if (cf.retainerWeapons?.round !== cf.round) cf.retainerWeapons = { round: cf.round, cards: [] };
+    cf.retainerWeapons.cards.push(card);
+    cf.retainerStrike = { side, strike: built.strike };
+    this.resolveStrikes(cf, "retainer");
+    delete cf.retainerStrike;
+  }
+
+  /** Runs `fn` with `side` in the position of choosing its strike, then puts
+   *  back every field a strike choice can touch. */
+  private asIfStriking(cf: CombatFrame, side: "acting" | "opposing", fn: () => void): void {
+    const other = otherCombatSide(side);
+    const saved = {
+      strikes: { ...cf.strikes },
+      committed: { ...cf.committedStrike },
+      additional: { ...cf.additionalStrikes },
+      optional: cf.optionalAdditionalStrike ? { ...cf.optionalAdditionalStrike } : undefined,
+      strikeRound: cf.strikeRound,
+      handOnly: cf.handStrikesOnly,
+      cannot: cf.cannotStrikeRound,
+    };
+    cf.strikes[side] = null;
+    cf.strikes[other] = { ...HAND_STRIKE, damage: 0, declined: true };
+    cf.committedStrike[side] = null;
+    cf.strikeRound = "normal";
+    cf.handStrikesOnly = false;
+    delete cf.cannotStrikeRound;
+    cf.retainerWielding = true;
+    try {
+      fn();
+    } finally {
+      delete cf.retainerWielding;
+      cf.strikes = saved.strikes;
+      cf.committedStrike = saved.committed;
+      cf.additionalStrikes = saved.additional;
+      if (saved.optional) cf.optionalAdditionalStrike = saved.optional;
+      else delete cf.optionalAdditionalStrike;
+      cf.strikeRound = saved.strikeRound;
+      if (saved.handOnly === undefined) delete (cf as { handStrikesOnly?: boolean }).handStrikesOnly;
+      else cf.handStrikesOnly = saved.handOnly;
+      if (saved.cannot) cf.cannotStrikeRound = saved.cannot;
+    }
+  }
+
+  private strikeContext(seat: SeatId): PlayContext {
+    const blockAttempt = this.blockAttempt();
+    return {
+      state: this.state,
+      seat,
+      turnSeat: this.turnSeat(),
+      window: "combat.chooseStrike",
+      action: this.action(),
+      blockAttempt,
+      inBlockAttempt: blockAttempt !== null,
+      combat: this.combatFrame(),
+      pendingCard: null,
+      referendum: this.referendumFrame(),
+      registry: this.registry,
+    };
+  }
+
   /** Damage a retainer inflicts at strike resolution: environmental, from no
    *  minion (p. 31). */
   retainerDamage(minion: MinionId, amount: number): void {
@@ -10129,7 +10242,12 @@ export class VtesEngine implements EngineOps {
    *   the damage-resolution drain, which is the only moment the engine
    *   knows whether the second striker survived.
    */
-  private resolveStrikes(cf: CombatFrame, phase: "both" | "first" | "second" = "both"): void {
+  private resolveStrikes(cf: CombatFrame, phase: "both" | "first" | "second" | "retainer" = "both"): void {
+    // A retainer using a weapon (Ghoul Retainer) is NOT a strike: only the
+    // weapon's effects run, the damage comes from the retainer, and nothing
+    // that answers a strike (dodge, the round's tail) applies.
+    // docs/ghoul-retainer-design.md
+    const retainer = phase === "retainer" ? cf.retainerStrike : undefined;
     // Dog Pack arriving AFTER a combat-ends strike was declared makes that
     // strike have no effect [ANK 20190412]. Declaration is not a waiver of
     // the live restriction: resolve it as the ordinary declined no-strike.
@@ -10144,8 +10262,8 @@ export class VtesEngine implements EngineOps {
     }
     // In an additional sub-round only the minions with additional strikes
     // strike (p. 32) — a non-striker's `strikes[side]` stays null.
-    const sa = cf.strikes.acting;
-    const so = cf.strikes.opposing;
+    const sa = retainer ? (retainer.side === "acting" ? retainer.strike : null) : cf.strikes.acting;
+    const so = retainer ? (retainer.side === "opposing" ? retainer.strike : null) : cf.strikes.opposing;
     if (phase === "both" && cf.strikeRound === "normal" && (!sa || !so)) {
       throw new Error("strikes not both chosen");
     }
@@ -10174,6 +10292,7 @@ export class VtesEngine implements EngineOps {
     }
     const resolves = (side: "acting" | "opposing"): boolean =>
       phase === "both" ||
+      retainer?.side === side ||
       (phase === "first" ? side !== cf.pendingSecondStrike : side === cf.pendingSecondStrike);
 
     // "Even if the strike is dodged, burn any electronic equipment on
@@ -10190,7 +10309,7 @@ export class VtesEngine implements EngineOps {
 
     // "Combat ends" strikes resolve first of all — before first strike
     // and before any damage (p. 33); End of Round still runs (p. 32).
-    if (sa?.combatEnds || so?.combatEnds) {
+    if (!retainer && (sa?.combatEnds || so?.combatEnds)) {
       // Superior Sleeping Mind prohibits unlocks for the whole action,
       // including its combat; the combat-ends strike itself still works.
       const unlockAllowed = !this.action()?.noUnlock;
@@ -10323,7 +10442,9 @@ export class VtesEngine implements EngineOps {
     // only; weapon strikes hit for fixed damage, at any range when
     // ranged (p. 30, p. 33). Resolution is simultaneous (p. 30);
     // prevention and mending run acting-minion-first (p. 29).
-    const strengthOf = (side: "acting" | "opposing"): number => this.strikeStrength(cf, side);
+    // "Ghoul with 2 life. 1 strength." — a retainer's weapon use is measured
+    // off the retainer, never the employer.
+    const strengthOf = (side: "acting" | "opposing"): number => (retainer ? 1 : this.strikeStrength(cf, side));
     // Resolve both simultaneous strikes before removing an ally, so that
     // an ally burned by a strike still delivers its simultaneous strike.
     const incapacitations: Array<{ victim: MinionId; source: MinionId }> = [];
@@ -10340,7 +10461,7 @@ export class VtesEngine implements EngineOps {
       // [obe]) — a dodge cannot stop it [LSJ 20011210-2]; damage still lands
       // and can be prevented as normal [LSJ 20011210-3].
       if (strike.endsCombatAfterStrike) cf.combatEndsAfterDamage = true;
-      const victimStrike = from === "acting" ? cf.strikes.opposing : cf.strikes.acting;
+      const victimStrike = retainer ? null : from === "acting" ? cf.strikes.opposing : cf.strikes.acting;
       const victim = from === "acting" ? cf.opposing : cf.acting;
       const source = from === "acting" ? cf.acting : cf.opposing;
       // EITHER COMBATANT CAN BE GONE BY NOW. Strikes are chosen in one
@@ -10358,7 +10479,7 @@ export class VtesEngine implements EngineOps {
       if (strike.moveToVictim && strike.weaponCard && cf.range === "close") this.moveStrikeCard(strike.weaponCard, source, victim);
       if (strike.parry !== undefined) return;
       const mirrored = from === "acting" ? "opposing" : "acting";
-      if (cf.coinMirror?.[mirrored]) {
+      if (!retainer && cf.coinMirror?.[mirrored]) {
         const tails = this.randomIndex(2) === 1;
         this.emit({ type: "CoinFlipped", minion: victim, tails });
         if (!tails) cf.coinMirror[mirrored] = false;
@@ -10392,13 +10513,13 @@ export class VtesEngine implements EngineOps {
         }
         return;
       }
-      if (cf.silencedStrike?.side === from && cf.silencedStrike.round === cf.round) return;
+      if (!retainer && cf.silencedStrike?.side === from && cf.silencedStrike.round === cf.round) return;
       // "Combat ends immediately after this strike resolves, unless it is
       // dodged" (Autonomic Mastery [DOM]) — the dodge returned above, so a
       // strike that gets here was not dodged. Its (zero) damage is still
       // resolved first; `damageResolution` ends the combat afterwards.
       if (strike.endsCombatUnlessDodged) cf.combatEndsAfterDamage = true;
-      if (strike.pressOnUndodged && cf.range === "close" && !cf.usedThisCombat.includes(`hook:${strike.weaponCard}`)) {
+      if (!retainer && strike.pressOnUndodged && cf.range === "close" && !cf.usedThisCombat.includes(`hook:${strike.weaponCard}`)) {
         cf.usedThisCombat.push(`hook:${strike.weaponCard}`);
         cf.pressesContinueRound ??= { acting: 0, opposing: 0 };
         cf.pressesContinueRound[from] += 1;
@@ -10608,7 +10729,7 @@ export class VtesEngine implements EngineOps {
       // that resolves in a LATER step (first strike) is not [LSJ 20040928].
       const foeSideNow = from === "acting" ? "opposing" : "acting";
       const foeStrikeNow = from === "acting" ? so : sa;
-      if (strike.source === "weapon" &&
+      if (!retainer && strike.source === "weapon" &&
           (cf.weaponDamageNullified[from] || cf.weaponDamageNullifiedCombat?.[from] ||
             (foeStrikeNow?.nullifyFoeWeapons === true && !foeStrikeNow.dodge && resolves(foeSideNow)))) return;
       let amount: number;
@@ -10628,8 +10749,8 @@ export class VtesEngine implements EngineOps {
         if (cf.range !== "close" && !strike.ranged) return;
         amount = strengthOf(from) + strike.handBonus;
         if (strike.perCounterDamage && strike.weaponCard) amount += this.findEntry(strike.weaponCard)?.counters ?? 0;
-        if (strike.source === "hand" || strike.handStrike) amount += cf.handStrikeDamageBonus?.[from] ?? 0;
-        amount += cf.strikeDamageBonus?.[from] ?? 0;
+        if (!retainer && (strike.source === "hand" || strike.handStrike)) amount += cf.handStrikeDamageBonus?.[from] ?? 0;
+        if (!retainer) amount += cf.strikeDamageBonus?.[from] ?? 0;
         // "…will be strike: HAND STRIKE AT +N DAMAGE" (Haymaker) — the
         // bonus rides the round, not the Strike, because the card forces
         // the strike rather than declaring one.
@@ -10641,7 +10762,7 @@ export class VtesEngine implements EngineOps {
       // "+N damage with melee weapons / with guns" (a vampire's own text).
       if (amount > 0 && strike.source === "weapon" && strike.weaponCard !== undefined) {
         const tags = this.findEntry(strike.weaponCard)?.tags ?? [];
-        for (const p of findMinion(this.state, source)?.attached ?? []) {
+        for (const p of retainer ? [] : findMinion(this.state, source)?.attached ?? []) {
           for (const b of p.statics.weaponDamageBonus ?? []) {
             if (b.melee && !tags.includes("melee")) continue;
             if (b.gun && !tags.includes("gun")) continue;
@@ -10662,7 +10783,7 @@ export class VtesEngine implements EngineOps {
         }
         // "The chosen minions inflict +1 damage with melee weapons"
         // (Blessing of the Name) — a seat-level card, so not attached.
-        if (tags.includes("melee")) {
+        if (!retainer && tags.includes("melee")) {
           for (const s of this.state.seats) {
             for (const p of s.permanents) {
               if (p.chosenMinions?.includes(source)) amount += p.statics.chosenMeleeDamage ?? 0;
@@ -10674,7 +10795,7 @@ export class VtesEngine implements EngineOps {
       // +N damage" (Increased Strength) applies to the strike card's
       // discipline requirement, not to the minion's strength or ordinary
       // hand strikes.
-      const potenceBonus = cf.potenceStrikeDamageBonus?.[from] ?? 0;
+      const potenceBonus = retainer ? 0 : cf.potenceStrikeDamageBonus?.[from] ?? 0;
       if (
         amount > 0 &&
         potenceBonus > 0 &&
@@ -10710,14 +10831,14 @@ export class VtesEngine implements EngineOps {
       // that already got through. [RTR 19960221]: adding damage to a
       // strike that deals none has no effect, which the `amount > 0` gate
       // below already is. docs/aim-design.md §3
-      amount += cf.aimStrikeBonus?.[from] ?? 0;
+      if (!retainer) amount += cf.aimStrikeBonus?.[from] ?? 0;
       // "If more than N damage is INFLICTED with this strike, ignore the
       // excess" (Quick Jab). Applied here, after every bonus and BEFORE
       // the packet exists, which is [LSJ 20071117]: *"only one damage is
       // inflicted means only one damage needs be prevented"* — a cap
       // applied at prevention time would leave two points to prevent.
       if (strike.capDamage !== undefined) amount = Math.min(amount, strike.capDamage);
-      const waitingForAggravatedStrike = cf.nextHandOrMeleeStrikeAggravated?.[from] ?? false;
+      const waitingForAggravatedStrike = !retainer && (cf.nextHandOrMeleeStrikeAggravated?.[from] ?? false);
       const qualifyingStrike =
         strike.source === "hand" ||
         strike.handStrike === true ||
@@ -10733,7 +10854,7 @@ export class VtesEngine implements EngineOps {
       // pending damage packet so the damage-resolution prevention window
       // can answer it (Martyr's Resilience: "minion or retainer in combat").
       // docs/retainer-damage-prevention-design.md
-      const aimed = cf.retainerAim?.[from];
+      const aimed = retainer ? undefined : cf.retainerAim?.[from];
       if (aimed && amount > 0 && findMinion(this.state, victim)?.attached.some((p) => p.card.id === aimed)) {
         delete cf.retainerAim![from];
         cf.pendingDamage.push({
@@ -10754,7 +10875,7 @@ export class VtesEngine implements EngineOps {
       if (amount > 0) {
         const struck = findMinion(this.state, victim);
         for (const p of findMinion(this.state, source)?.attached ?? []) {
-          for (const b of p.statics.strikeBonus ?? []) {
+          for (const b of retainer ? [] : p.statics.strikeBonus ?? []) {
             if (b.vsNonMortalAlly && !(struck?.kind === "ally" && !minionHasTag(struck, "mortal"))) continue;
             if (b.requiresDiscipline && !(strike.source === "card" && strike.name &&
                 cardRequiresDiscipline(this.registry, strike.name, b.requiresDiscipline))) continue;
@@ -10831,7 +10952,7 @@ export class VtesEngine implements EngineOps {
       // and prevention afterwards does not take it back. The rider is
       // SPENT, so a second strike in the same round pays nothing more —
       // the card says "an optional press", singular.
-      const pid = cf.pressIfDamaged;
+      const pid = retainer ? undefined : cf.pressIfDamaged;
       if (pid?.length) {
         const idx = pid.findIndex((r) => r.minion === victim && r.round === cf.round);
         if (idx >= 0) {
@@ -10869,7 +10990,7 @@ export class VtesEngine implements EngineOps {
       // round, the opposing minion cannot press / use additional strikes
       // THAT ROUND" (Sympathetic Agony). Fired at infliction because
       // "successfully inflicted" is this moment.
-      const bar = cf.pressBarIfDamaged?.find(
+      const bar = retainer ? undefined : cf.pressBarIfDamaged?.find(
         (r) => r.minion === victim && r.round === cf.round,
       );
       if (bar) {
@@ -10910,16 +11031,34 @@ export class VtesEngine implements EngineOps {
     // dodge still cancels a first strike's effects (p. 33).
     // Reported before any damage (Creep Show: "when a minion opposing this
     // vampire in combat DODGES").
-    if (sa && resolves("acting")) this.notifyStrikeResolved(cf, "acting", sa);
-    if (so && resolves("opposing")) this.notifyStrikeResolved(cf, "opposing", so);
+    if (!retainer && sa && resolves("acting")) this.notifyStrikeResolved(cf, "acting", sa);
+    if (!retainer && so && resolves("opposing")) this.notifyStrikeResolved(cf, "opposing", so);
     for (const from of ["acting", "opposing"] as const) {
       const s = from === "acting" ? sa : so;
       if (s?.parry !== undefined && resolves(from)) {
         (cf.parries ??= []).push({ minion: cf[from], amount: s.parry, round: cf.round });
       }
     }
+    const packetsBefore = cf.pendingDamage.length;
     if (resolves("opposing")) inflict("opposing", so);
     if (resolves("acting")) inflict("acting", sa);
+    if (retainer) {
+      // Environmental, with the retainer as its source [ANK 20180612].
+      for (const d of cf.pendingDamage.slice(packetsBefore)) {
+        d.source = null;
+        d.fromRetainer = true;
+        delete d.fromStrike;
+        delete d.fromHandStrike;
+        delete d.fromMeleeWeaponStrike;
+      }
+      // "Combat ends" from a weapon: the combat ends after the damage of
+      // this strike resolution.
+      if (retainer.strike.combatEnds) {
+        const me = findMinion(this.state, cf[retainer.side]);
+        const foe = findMinion(this.state, cf[otherCombatSide(retainer.side)]);
+        if (me && foe && !combatEndsBarred(me, foe)) cf.combatEndsAfterDamage = true;
+      }
+    }
     for (const s of steals) this.emit({ type: "BloodBurned", minion: s.victim, amount: s.amount });
     for (const s of steals) {
       this.emit({ type: "BloodGained", minion: s.source, amount: s.amount });
@@ -10936,8 +11075,8 @@ export class VtesEngine implements EngineOps {
       if (s?.sharedDamage && resolves(from)) this.shareStrikeDamage(cf, from, s);
       if (s?.retainerDamage && resolves(from)) this.damageFoeRetainers(cf, from, s);
     }
-    if (phase !== "first" && cf.strikeRound === "normal") this.siphonDarkness(cf);
-    if (phase !== "first" && cf.strikeRound === "normal") {
+    if (phase !== "first" && !retainer && cf.strikeRound === "normal") this.siphonDarkness(cf);
+    if (phase !== "first" && !retainer && cf.strikeRound === "normal") {
       for (const d of cf.resolutionDamage ?? []) {
         if ((d.round !== undefined && d.round !== cf.round) || (d.closeOnly && cf.range !== "close") || !findMinion(this.state, d.victim)) continue;
         this.pushPendingDamage(cf, { minion: d.victim, amount: d.amount, source: null, aggravated: false });
@@ -10978,7 +11117,7 @@ export class VtesEngine implements EngineOps {
       // (docs/weapon-riders-design.md §2), bought from a card. Committing
       // the strike is what "only usable to strike with this gun" means,
       // and it is the .44 ruling the engine has held all along.
-      if (load.additionalStrikeSelf && load.additionalStrikeRound !== cf.round) {
+      if (!retainer && load.additionalStrikeSelf && load.additionalStrikeRound !== cf.round) {
         load.additionalStrikeRound = cf.round;
         const bearer = from === "acting" ? cf.acting : cf.opposing;
         if (findMinion(this.state, bearer)) {
@@ -11095,7 +11234,7 @@ export class VtesEngine implements EngineOps {
     // and "each round" damage. Deliberately skipped while a first strike
     // is resolving on its own: the round is not over, and every one of
     // these is "each round", not "each strike".
-    if (phase === "first") {
+    if (phase === "first" || retainer) {
       cf.pendingDamage.sort((a, b) => {
         if (a.minion !== b.minion) {
           return a.minion === cf.acting ? -1 : b.minion === cf.acting ? 1 : 0;
@@ -11138,10 +11277,13 @@ export class VtesEngine implements EngineOps {
       for (const p of [...bearer.attached]) {
         const crd = p.statics.combatRoundDamage;
         if (!crd) continue;
-        if (cf.range === "long" && !crd.ranged) continue;
+        const hook = this.registry[p.card.name];
+        const outOfRange = cf.range === "long" && !crd.ranged;
+        if (outOfRange && !hook?.retainerHookAtLongRange) continue;
         if (crd.onlyVsActing && victim !== cf.acting) continue;
         // A retainer with a choice of what to do (Duma Rafiki).
-        if (this.registry[p.card.name]?.onRetainerStrikeResolution?.(p, { seat: bearer.controller, minion: bearer.id }, victim, this)) continue;
+        if (hook?.onRetainerStrikeResolution?.(p, { seat: bearer.controller, minion: bearer.id }, victim, this)) continue;
+        if (outOfRange) continue;
         this.pushPendingDamage(cf, {
           minion: victim,
           amount: crd.amount,
@@ -19589,6 +19731,11 @@ export class VtesEngine implements EngineOps {
           // card they would be using (Powder of Rigidity, §4).
           if (this.bannedInCombat(m.id, p.card.name)) continue;
           if (cannotUseEquipmentEntry(m, p, h?.isEquipment === true)) continue;
+          // A weapon the retainer used this round is used up for the
+          // employer too (Ghoul Retainer).
+          if ((window === "combat.chooseStrike" || window === "combat.range") &&
+              ctx.combat?.retainerWeapons?.round === ctx.combat?.round &&
+              ctx.combat?.retainerWeapons?.cards.includes(p.card.id)) continue;
           if (h?.abilityOptions) {
             options.push(
               ...h.abilityOptions(p, { seat: p.controller ?? s.id, minion: m.id }, ctx),
