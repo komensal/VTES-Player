@@ -2953,13 +2953,59 @@ export class VtesEngine implements EngineOps {
     }
   }
 
+  /** "Two master phase actions (instead of one)": Rumors of Gehenna for its
+   *  chosen Methuselahs, Anson and Nana Buruku while ready. "Instead of one"
+   *  does not stack. Checked whenever the master phase is at the top, so a
+   *  vampire who becomes ready during the phase counts. */
+  private grantTwoMasterActions(tf: TurnFrame): void {
+    if (tf.twoMastersGranted) return;
+    const qualifies = [...this.allEntries()].some(({ entry, owner }) => {
+      if (entry.statics.masterActionsFor?.includes(tf.seat)) return true;
+      if (!entry.statics.twoMasterActionsWhileReady || !owner.minion) return false;
+      const m = findMinion(this.state, owner.minion);
+      return m !== null && m !== undefined && m.controller === tf.seat && isReady(m);
+    });
+    if (!qualifies) return;
+    tf.masterActionsLeft += 1;
+    tf.twoMastersGranted = true;
+  }
+
+  /** "Each Methuselah gets +2 hand size for each victory point he or she
+   *  has": p. 7 draws and discards follow the change, whether it comes from
+   *  a point won or lost or from the card entering or leaving play. */
+  private syncVictoryHandSize(): void {
+    if (this.state.frames.length === 0) return; // the game is over
+    let perPoint = 0;
+    let source: { id: CardInstanceId; name: string } | null = null;
+    for (const s of this.state.seats) {
+      for (const p of s.permanents) {
+        const each = p.statics.handSizePerVictoryPointAll ?? 0;
+        if (each === 0) continue;
+        perPoint += each;
+        source = p.card;
+      }
+    }
+    if (perPoint === 0 && !this.state.victoryHandSize) return;
+    for (const seat of this.state.seats) {
+      const wanted = perPoint * seat.victoryPoints;
+      const previous = this.state.victoryHandSize?.[seat.id] ?? 0;
+      if (wanted === previous) continue;
+      this.state.victoryHandSize = { ...this.state.victoryHandSize, [seat.id]: wanted };
+      if (seat.ousted) continue;
+      if (wanted > previous) this.reconcileHandSize(seat.id);
+      else this.reconcileHandSizeDown(seat.id, source?.name ?? "The Bitter and Sweet Story", source?.id ?? "victory-hand-size");
+    }
+  }
+
   private settle(): void {
     for (;;) {
       this.syncCombatRoleOverrides();
       this.syncCombatHandSizePenalties();
+      this.syncVictoryHandSize();
       this.syncEquipmentBars();
       const top = this.top();
       if (!top) return;
+      if (top.kind === "turn" && top.phase === "master") this.grantTwoMasterActions(top);
       // The pre-combat reaction window owns only the impulse before a queued
       // follow-up combat starts. Once that combat is cancelled or the action
       // has ended, the window goes away; otherwise it stays open for the
@@ -5485,10 +5531,8 @@ export class VtesEngine implements EngineOps {
         // (p. 8, p. 18).
         const seat = getSeat(this.state, tf.seat);
         tf.masterActionsLeft = seat.outOfTurnMasterUsed ? 0 : 1;
-        // "Two master phase actions instead of one" (Rumors of Gehenna).
-        if ([...this.allEntries()].some(({ entry }) => entry.statics.masterActionsFor?.includes(tf.seat))) {
-          tf.masterActionsLeft += 1;
-        }
+        // "Two master phase actions instead of one" is given by settle().
+        tf.twoMastersGranted = false;
         seat.outOfTurnMasterUsed = false;
         tf.trifleGained = false;
         // "…cards discarded this way are not replaced until the master

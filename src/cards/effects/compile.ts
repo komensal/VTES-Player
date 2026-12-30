@@ -119,7 +119,7 @@ import type {
   UsabilityRule,
 } from "./spec.ts";
 import { blockPair, isBlackHand,isInfernal, isSeraph, preventionBarred, vampirePath } from "../../engine/state.ts";
-import { isEquipActionCard, reducedPrice, contestName, contestRivalsOf, blockerFits, combatEndsBarred, foeMatches, strikeBarredThisRound, unlockSuppressed, vampireMayVote } from "../../engine/derived.ts";
+import { isEquipActionCard, reducedPrice, contestName, contestRivalsOf, blockerFits, combatEndsBarred, foeMatches, strikeBarredThisRound, unlockSuppressed, vampireMayVote, equipmentPoolCostOn } from "../../engine/derived.ts";
 import { combatRolesOf, summariseMode } from "./summary.ts";
 import { slaveOfClan } from "./slaves.ts";
 
@@ -9238,7 +9238,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
                   .find((mm) => mm.attached.some((p) => p.card.id === chosen))
               : undefined;
             const wep = owner?.attached.find((p) => p.card.id === chosen);
-            const cost = wep ? (ops.registry[wep.card.name]?.poolCost ?? 0) : 0;
+            const cost = owner && wep ? equipmentPoolCostOn(owner, ops.registry[wep.card.name]?.poolCost ?? 0) : 0;
             ops.chooseCardStrike(play, { damage: cost, ranged: false });
             break;
           }
@@ -19611,7 +19611,7 @@ function compilePoliticalAction(spec: CardSpec): CardHandler {
               for (const m of s.minions) {
                 for (const p of m.attached) {
                   if (p.tags.includes("weapon")) {
-                    targets.push({ seat: s.id, id: p.card.id, name: p.card.name, cost: costOf(p.card.name) });
+                    targets.push({ seat: s.id, id: p.card.id, name: p.card.name, cost: equipmentPoolCostOn(m, costOf(p.card.name)) });
                   }
                 }
               }

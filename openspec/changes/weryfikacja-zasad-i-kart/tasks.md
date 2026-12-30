@@ -1300,7 +1300,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1262 101262 Mythic Form (Combat)
 - [ ] 3.1263 101263 The Name Forgotten (Action)
 - [x] 3.1264 101264 Nar-Sheptha (Retainer)
-- [ ] 3.1265 101265 Narrow Minds (Event)
+- [x] 3.1265 101265 Narrow Minds (Event)
 - [x] 3.1266 101266 National Guard Support (Political Action)
 - [x] 3.1267 101267 Necromancy (Master)
 - [ ] 3.1268 101268 Necrosis (Combat)
@@ -1338,7 +1338,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1300 101300 Nosferatu Kingdom (Master)
 - [ ] 3.1301 101301 Nosferatu Performance Art (Action)
 - [ ] 3.1302 101302 Nosferatu Putrescence (Combat)
-- [ ] 3.1303 101303 Not to Be (Master)
+- [x] 3.1303 101303 Not to Be (Master)
 - [ ] 3.1304 101304 Notorious Brutality (Action Modifier)
 - [ ] 3.1305 101305 NRA PAC (Event)
 - [x] 3.1306 101306 NSA Trio (Event)
@@ -2183,7 +2183,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2145 102148 Warrant (Political Action)
 - [x] 3.2146 102149 Warsaw Station (Master)
 - [x] 3.2147 102150 Warzone Hunting Ground (Master)
-- [ ] 3.2148 102151 Wash (Master)
+- [x] 3.2148 102151 Wash (Master)
 - [x] 3.2149 102152 Wasserschloss Anif, Austria (Master)
 - [ ] 3.2150 102153 Waste Management Operation (Master)
 - [ ] 3.2151 102154 Watch Commander (Reaction)
@@ -2760,7 +2760,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6132.200104 Annazir (G5) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6133.200105 Anne-Marie Bourgeois, Inconnu Recruiter (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6134.200106 Anneke (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6135.200107 Anson (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6135.200107 Anson (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6136.200108 Antara (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6137.200109 Antoine, The Lost (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6138.200110 Antoinette, She Who Watches (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2948,7 +2948,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6320.200287 Colonel, The (G3) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6321.201514 Conchita Morales (G5) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6322.200288 Conrad Adoula (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6323.200289 Constanza Vinti (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6323.200289 Constanza Vinti (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6324.200290 Corine Marcón (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6325.200291 Cornelius Ottavio (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6326.200292 Count Germaine (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3068,7 +3068,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6440.200404 Effie Lowery (G4) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6441.200405 Egothha (G2) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6442.200406 Ehrich Weiss (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6443.200407 Elena Gutierrez (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6443.200407 Elena Gutierrez (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6444.200408 Elena Mendoza Vasquez (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6445.200409 Elihu (G4) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6446.200410 Elimelech the Twice-Damned (G5) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3481,7 +3481,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6853.200809 Lalitha (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6854.200810 Lambach (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6855.200811 Lambach (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6856.200812 Lana Butcher (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6856.200812 Lana Butcher (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6857.200813 Langa (G4) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6858.200814 Larry (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6859.200815 Laszlo Mirac (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3708,7 +3708,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7080.201032 Nails (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7081.201033 Nakhthorheb (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7082.201034 Nakova, Advocate of Golconda (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7083.201035 Nana Buruku (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7083.201035 Nana Buruku (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7084.201036 Nangila Were (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7085.201037 Natalia (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7086.201038 Natasha Volfchek (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4335,7 +4335,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7130.100162|Biothaumaturgic Experiment — verify ruling against engine: "Does not prevent the acting vampire from playing the equipment/retainer/ally directly this turn if he unlocks (not the"
 - [x] 7131.100162|Biothaumaturgic Experiment — verify ruling against engine: "Does not count as requirements for the action (eg. you cannot use {100446|CrimethInc.} if the card requires an Anarch)."
 - [x] 7132.100162|Biothaumaturgic Experiment — verify ruling against engine: "When choosing a card whose effect depend on Discipline level, the chosen vampire decides in respect to his disciplines"
-- [ ] 7133.100163|The Bitter and Sweet Story — verify ruling against engine: "When the controller is ousted, their predator does not draw cards. [ANK 20230527-2]" ([ANK 20230527-2])
+- [x] 7133.100163|The Bitter and Sweet Story — verify ruling against engine: "When the controller is ousted, their predator does not draw cards. [ANK 20230527-2]" ([ANK 20230527-2])
 - [x] 7134.100165|Black Forest Base — verify ruling against engine: "Cannot be attempted twice even if the first attempted was blocked and failed. [LSJ 20091224]" ([LSJ 20091224])
 - [x] 7135.100166|Black Gloves — verify ruling against engine: "Damage done to the bearer is environmental. [LSJ 19970801]" ([LSJ 19970801])
 - [x] 7136.100172|The Black Throne — verify ruling against engine: "The contract effect can be used even if the target is burned or if the contract is burned when the target leaves the ready"
@@ -4847,7 +4847,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7642.100844|Goth Band — verify ruling against engine: "The counter moved to your master card by Goth Band is transformed into the type of counter normally used by the target"
 - [x] 7643.100844|Goth Band — verify ruling against engine: "Your Goth Band cannot move a counter from a card you control. [RTR 19980707]" ([RTR 19980707])
 - [x] 7644.100845|Govern the Unaligned — verify ruling against engine: "'[DOM] You do not reveal the target vampire. [LSJ 20010108]'" ([DOM], [LSJ 20010108])
-- [ ] 7645.100847|Gran Madre di Dio, Italy — verify ruling against engine: "Is a unique equipment while not in play. [RTR 20111202] [LSJ 20020726]" ([RTR 20111202], [LSJ 20020726])
+- [x] 7645.100847|Gran Madre di Dio, Italy — verify ruling against engine: "Is a unique equipment while not in play. [RTR 20111202] [LSJ 20020726]" ([RTR 20111202], [LSJ 20020726])
 - [x] 7646.100849|The Grandest Trick — verify ruling against engine: "The vampire as an ally has no "starting life" trait so {102087|Vagabond Mystic} cannot give him life. [LSJ 20011214-1]" ([LSJ 20011214-1])
 - [x] 7647.100849|The Grandest Trick — verify ruling against engine: "If the vampire has an ability to play Discipline-requiring cards "as if" he has that Discipline ({200616|Ian Forestal},"
 - [x] 7648.100849|The Grandest Trick — verify ruling against engine: "'{101084|Left for Dead} can be used on the vampire. [LSJ 20100527]'" ([LSJ 20100527])
@@ -5789,9 +5789,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8584.102149|Warsaw Station — verify ruling against engine: "Can be burned during an action to bring back a vampire that was put into torpor during that action, but the action ends"
 - [x] 8585.102149|Warsaw Station — verify ruling against engine: "The unlock effect is applied after the action is resolved and the referendum (if any) concluded. If the acting vampire"
 - [x] 8586.102149|Warsaw Station — verify ruling against engine: "The unlock applies on a successful action even if Warsaw Station is not in play when the action resolves [ANK 20250120]" ([ANK 20250120])
-- [ ] 8587.102151|Wash — verify ruling against engine: "If used to cancel a Trifle, the target does not get an extra Master Phase Action from the canceled Trifle. [ANK 20170124]" ([ANK 20170124])
-- [ ] 8588.102151|Wash — verify ruling against engine: "The additional Master Phase Action it provides does not count as a Trifle bonus, the target can get yet an additional"
-- [ ] 8589.102151|Wash — verify ruling against engine: "If used to cancel an out-of-turn master, that Methuselah still cannot play another out-of-turn master against the same"
+- [x] 8587.102151|Wash — verify ruling against engine: "If used to cancel a Trifle, the target does not get an extra Master Phase Action from the canceled Trifle. [ANK 20170124]" ([ANK 20170124])
+- [x] 8588.102151|Wash — verify ruling against engine: "The additional Master Phase Action it provides does not count as a Trifle bonus, the target can get yet an additional"
+- [x] 8589.102151|Wash — verify ruling against engine: "If used to cancel an out-of-turn master, that Methuselah still cannot play another out-of-turn master against the same"
 - [x] 8590.102152|Wasserschloss Anif, Austria — verify ruling against engine: "Can only receive blood from one Tremere on any given turn. [RTR 19960221]" ([RTR 19960221])
 - [ ] 8591.102153|Waste Management Operation — verify ruling against engine: "If the library is empty and the hand not full, you draw immediately after using it. [ANK 20211201]" ([ANK 20211201])
 - [ ] 8592.102160|Wave of Insanity — verify ruling against engine: "'[DEM] Is directed at all Methuselah controlling an ally. [LSJ 20080809-1] [RTR 20081119]'" ([DEM], [LSJ 20080809-1], [RTR 20081119])
@@ -5935,8 +5935,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8730.200191|Bernard, the Scourge — verify ruling against engine: "When using his ability, modifiers and reactions can be played during and after the referendum (eg. {102131|Voter Captivation},"
 - [ ] 8731.200199|Bindusara, Historian of the Kindred — verify ruling against engine: "He cannot perform his special action twice in the same turn, even to fetch different cards. [ANK 20200810]" ([ANK 20200810])
 - [ ] 8732.200199|Bindusara, Historian of the Kindred — verify ruling against engine: "When using his special ability, requirements do not apply (eg. {100081|Arcane Library} is put into play even if you have"
-- [ ] 8733.200201|Black Cat — verify ruling against engine: "The reduction applies for other effects that check the "cost" of equipment on her. [RTR 19941109]" ([RTR 19941109])
-- [ ] 8734.200201|Black Cat — verify ruling against engine: "If she is equipped with something and that equipment is transferred to another minion, then it regains its normal pool"
+- [x] 8733.200201|Black Cat — verify ruling against engine: "The reduction applies for other effects that check the "cost" of equipment on her. [RTR 19941109]" ([RTR 19941109])
+- [x] 8734.200201|Black Cat — verify ruling against engine: "If she is equipped with something and that equipment is transferred to another minion, then it regains its normal pool"
 - [ ] 8735.200224|Brunhilde — verify ruling against engine: "'[MERGED] Is Anarch Baron. If the base version was the one in play, it changes sect as it is merged. [ANK 20180524]'" ([MERGED], [ANK 20180524])
 - [ ] 8736.200229|Byzar — verify ruling against engine: "His ability will make a diablerie unsuccessful (blood and equipment stay on him). [LSJ 20100228]" ([LSJ 20100228])
 - [ ] 8737.200229|Byzar — verify ruling against engine: "When he burns from aggravated damage, additional damage is lost. [ANK 20210424]" ([ANK 20210424])
@@ -5959,8 +5959,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8754.200335|Democritus — verify ruling against engine: "Does not affect the cost to contest titles, since it is paid in vampire blood, not pool. [RTR 19950509]" ([RTR 19950509])
 - [ ] 8755.200357|Dominique — verify ruling against engine: "If a location costs X blood, it would take X vandal counters to burn it. [LSJ 20001118]" ([LSJ 20001118])
 - [ ] 8756.200360|Don Caravelli — verify ruling against engine: "His ability to give a press can only be used during the press step. [PIB 20150121]" ([PIB 20150121])
-- [ ] 8757.200364|Dónal O'Connor — verify ruling against engine: "An empty blocking vampire may still block and will try and fail to burn a blood if the block is successful. [TOM 19951215-1]" ([TOM 19951215-1])
-- [ ] 8758.200364|Dónal O'Connor — verify ruling against engine: "The blocking vampire burns 1 blood immediately upon successfully blocking Donal, regardless of whether combat begins."
+- [x] 8757.200364|Dónal O'Connor — verify ruling against engine: "An empty blocking vampire may still block and will try and fail to burn a blood if the block is successful. [TOM 19951215-1]" ([TOM 19951215-1])
+- [x] 8758.200364|Dónal O'Connor — verify ruling against engine: "The blocking vampire burns 1 blood immediately upon successfully blocking Donal, regardless of whether combat begins."
 - [x] 8759.200365|Donald Cargill — verify ruling against engine: "His ability is applied after the referendum effects are applied, including any oust and pool gained from it. [LSJ 20090115-2]" ([LSJ 20090115-2])
 - [x] 8760.200365|Donald Cargill — verify ruling against engine: "His ability is still applied if the predator is ousted by the referendum effects. [LSJ 20090115-2]" ([LSJ 20090115-2])
 - [ ] 8761.200381|Dr. Morrow, The Skindoctor — verify ruling against engine: "Multiple graft counters may be placed on the same minion, but they have no additional effect. A minion with one or more"

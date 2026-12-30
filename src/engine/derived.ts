@@ -2629,6 +2629,18 @@ export function activePlayCostMods(
   return mods;
 }
 
+/** The pool cost of an equipment as it sits ON a minion, for effects that
+ *  check it: the minion's own "equipment costs X 1 less pool" applies to it
+ *  [RTR 19941109], never below 0. It follows the card to a new bearer. */
+export function equipmentPoolCostOn(bearer: MinionState, printed: number): number {
+  let pool = printed;
+  for (const p of bearer.attached) {
+    const mod = p.statics.playCostMod;
+    if (mod && mod.pays === "pool" && mod.minions === "bearer" && mod.cardTypes?.includes("equipment")) pool += mod.amount;
+  }
+  return Math.max(0, pool);
+}
+
 /** Does this modifier apply to this card? Every filter that is present
  *  must match; an absent filter does not constrain. */
 export function playCostModApplies(mod: PlayCostMod, card: PricedCard): boolean {

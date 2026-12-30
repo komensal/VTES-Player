@@ -1216,6 +1216,9 @@ export interface PermanentStatics {
   handSizeFor?: { seats: string[]; amount: number };
   /** Rumors of Gehenna: two master phase actions instead of one. */
   masterActionsFor?: string[];
+  /** Anson, Nana Buruku: "while ready, you get two master phase actions
+   *  (instead of one)" (docs/two-master-actions-design.md). */
+  twoMasterActionsWhileReady?: boolean;
   /** The Meddling of Semsith: no replacement during any minion phase. */
   noReplaceMinionPhaseFor?: string[];
   /** Blackhorse Tanner: once each turn, bury a card just drawn from the
@@ -4025,6 +4028,8 @@ export interface TurnFrame {
   bonusTransfers?: number;
   /** Master phase actions remaining (default 1, minus out-of-turn debt). */
   masterActionsLeft: number;
+  /** This master phase's "two instead of one" action has been given. */
+  twoMastersGranted?: boolean;
   /** A master card was played from hand this master phase (Winchester Mansion). */
   playedMasterFromHand?: boolean;
   /** A combat between an acting and a blocking vampire has happened this turn. */
@@ -7154,6 +7159,9 @@ export interface GameState {
   /** "The next predator will earn this much pool for ousting their prey"
    *  (Political Flux), instead of the usual 6. */
   nextOustReward?: number;
+  /** Hand size each seat was last filled to from victory points (The Bitter
+   *  and Sweet Story): p. 7 draws or discards follow a CHANGE. */
+  victoryHandSize?: Record<string, number>;
   /** Clockwise table order; the prey of seats[i] is the next standing seat
    *  clockwise (p. 15). */
   seats: SeatState[];

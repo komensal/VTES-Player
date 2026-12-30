@@ -41559,7 +41559,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200104, "Annazir (G5)", { bleed: 1 }), // fala 46 wierna (300) dobrane
         flatCrypt(200105, "Anne-Marie Bourgeois, Inconnu Recruiter (G5)", { playCostMod: { amount: -1, pays: "pool", cardTypes: ["equipment"], minions: "bearer" } }),
     flatCrypt(200106, "Anneke (G1)", { bleed: 1 }), // fala 46 wierna (300) dobrane
-        cryptPerm(200107, "Anson (G1)", {}), // fala 46 wierna (300) cryptPerm
+        cryptPerm(200107, "Anson (G1)", { statics: { twoMasterActionsWhileReady: true } }),
     cryptPerm(200108, "Antara (G4)", { statics: { conditional: [{intercept: 1, actingMinion: {kind: "vampire", sect: "sabbat"}}] } }), // fala 46 wierna (300) cryptPerm Gehenna
         flatCrypt(200111, "Antoinette Dubois (G4)", { intercept: -1 }), // fala 46 wierna (300) dobrane vanilla
         flatCrypt(200112, "Antoinette DuChamp (G2)", { playCostMod: { amount: 1, pays: "blood", cardTypes: ["action", "strike"], requiresDiscipline: ["cel"], minions: "bearer" } }),
@@ -42257,7 +42257,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201032, "Nails (G4)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201033, "Nakhthorheb (G4)", { statics: { strength: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(201034, "Nakova, Advocate of Golconda (G2)", { burnedInCombat: { foeDamage: 4 } }),
-    condCrypt(201035, "Nana Buruku (G4)", [{ handSize: 1 }]), // fala 32 wierna (421)
+    condCrypt(201035, "Nana Buruku (G4)", [{ handSize: 1 }], { twoMasterActionsWhileReady: true }),
     rushCrypt(201036, "Nangila Were (G4)", { targets: "minion", othersOnly: true }, { conditional: [{ handSize: 1 }] }),
     flatCrypt(201037, "Natalia (G2)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201038, "Natasha Volfchek (G1)", { bleed: 1, conditional: [{stealth: 1, actionCardTypes: ["politicalAction"]}] }), // fala 47 wierna (300) statics
