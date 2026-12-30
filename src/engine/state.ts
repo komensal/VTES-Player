@@ -1566,6 +1566,11 @@ export interface PermanentStatics {
     /** "He can equip with an equipment that is a location when in play"
      *  (Enkidu, LSJ 20050315) — location equipment does not count. */
     exceptLocations?: boolean };
+  /** "<This minion> cannot play action cards" (Beast, The Leatherface of
+   *  Detroit) — Action, Equipment, Retainer and Ally cards, the rulebook's
+   *  "action cards". A bar on playing the CARD: an action a card in play
+   *  grants (Vast Wealth fetching a location) is untouched [LSJ 20050413]. */
+  cannotPlayActionCards?: boolean;
   /** "If <this minion> successfully performs an action to employ a
    *  retainer, he unlocks at the end of the turn" (Enkidu). */
   unlockAfterEmploy?: boolean;

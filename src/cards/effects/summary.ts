@@ -703,6 +703,7 @@ const STATIC_TAGS: Partial<Record<keyof PermanentStatics, PlayEffectTag>> = {
   cannotBlockKind: "deny",
   cannotPlayCardTypes: "deny",
   cannotPlayCardNames: "deny",
+  cannotPlayActionCards: "deny",
   barsOpposingDisciplines: "deny",
   barsDirectedActionDisciplines: "deny",
   untargetableByOthers: "deny",

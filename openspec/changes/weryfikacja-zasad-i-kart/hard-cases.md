@@ -102,6 +102,11 @@ Question: "[FOR] As above, and each round of this combat, this vampire may burn 
 Checked: rules-judge (opus) 2026-12-30: UNSURE (similar optional cards — Form of Mist, Lead Fist, Improvised Tactics — are left out of G00097; the ANK post is not in the repo). Suggested: follow the listing, require 2 blood; later burns stay optional. Built today: playable with 1 blood (not changed). Everything else is tested in tests/cards/library-verify-wave-542.test.ts (the burn is now a real choice). To close: confirm or reject, add the gate if confirmed, then tick 3.1905.
 Decision: —
 
+### 6208.200179 200179 | Beast, The Leatherface of Detroit — which cards are "action cards"? (built v0.18.14, two points open)
+Question: "Beast cannot play action cards." (Q1) May Beast play a POLITICAL ACTION card to call a referendum? The rulebook lists political action cards as their own type, apart from action cards. (Q2) A card printed Action/Reaction or Action/Combat: may Beast play it for its reaction/combat half?
+Checked: rules-judge (opus) 2026-12-31: UNSURE on both; SURE that Action, Equipment, Retainer and Ally cards are barred and that bleed, hunt and actions granted by cards in play are not. Suggested: Q1 = yes, he may (separate printed type); Q2 = no (the card has the Action type). Built that way; tests/cards/library-verify-wave-544.test.ts (rulings 8728/8729 ticked). To close: confirm or reject, then tick 6208.200179.
+Decision: —
+
 ## Imbued expansion — parked for its own change
 
 Owner decision 2026-12-07: Imbued (and conviction) are IN SCOPE and must be

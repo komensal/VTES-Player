@@ -21525,9 +21525,21 @@ export class VtesEngine implements EngineOps {
       const h = this.registry[card.name];
       if (h?.ashHeapOptions) options.push(...h.ashHeapOptions(card, seat, ctx));
     }
+    // "Cannot play action cards" (Beast, The Leatherface of Detroit).
+    // Equipment, retainers and allies are action cards too (rulebook); a
+    // dual Action/X card is barred whole. One gate for every handler,
+    // hand-written ones included (.44 Magnum).
+    const playable = options.filter((option) => {
+      if (option.kind !== "playCard" || option.minion === null) return true;
+      const m = findMinion(this.state, option.minion);
+      if (!m?.attached.some((p) => p.statics.cannotPlayActionCards)) return true;
+      const h = this.registry[option.name];
+      return !(h?.isActionCard || h?.isEquipment || h?.isRetainer ||
+        (h?.costTypes?.(null) ?? []).some((t) => t === "action" || t === "equipment" || t === "retainer" || t === "ally"));
+    });
     const disciplineBar = this.action()?.barDisciplines === true;
-    if (!disciplineBar) return options;
-    return options.filter((option) => {
+    if (!disciplineBar) return playable;
+    return playable.filter((option) => {
       if (option.kind !== "playCard") return true;
       const required = this.registry[option.name]?.requiresDisciplines?.(option.mode, option.params["variant"]) ?? [];
       return required.length === 0;

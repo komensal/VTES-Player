@@ -1468,7 +1468,7 @@ function searchEquipDeterministic(
       (ex.key !== undefined && p.tags.includes(ex.key)) ||
       (ex.also !== undefined && p.tags.includes(ex.also)) ||
       (ex.vehicle === true && p.tags.includes("vehicle")));
-    if (cannotBeEquipped(bearer, "equipment") || modes.length === 0 || clashes || (h.isUnique && seatControlsCopy(ops.state, seatId, found.name))) {
+    if (cannotBeEquipped(bearer, "equipment", (h.permanentTags ?? []).includes("location")) || modes.length === 0 || clashes || (h.isUnique && seatControlsCopy(ops.state, seatId, found.name))) {
       ops.emit({ type: "CardLeftZone", seat: seatId, cardId: found.id, name: found.name, zone: "library" });
       ops.emit({ type: "CardBurned", seat: seatId, cardId: found.id, name: found.name });
       ops.shuffleLibrary(seatId);
@@ -15983,7 +15983,9 @@ export function searchEquipGrant(
       if (owner.minion === null || ctx.seat !== owner.seat) return [];
       if (ctx.seat !== (entry.controller ?? owner.seat)) return [];
       const m = findMinion(ctx.state, owner.minion);
-      if (!m || !canAct(m) || cannotBeEquipped(m, "equipment")) return [];
+      // A minion that may still hold a LOCATION (Enkidu, Beast) can try: the
+      // first card found is burned if it is not one.
+      if (!m || !canAct(m) || cannotBeEquipped(m, "equipment", true)) return [];
       if (
         entry.grantedActionUses?.some(
           (u) => u.minion === m.id && u.key === "searchEquip",

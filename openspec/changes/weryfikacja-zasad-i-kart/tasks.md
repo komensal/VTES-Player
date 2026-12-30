@@ -1340,7 +1340,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1302 101302 Nosferatu Putrescence (Combat)
 - [x] 3.1303 101303 Not to Be (Master)
 - [ ] 3.1304 101304 Notorious Brutality (Action Modifier)
-- [ ] 3.1305 101305 NRA PAC (Event)
+- [x] 3.1305 101305 NRA PAC (Event)
 - [x] 3.1306 101306 NSA Trio (Event)
 - [ ] 3.1307 101307 The Oath (Combat/Reaction)
 - [x] 3.1308 101308 Oath of Loyalty (Master)
@@ -2093,7 +2093,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2055 102058 Uncontrollable Rage (Action Modifier)
 - [ ] 3.2056 102059 Uncontrolled Impulse (Action Modifier)
 - [ ] 3.2057 102060 Undead Persistence (Combat)
-- [ ] 3.2058 102061 Undead Strength (Combat)
+- [x] 3.2058 102061 Undead Strength (Combat)
 - [x] 3.2059 102062 Under My Skin (Action Modifier)
 - [x] 3.2060 102063 Under Siege (Action)
 - [ ] 3.2061 102064 Under the Skin (Action Modifier)
@@ -2671,7 +2671,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6043.200017 Aeron (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6044.200018 Afifa, The Herald (G4) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6045.200019 Agaitas, The Scholar of Antiquities (G2) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6046.200020 Agatha (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6046.200020 Agatha (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6047.200021 Ági (G6) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6048.200022 Agrippina (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6049.200023 Agru Kabera (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3054,7 +3054,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6426.200389 Drozodny (G5) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6427.200390 Drusilla Euphemia (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6428.200391 Duality (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6429.200392 Duck (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6429.200392 Duck (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6430.200393 Durga Syn (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6431.200394 Dylan (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6432.200395 Dylan (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3456,7 +3456,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6828.200786 Kite (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6829.200787 Klaus Konrecht (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6830.200788 Klaus van der Veken (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6831.200789 KoKo (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6831.200789 KoKo (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6832.200790 Konrad Fleischer (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6833.200791 Korah (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6834.200792 Kostantin, Baro of the Caravan (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3556,7 +3556,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6928.200883 Luma, Stone Beauty (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6929.200884 Lumumba (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6930.200885 Luna Giovanni (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6931.200887 Lupo (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6931.200887 Lupo (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6932.200888 Lupo Giovanni (G6) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6933.200889 Luther (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6934.200890 Lutz von Hohenzollern (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3732,7 +3732,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7104.201055 Nicholas Chang (G3) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7105.201056 Nickolai, The Survivor (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7106.201057 Nicomedes (G4) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7107.201058 Nigel the Shunned (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7107.201058 Nigel the Shunned (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7108.201059 Nik (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7109.201060 Nikolaus Vermeulen (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7110.201705 Nikolaus Vermeulen (G6) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3753,7 +3753,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7125.201074 Old Neddacka (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7126.201075 Olga Triminov (G3) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7127.201076 Oliver Thrace (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7128.201077 Olivia (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7128.201077 Olivia (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7129.201078 Olugbenga (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7130.201079 Omaya (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7131.201080 Omer (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -5213,8 +5213,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8008.101297|Nosferatu Bestial — verify ruling against engine: "When employing an retainer whose effect depend on Discipline level, the chosen vampire decides in respect to his disciplines"
 - [ ] 8009.101302|Nosferatu Putrescence — verify ruling against engine: "Can be used by a vampire in torpor. [LSJ 20020416]" ([LSJ 20020416])
 - [ ] 8010.101302|Nosferatu Putrescence — verify ruling against engine: "Can be played by a minion of a Methuselah not involved in the current combat. [ANK 20181101]" ([ANK 20181101])
-- [ ] 8011.101305|NRA PAC — verify ruling against engine: "Does not affect equip actions performed prior to its arrival in play. [LSJ 20061218]" ([LSJ 20061218])
-- [ ] 8012.101305|NRA PAC — verify ruling against engine: "The minions who performed an equip action when it was in play unlock at the end of turn regardless of whether NRA PAC"
+- [x] 8011.101305|NRA PAC — verify ruling against engine: "Does not affect equip actions performed prior to its arrival in play. [LSJ 20061218]" ([LSJ 20061218])
+- [x] 8012.101305|NRA PAC — verify ruling against engine: "The minions who performed an equip action when it was in play unlock at the end of turn regardless of whether NRA PAC"
 - [ ] 8013.101306|NSA Trio — verify ruling against engine: "Only applies once each turn for the first eligible combat. [LSJ 20050215]" ([LSJ 20050215])
 - [x] 8014.101309|Obedience — verify ruling against engine: "The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [LSJ 20070709]" ([LSJ 20070709])
 - [x] 8015.101309|Obedience — verify ruling against engine: "Actions without card (provided by the rulebook) are not "the same" as actions provided by cards (played or in play). [LSJ"
@@ -5334,10 +5334,10 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8129.101511|Psychomachia — verify ruling against engine: "'[pre]: The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [RTR 20020501] [LSJ 20070709]'" ([pre], [RTR 20020501], [LSJ 20070709])
 - [x] 8130.101513|Public Trust — verify ruling against engine: "'[PRE] The target uncontrolled vampire is chosen upon declaration. [ANK 20240706]'" ([PRE], [ANK 20240706])
 - [ ] 8131.101514|Public Vilification — verify ruling against engine: "If the target has less than 3 blood when referendum passes, the Methuselah calling the referendum chooses how to distribute"
-- [ ] 8132.101515|Pulled Fangs — verify ruling against engine: "Counts up damage successfully inflicted during the round by the minions, retainers and environmental damage do not count."
-- [ ] 8133.101515|Pulled Fangs — verify ruling against engine: "Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]" ([RTR 20030519])
-- [ ] 8134.101515|Pulled Fangs — verify ruling against engine: "Can be played before or after effects that are played at the end of the round or "when the combat would end" (eg. [AUS]" ([AUS])
-- [ ] 8135.101515|Pulled Fangs — verify ruling against engine: "'A total of two actions must be performed (by whomever) to remove it. Vampires A and B can both take the action, then"
+- [x] 8132.101515|Pulled Fangs — verify ruling against engine: "Counts up damage successfully inflicted during the round by the minions, retainers and environmental damage do not count."
+- [x] 8133.101515|Pulled Fangs — verify ruling against engine: "Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]" ([RTR 20030519])
+- [x] 8134.101515|Pulled Fangs — verify ruling against engine: "Can be played before or after effects that are played at the end of the round or "when the combat would end" (eg. [AUS]" ([AUS])
+- [x] 8135.101515|Pulled Fangs — verify ruling against engine: "'A total of two actions must be performed (by whomever) to remove it. Vampires A and B can both take the action, then"
 - [ ] 8136.101525|Putrefaction — verify ruling against engine: "'[THN] Damage is environmental. [RTR 19970630]'" ([THN], [RTR 19970630])
 - [ ] 8137.101525|Putrefaction — verify ruling against engine: "'[thn] [THN] It can still be burned if the vampire is already prevented from unlocking as normal by another effect. [RTR" ([thn], [THN])
 - [ ] 8138.101525|Putrefaction — verify ruling against engine: ""[THN] You can't use the option to not strike, if you are commited to a strike from another effect (eg. {100001|.44 Magnum})\" ([THN])
@@ -5449,8 +5449,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8244.101672|Sacrificial Lamb — verify ruling against engine: "If the target does not burn (eg. {200229|Byzar}'s ability) then no blood is gained and no equipment transferred. [LSJ"
 - [ ] 8245.101673|Safe Passage — verify ruling against engine: "'[obe] The additional cost does not apply to reaction powers [POWER][REACTION]. [ANK 20180805]'" ([obe], [POWER], [REACTION], [ANK 20180805])
 - [ ] 8246.101675|Samuel Haight — verify ruling against engine: "He cannot "steal equipment as a strike" if there is no equipment to steal. [RTR 19980928]" ([RTR 19980928])
-- [ ] 8247.101681|The Sargon Fragment — verify ruling against engine: "When using the provided action, the card to retrieve must be named when declaring the action. [LSJ 20010627]" ([LSJ 20010627])
-- [ ] 8248.101681|The Sargon Fragment — verify ruling against engine: "Upon resolution, any copy of the named card in the ash heap can be fetched. [LSJ 20050228]" ([LSJ 20050228])
+- [x] 8247.101681|The Sargon Fragment — verify ruling against engine: "When using the provided action, the card to retrieve must be named when declaring the action. [LSJ 20010627]" ([LSJ 20010627])
+- [x] 8248.101681|The Sargon Fragment — verify ruling against engine: "Upon resolution, any copy of the named card in the ash heap can be fetched. [LSJ 20050228]" ([LSJ 20050228])
 - [ ] 8249.101683|Savannah Runner — verify ruling against engine: "'[cel] The burn blood effect is not reduced by effects that reduce the cost of the card (eg. {100927|High Orun}). The" ([cel])
 - [ ] 8250.101684|Save Face — verify ruling against engine: "Can be used by a vampire in torpor. [LSJ 20020416]" ([LSJ 20020416])
 - [ ] 8251.101684|Save Face — verify ruling against engine: "Can be played by a minion of a Methuselah not involved in the current combat. [ANK 20181101]" ([ANK 20181101])
@@ -5930,8 +5930,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8725.200157|Baba Yaga, the Iron Hag — verify ruling against engine: "Her ability applies when she recruits or employs a retainer or ally in a non-normal way (eg. {101342|Pack Alpha}). [PIB"
 - [ ] 8726.200167|The Baron — verify ruling against engine: "Cannot play cards requiring a Baron. [PIB 20151116]" ([PIB 20151116])
 - [ ] 8727.200168|Baron Dieudonne — verify ruling against engine: "Cannot play cards requiring a Baron. [PIB 20151116]" ([PIB 20151116])
-- [ ] 8728.200179|Beast, The Leatherface of Detroit — verify ruling against engine: "He cannot attempt an action to equip or employ, nor strike to steal an equipment or retainer. [LSJ 20050315] [LSJ 20010210]" ([LSJ 20050315], [LSJ 20010210])
-- [ ] 8729.200179|Beast, The Leatherface of Detroit — verify ruling against engine: "He can equip with an equipment that is a location when in play, but not by playing the card normally as it is an action"
+- [x] 8728.200179|Beast, The Leatherface of Detroit — verify ruling against engine: "He cannot attempt an action to equip or employ, nor strike to steal an equipment or retainer. [LSJ 20050315] [LSJ 20010210]" ([LSJ 20050315], [LSJ 20010210])
+- [x] 8729.200179|Beast, The Leatherface of Detroit — verify ruling against engine: "He can equip with an equipment that is a location when in play, but not by playing the card normally as it is an action"
 - [ ] 8730.200191|Bernard, the Scourge — verify ruling against engine: "When using his ability, modifiers and reactions can be played during and after the referendum (eg. {102131|Voter Captivation},"
 - [ ] 8731.200199|Bindusara, Historian of the Kindred — verify ruling against engine: "He cannot perform his special action twice in the same turn, even to fetch different cards. [ANK 20200810]" ([ANK 20200810])
 - [ ] 8732.200199|Bindusara, Historian of the Kindred — verify ruling against engine: "When using his special ability, requirements do not apply (eg. {100081|Arcane Library} is put into play even if you have"

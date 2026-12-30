@@ -41644,7 +41644,13 @@ export const cryptSpecs: CardSpec[] = [
       cryptPerm(200175, "Basir (G4)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200176, "Batsheva (G4)", { conditional: [{strength: 1, inCombatWith: {kind: "vampire", clan: "Tzimisce"}}] }), // fala 46 wierna (300) statics
     flatCrypt(200177, "Batsheva (G4 ADV)", { conditional: [{strength: 1, inCombatWith: {kind: "vampire", clan: "Malkavian"}}] }), // fala 46 wierna (300) statics
-    flatCrypt(200179, "Beast, The Leatherface of Detroit (G2)", { strength: 1 }), // fala 46 wierna (300) statics
+    // "Sabbat: Beast cannot play action cards. He cannot have or use
+    // equipment or retainers. Beast may enter combat with any ready minion
+    // controlled by another Methuselah as a Ⓓ action. +1 strength." A location
+    // he gets another way is fine [LSJ 20050315] [LSJ 20050413].
+    rushCrypt(200179, "Beast, The Leatherface of Detroit (G2)", { targets: "minion", othersOnly: true }, {
+      strength: 1, cannotPlayActionCards: true, cannotBeEquipped: { retainers: true, exceptLocations: true },
+    }),
     flatCrypt(200183, "Beckett (G3)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
       flatCrypt(200184, "Beckett (G3 ADV)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
       flatCrypt(200186, "Bela (G5)", { stealth: -1 }), // fala 47 wierna (300) vanilla
