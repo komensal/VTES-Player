@@ -927,7 +927,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.889 100889 Harvest Rites (Action)
 - [x] 3.890 100890 Harzomatuili (Ally)
 - [x] 3.891 100891 Hatch the Viper (Retainer)
-- [ ] 3.892 100892 Hatchling (Action)
+- [x] 3.892 100892 Hatchling (Action)
 - [x] 3.893 100893 Haunt (Action)
 - [x] 3.894 100894 The Haunting (Action)
 - [x] 3.895 100895 Haven Affinity (Master)
@@ -1466,7 +1466,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1428 101428 Power of All (Reaction)
 - [x] 3.1429 101429 Power of One (Action Modifier)
 - [x] 3.1430 101430 Power Structure (Master)
-- [ ] 3.1431 101431 Powerbase: Barranquilla (Master)
+- [x] 3.1431 101431 Powerbase: Barranquilla (Master)
 - [ ] 3.1432 101432 Powerbase: Berlin (Master)
 - [x] 3.1433 101433 Powerbase: Cape Verde (Master)
 - [ ] 3.1434 101434 Powerbase: Chicago (Master)
@@ -1477,7 +1477,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1439 101439 Powerbase: Montreal (Master)
 - [ ] 3.1440 101440 Powerbase: New York (Master)
 - [ ] 3.1441 101441 Powerbase: Rome (Master)
-- [ ] 3.1442 101442 Powerbase: Savannah (Master)
+- [x] 3.1442 101442 Powerbase: Savannah (Master)
 - [x] 3.1443 101443 Powerbase: Tshwane (Master)
 - [ ] 3.1444 101444 Powerbase: Washington, D.C. (Master)
 - [ ] 3.1445 101445 Powerbase: Zürich (Master)
@@ -4881,7 +4881,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7676.100882|Hand of Conrad — verify ruling against engine: "The minion cannot use the discipline provided if some effect prevents him to use the equipment (eg. {100585|Drawing Out"
 - [x] 7677.100886|Harass — verify ruling against engine: "If the action is not blocked and the target has now more then 3 blood and is unlocked, the action "fizzles" (cost, if"
 - [ ] 7678.100887|Hard Case — verify ruling against engine: "The block needs to be successful, so the blocking minion is locked. [ANK 20190708]" ([ANK 20190708])
-- [ ] 7679.100892|Hatchling — verify ruling against engine: "The created vampire is not unique. [LSJ 20100221]" ([LSJ 20100221])
+- [x] 7679.100892|Hatchling — verify ruling against engine: "The created vampire is not unique. [LSJ 20100221]" ([LSJ 20100221])
 - [x] 7680.100893|Haunt — verify ruling against engine: "'[NEC] The action is directed at the Methuselah controlling the location, undirected if you control it. [RBK who-may-attempt-to-block]" ([NEC], [RBK who-may-attempt-to-block])
 - [x] 7681.100896|Haven Hunting — verify ruling against engine: "Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be"
 - [x] 7682.100896|Haven Hunting — verify ruling against engine: "Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]" ([RTR 20020501])
@@ -4988,9 +4988,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7783.101000|Into the Fire — verify ruling against engine: "If the target changes sect to a sect inappropriate for his title, he loses its benefit until his sect is appropriate."
 - [ ] 7784.101005|Invoke Poison Glands — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
 - [ ] 7785.101009|Iron Heart — verify ruling against engine: "Cannot be used to cancel a card that could be played with [pre] (or [dom]) but has not been (eg. {102124|Virtuosa} play" ([pre], [dom])
-- [ ] 7786.101013|Island of Yiaros — verify ruling against engine: "Provides no additional strength to a Priscus for his ballots. [RTR 19970630]" ([RTR 19970630])
-- [ ] 7787.101019|Jake Washington — verify ruling against engine: "Is not an ally in the ash heap (eg. {100388|Compel the Spirit} cannot be played on him). [LSJ 20071014] [LSJ 20020115]" ([LSJ 20071014], [LSJ 20020115])
-- [ ] 7788.101019|Jake Washington — verify ruling against engine: "His "starting life amount" is 1 ({102087|Vagabond Mystic} cannot give hime more life). [LSJ 20030520-2]" ([LSJ 20030520-2])
+- [x] 7786.101013|Island of Yiaros — verify ruling against engine: "Provides no additional strength to a Priscus for his ballots. [RTR 19970630]" ([RTR 19970630])
+- [x] 7787.101019|Jake Washington — verify ruling against engine: "Is not an ally in the ash heap (eg. {100388|Compel the Spirit} cannot be played on him). [LSJ 20071014] [LSJ 20020115]" ([LSJ 20071014], [LSJ 20020115])
+- [x] 7788.101019|Jake Washington — verify ruling against engine: "His "starting life amount" is 1 ({102087|Vagabond Mystic} cannot give hime more life). [LSJ 20030520-2]" ([LSJ 20030520-2])
 - [ ] 7789.101020|Jar of Skin Eaters — verify ruling against engine: "Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]" ([ANK 20190203])
 - [ ] 7790.101020|Jar of Skin Eaters — verify ruling against engine: "Using the Jar action does not force the minion to strike with it if he is blocked. [LSJ 19971215]" ([LSJ 19971215])
 - [ ] 7791.101020|Jar of Skin Eaters — verify ruling against engine: "'{100819|Ghoul Retainer} is not the bearer so he can use the Jar even if it has no counter on it. [ANK 20171003]'" ([ANK 20171003])

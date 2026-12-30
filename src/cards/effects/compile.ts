@@ -6230,6 +6230,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
         ...(eff.cannotActThisTurn ? { cannotActThisTurn: true } : {}),
         ...(eff.mustHuntThisTurn ? { mustHuntThisTurn: true } : {}),
         ...(eff.slaveOfActorClan && actor?.clan ? { slaveOf: actor.clan } : {}),
+        ...(eff.blood !== undefined ? { blood: eff.blood } : {}),
       };
     };
   }
@@ -16129,7 +16130,63 @@ export function permanentRushGrant(
 function settleBloodStore(spec: CardSpec, entry: PermanentInPlay, ops: EngineOps): void {
   if (!spec.permanent?.bloodStore?.burnWhenEmpty) return;
   if ((entry.counters ?? 0) > 0) return;
+  // A counter-adding location may act "before it burns if it has zero
+  // counters" [LSJ 20050105-1]: ask first; `addStoreSaver` answers.
+  const saver = entry.tags.includes("location") ? storeSaver(entry, ops.state, ops.registry) : null;
+  if (saver) {
+    ops.raiseChoice({
+      seat: saver.seat,
+      cardName: spec.name,
+      cardId: entry.card.id,
+      key: "saveStore",
+      params: { saver: saver.cardId },
+      optional: false,
+    });
+    return;
+  }
   ops.burnPermanent(entry.card.id);
+}
+
+/** An unlocked counter-adding location of the seat controlling `entry`. */
+function storeSaver(
+  entry: PermanentInPlay,
+  state: GameState,
+  registry: HandlerRegistry,
+): { seat: SeatId; cardId: CardInstanceId } | null {
+  for (const s of state.seats) {
+    const holds = s.permanents.some((p) => p.card.id === entry.card.id);
+    if (!holds) continue;
+    const seat = entry.controller ?? s.id;
+    const found = state.seats.flatMap((x) => x.permanents.map((p) => ({ p, controller: p.controller ?? x.id })))
+      .find((x) => x.controller === seat && !x.p.locked && x.p.card.id !== entry.card.id &&
+        registry[x.p.card.name]?.addsLocationCounter === true);
+    return found ? { seat, cardId: found.p.card.id } : null;
+  }
+  return null;
+}
+
+function addStoreSaver(spec: CardSpec, handler: CardHandler): void {
+  if (spec.permanent?.lockAddLocationCounter) handler.addsLocationCounter = true;
+  if (!spec.permanent?.bloodStore?.burnWhenEmpty) return;
+  const priorOptions = handler.choiceOptions?.bind(handler);
+  handler.choiceOptions = (frame, state, registry) => {
+    if (frame.key !== "saveStore") return priorOptions?.(frame, state, registry) ?? [];
+    const base = `choice:${spec.name}:${frame.cardId}:saveStore`;
+    return [
+      { id: `${base}:lock`, kind: "answerChoice" as const, label: `Lock to add a counter to ${spec.name}`, params: { save: "yes" } },
+      { id: `${base}:burn`, kind: "answerChoice" as const, label: `Let ${spec.name} burn`, params: { save: "" } },
+    ];
+  };
+  const priorApply = handler.applyChoice?.bind(handler);
+  handler.applyChoice = (frame, choice, ops) => {
+    if (frame.key !== "saveStore") { priorApply?.(frame, choice, ops); return; }
+    if (choice.params["save"]) {
+      ops.emit({ type: "PermanentLocked", cardId: frame.params["saver"]! });
+      ops.addCounters(frame.cardId!, 1);
+    } else {
+      ops.burnPermanent(frame.cardId!);
+    }
+  };
 }
 
 export function vulnerableGrant(
@@ -23757,6 +23814,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
   addSeatLocks(spec, handler);
   addSeatPermissions(spec, handler);
   addSeatWave35(spec, handler);
+  addStoreSaver(spec, handler);
   addWave36(spec, handler);
   addWave37(spec, handler);
   addWave38(spec, handler);
@@ -33723,8 +33781,10 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
         );
       // Savannah: "a combat involving an ACTING VAMPIRE YOU CONTROL" — the
       // acting side is mine and the other side is unconstrained.
+      // "an acting VAMPIRE you control": an acting ally does not count.
+      // `cf.acting` is whoever is considered acting [ANK 20230814].
       const byActing =
-        combatEnd.ownActing === true && a !== null && a.controller === controller;
+        combatEnd.ownActing === true && a !== null && a.kind === "vampire" && a.controller === controller;
       const affordable =
         combatEnd.bloodCost === undefined ||
         (bearer !== null && bearer.blood >= combatEnd.bloodCost);

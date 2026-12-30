@@ -605,6 +605,8 @@ export interface EngineOps {
    *  Form superior). Keyed on the minion, because an in-play ability has
    *  no `CardPlayFrame`. docs/combat-attachments-design.md §7 */
   addRoundStrengthTo(minion: MinionId, amount: number): void;
+  /** "+N strength for THAT STRIKE" (Island of Yiaros). */
+  addStrikeStrengthTo(minion: MinionId, amount: number): void;
   /** "+N strength THAT COMBAT" (Kasim Bayar) — combat-long, unlike
    *  `addRoundStrengthTo`. docs/crypt-wave-4.md §1 */
   addCombatStrengthTo(minion: MinionId | null, amount: number, fromFrenzy?: boolean): void;
@@ -2366,6 +2368,8 @@ export interface CardHandler {
    *  generator and the earlier-effect compatibility query.
    *  docs/action-takeover-design.md */
   takeoverAction?: boolean;
+  /** Church of the Order of St. Blaise: can lock to add a counter. */
+  addsLocationCounter?: boolean;
   storePlay?: {
     /** Massassi's Honor: only the minion a `ForcedRepeat` chose, and only
      *  for that action. docs/forced-repeat-design.md */

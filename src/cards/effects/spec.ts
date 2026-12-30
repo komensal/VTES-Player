@@ -1137,6 +1137,8 @@ export type EffectPrimitive =
       bloodFromActor?: number;
       /** "Move 1 blood" (Brother in Arms) — forced, not "up to". */
       bloodFromActorExact?: boolean;
+      /** "Move 1 blood FROM THE BANK to this Gargoyle" (Hatchling). */
+      blood?: number;
       /** "You can put a master Discipline card FROM YOUR HAND on this new
        *  vampire" (Tumnimos) — the search's hand-only sibling, and so NO
        *  library shuffle: nobody looked at the library (p. 14). §5 */

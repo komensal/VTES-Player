@@ -6093,6 +6093,7 @@ export class VtesEngine implements EngineOps {
             // — unlike strengthBonus, which lasts the whole combat.
             cf.strengthBonusRound = { acting: 0, opposing: 0 };
             delete cf.strengthBonusInitial;
+            delete cf.strengthBonusStrike;
             // "THIS ROUND, 1 optional maneuver, only to get to close
             // range" (Angel's Gift) — unspent, it is gone.
             cf.closeManeuvers = { acting: 0, opposing: 0 };
@@ -11119,6 +11120,9 @@ export class VtesEngine implements EngineOps {
         if (so && cf.additionalStrikes.opposing === 0) cf.optionalAdditionalStrike.opposing = false;
       }
     }
+    // This strike has been dealt: a single-strike bonus goes with it.
+    // (A "first" strike phase returns long before this.)
+    delete cf.strengthBonusStrike;
     // Retainer combat output ("inflicts N damage on the opposing minion
     // each round during normal strike resolution") — environmental
     // damage, source null, cannot be dodged (p. 31). Non-ranged versions
@@ -16668,6 +16672,11 @@ export class VtesEngine implements EngineOps {
   addRoundStrengthTo(minion: MinionId, amount: number): void {
     const cf = this.requireCombat();
     cf.strengthBonusRound[this.sideOf(cf, minion)] += amount;
+  }
+
+  addStrikeStrengthTo(minion: MinionId, amount: number): void {
+    const cf = this.requireCombat();
+    (cf.strengthBonusStrike ??= { acting: 0, opposing: 0 })[this.sideOf(cf, minion)] += amount;
   }
 
   /** "+N strength THAT COMBAT" (Kasim Bayar) — the combat-long sibling of

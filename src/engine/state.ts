@@ -5918,6 +5918,8 @@ export interface CombatFrame {
   resolutionDamage?: Array<{ victim: MinionId; amount: number; closeOnly: boolean; round?: number }>;
   /** Swoop: strength that counts only in the round's initial strike. */
   strengthBonusInitial?: { acting: number; opposing: number };
+  /** Island of Yiaros: strength for the strike now resolving, only. */
+  strengthBonusStrike?: { acting: number; opposing: number };
   /** Dam the Heart's River: extra damage taken by a side's combatant. */
   damageTakenBonus?: { acting: number; opposing: number };
   /** Dam the Heart's River [QUI]: blood or life each strike costs a side. */

@@ -31245,9 +31245,30 @@ export const cardSpecs: CardSpec[] = [
     name: "Hatchling",
     cardType: "action",
     bloodCost: 2,
+    requiresClan: ["Gargoyle"],
+    requiresNonSterile: true,
     usable: [],
+    // "Put this card into play … a 1-capacity Gargoyle of the same sect with
+    // basic Visceratika. Move 1 blood from the bank to this Gargoyle. This
+    // Gargoyle cannot act this turn." Not unique [LSJ 20100221]. The once-a-
+    // game flight is the `hatchling` overlay.
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "becomesVampire",
+            capacity: 1,
+            clan: "Gargoyle",
+            sectFromActor: true,
+            disciplines: { vis: "basic" },
+            cannotActThisTurn: true,
+            blood: 1,
+          },
+        ],
+      },
     ],
   },
   {
@@ -57103,7 +57124,8 @@ const infamousInsurgent = (base: CardHandler): CardHandler => ({
 
 /** "The number of votes the vampire has" — ballots add none [RTR 19970630]. */
 const votesHeld = (m: MinionState): number =>
-  (m.title === null ? 0 : TITLE_VOTES[m.title]) + m.attached.reduce((n, p) => n + (p.statics.votes ?? 0), 0);
+  // A priscus holds ballots, not votes (the engine counts them as 1).
+  (m.title === null || m.title === "priscus" ? 0 : TITLE_VOTES[m.title]) + m.attached.reduce((n, p) => n + (p.statics.votes ?? 0), 0);
 
 const islandOfYiaros = (base: CardHandler): CardHandler => ({
   ...base,
@@ -57114,6 +57136,9 @@ const islandOfYiaros = (base: CardHandler): CardHandler => ({
     return [cf.acting, cf.opposing].flatMap((id) => {
       const m = findMinion(ctx.state, id);
       if (!m || m.controller !== controller || m.kind !== "vampire" || votesHeld(m) < 1) return [];
+      // "a STRIKING vampire": in an additional-strike sub-round only those
+      // with a strike this time.
+      if (!cf.strikes[cf.acting === m.id ? "acting" : "opposing"]) return [];
       return [{
         id: `ability:Island of Yiaros:${entry.card.id}:${m.id}`,
         kind: "useAbility" as const,
@@ -57128,13 +57153,33 @@ const islandOfYiaros = (base: CardHandler): CardHandler => ({
     const cf = ops.state.frames.find((f) => f.kind === "combat");
     if (!m || cf?.kind !== "combat") return;
     ops.lockPermanent(entry.card.id);
-    const side = cf.acting === m.id ? "acting" : "opposing";
-    if (cf.strikeRound === "normal") {
-      cf.strengthBonusInitial ??= { acting: 0, opposing: 0 };
-      cf.strengthBonusInitial[side] += votesHeld(m);
-    } else {
-      ops.addRoundStrengthTo(m.id, votesHeld(m));
-    }
+    // "+X strength for THAT STRIKE" — gone once this strike resolves.
+    ops.addStrikeStrengthTo(m.id, votesHeld(m));
+  },
+});
+
+/** Hatchling: "Once this game, this Gargoyle can burn 1 blood during your
+ *  unlock phase to gain flight [FLIGHT]." Flight, once gained, stays, which
+ *  is the once-a-game latch. */
+const hatchling = (base: CardHandler): CardHandler => ({
+  ...base,
+  abilityOptions(entry, owner, ctx) {
+    const m = owner.minion ? findMinion(ctx.state, owner.minion) : null;
+    if (!m || m.id !== entry.card.id || ctx.window !== "turn.unlock" || ctx.seat !== ctx.turnSeat ||
+        ctx.seat !== m.controller || !isReady(m) || m.blood < 1 || m.disciplines["flight"] !== undefined) return [];
+    return [{
+      id: `ability:Hatchling:${entry.card.id}:flight`,
+      kind: "useAbility" as const,
+      label: `Hatchling: ${m.name} burns 1 blood to gain flight`,
+      source: entry.card.id,
+      params: {},
+    }];
+  },
+  useAbility(_entry, owner, _choice, ops) {
+    const m = owner.minion ? findMinion(ops.state, owner.minion) : null;
+    if (!m || m.blood < 1 || m.disciplines["flight"] !== undefined) return;
+    ops.emit({ type: "BloodBurned", minion: m.id, amount: 1 });
+    ops.emit({ type: "DisciplineGained", minion: m.id, discipline: "flight" });
   },
 });
 
@@ -57204,6 +57249,7 @@ const MASTER_OVERLAYS: Array<[string, (base: CardHandler) => CardHandler]> = [
   ["Infernal Pact", infernalPact],
   ["Infamous Insurgent", infamousInsurgent],
   ["Island of Yiaros", islandOfYiaros],
+  ["Hatchling", hatchling],
   ["Proxy Kissed", proxyKissed],
   ["True Faith", trueFaith],
   ["Transcendent Laibon", transcendentLaibon],

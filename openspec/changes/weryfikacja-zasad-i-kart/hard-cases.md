@@ -158,7 +158,7 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 ### Found by the 2026-12-25 (07:40) section 3 batch (3.825, 3.892-3.927) — rebuild / finish each whole
 Decision: do it — no owner decision needed (specs print less than the card; separate builds).
 - 3.825 Gift of Bellona — still STUB (see the entry below): needs a weapon-equip-success window, hand size carried into the block combat, and for [VAL] a pre-combat equip from a blocked action with a first-round weapon ban (G00131 x5).
-- 3.892 Hatchling — STUB (+1 stealth only): non-sterile Gargoyle, put into play as a 1-capacity [vis] Gargoyle token, once-a-game flight; LSJ 20100221 (not unique).
+- 3.892 Hatchling — DONE v0.17.92 (wave-523, 7679.100892 ticked).
 - 3.893 Haunt — DONE v0.17.57 (wave-520).
 - 3.894 The Haunting — DONE v0.17.90 (wave-521).
 - 3.896 Haven Hunting — DONE v0.17.90 (wave-522).

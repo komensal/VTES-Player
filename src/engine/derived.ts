@@ -910,6 +910,7 @@ export function combatStrikeStrength(state: GameState, cf: CombatFrame, side: "a
     (cf.strengthBonusRound?.[side] ?? 0) +
     (minion.attached.some((p) => p.statics.strengthFromPrevRoundDamage) ? cf.damagePrevRound?.[side] ?? 0 : 0) +
     (cf.strikeRound === "normal" ? cf.strengthBonusInitial?.[side] ?? 0 : 0) +
+    (cf.strengthBonusStrike?.[side] ?? 0) +
     (cf.strengthBonusPerRound ?? [])
       .filter((rider) => rider.side === side)
       .reduce((sum, rider) => sum + rider.amount * Math.max(0, cf.round - rider.startRound + 1), 0)
