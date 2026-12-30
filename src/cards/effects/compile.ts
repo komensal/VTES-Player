@@ -7164,8 +7164,6 @@ function combatWindowFor(mode: CardMode): WindowId | null {
         return "combat.beforeStrikes";
       case "conquerTheBeast":
         return "combat.beforeRange";
-      case "celerityCancelStrike":
-        return "combat.damageResolution";
       // "Play BEFORE RANGE IS DETERMINED to set the range for the round."
       case "setRangeLong":
         return "combat.beforeRange";
@@ -9432,6 +9430,8 @@ function compileCombatCard(spec: CardSpec): CardHandler {
                   (e.unpreventableIfBlackHand && play.minion && findMinion(ops.state, play.minion) && isBlackHand(findMinion(ops.state, play.minion)!))
                 ? { unpreventable: true } : {}),
               ...(e.riders?.preventOnlyBy ? { preventOnlyBy: e.riders.preventOnlyBy } : {}),
+              ...(e.riders?.preventFoeStrike ? { preventFoeStrike: e.riders.preventFoeStrike } : {}),
+              ...(e.riders?.celerityEscape ? { celerityEscape: true } : {}),
               ...(e.undodgeable ? { undodgeable: true } : {}),
               ...(play.params["weapon"] ? { useWeapon: play.params["weapon"] } : {}),
               ...(e.riders?.noPreventBy ? { noPreventBy: e.riders.noPreventBy } : {}),
@@ -9869,9 +9869,6 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             }
             break;
           }
-          case "celerityCancelStrike":
-            ops.registerCelerityCancel(play);
-            break;
           case "conquerTheBeast":
             ops.conquerTheBeast(play, e.counters, e.mandatoryPress);
             break;

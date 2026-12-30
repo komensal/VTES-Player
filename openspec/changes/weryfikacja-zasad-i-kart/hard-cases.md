@@ -97,6 +97,11 @@ Question: "[obf] Lock this vampire. This vampire enters combat with the blocking
 Checked: rulings 7700-7703 tested and break-checked in tests/cards/library-verify-wave-519.test.ts. To close: confirm (answer together with 3.756), then tick 3.916 and 7700-7703.
 Decision: —
 
+### 3.1905 101905 | Superior Mettle — may a vampire with exactly 1 blood play [FOR]?
+Question: "[FOR] As above, and each round of this combat, this vampire may burn 1 blood to prevent all damage from the opposing minion's initial strike for that round." KRCG group G00097 "Burn blood for effect (mandatory)" lists this card at [FOR]: "The card cannot be played if the minion cannot afford to burn the blood. [ANK 20210226]". Does [FOR] therefore need 2 blood to play (1 cost + 1 to burn)?
+Checked: rules-judge (opus) 2026-12-30: UNSURE (similar optional cards — Form of Mist, Lead Fist, Improvised Tactics — are left out of G00097; the ANK post is not in the repo). Suggested: follow the listing, require 2 blood; later burns stay optional. Built today: playable with 1 blood (not changed). Everything else is tested in tests/cards/library-verify-wave-542.test.ts (the burn is now a real choice). To close: confirm or reject, add the gate if confirmed, then tick 3.1905.
+Decision: —
+
 ## Imbued expansion — parked for its own change
 
 Owner decision 2026-12-07: Imbued (and conviction) are IN SCOPE and must be
@@ -154,6 +159,11 @@ Text: "Gehenna. Requires at least one other Gehenna card in play. Each imbued ca
 Text: "Master: unique location. Requires a ready imbued. When an imbued successfully performs an action, lock this card to move 1 blood from the blood bank to an imbued in your uncontrolled region." Handler is an empty entry (poolCost 1, unique) and no test. Build with the imbued change.
 
 ## Decided — do next
+
+### 101921 | Sword of the Righteous — the spec is a different card
+Question: Printed: "Only usable before range is determined. [ani] Choose one of this vampire's melee weapons. For the remainder of combat, this vampire inflicts +1 damage each strike with that weapon. A vampire can play only one Sword of the Righteous each combat. [val] As [ani] above, and the damage this vampire inflicts with the weapon is aggravated. [VAL] As [val] above, and this vampire may prevent 1 damage this round." The spec (cards.ts, `krcgId: 101921`) is a STRIKE (`strikeHandBonus`) whose superior prevention does nothing.
+Checked: card text and rulings (G00086, G00148) by the 2026-12-30 batch; found while fixing Stunt Cycle.
+Decision: do it — no owner decision needed (needs a per-weapon combat-long damage and aggravation rider)
 
 ## Resolved
 

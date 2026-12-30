@@ -1707,6 +1707,12 @@ export type EffectPrimitive =
          *  used to be reachable only from a weapon.
          *  docs/aggravated-damage-design.md §4 */
         selfDamage?: { amount: number; aggravated?: boolean; closeRangeOnly?: boolean };
+        /** "…and prevent N damage from the opposing minion's strike during
+         *  this strike resolution" (Stunt Cycle). */
+        preventFoeStrike?: number;
+        /** "If the opposing minion has Celerity [cel], he or she can burn 1
+         *  blood to prevent all damage from this strike" (Stunt Cycle). */
+        celerityEscape?: boolean;
       };
     }
 
@@ -3251,7 +3257,6 @@ export type EffectPrimitive =
    *  superior) — a credit, where `maneuver` performs one. §4 */
   | { kind: "grantCloseManeuver"; bloodCost?: number }
   | { kind: "extraManeuverForBlood"; bloodCost: number }
-  | { kind: "celerityCancelStrike" }
   | { kind: "burnHandForStrength"; maxCards: number; strengthPerCard: number }
   | { kind: "conquerTheBeast"; counters: number; mandatoryPress: boolean }
   /** "Prevent N damage". `nonAggravated` is the printed clause "prevent N

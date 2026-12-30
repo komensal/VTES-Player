@@ -5475,6 +5475,11 @@ export interface Strike {
   neverAggravated?: boolean;
   /** Death of the Drum: only these Disciplines' cards may prevent it. */
   preventOnlyBy?: string[];
+  /** Stunt Cycle: points left to prevent from the opposing strike that
+   *  resolves against this one. Goes away with the strike. */
+  preventFoeStrike?: number;
+  /** Stunt Cycle: a victim with [cel] may burn 1 blood to prevent all of it. */
+  celerityEscape?: boolean;
   /** "...unlock the opposing minion before combat ends" (Meld with the
    *  Land) - a rider on a combat-ends strike. */
   unlockFoe?: boolean;
@@ -5855,7 +5860,6 @@ export interface CombatFrame {
   /** "Neither combatant can strike during this round" (One With the Land) —
    *  the round number in which strikes are suppressed, else null. */
   suppressStrikesRound: number | null;
-  celerityCancel?: Array<{ minion: string; strike: string }>;
   conquerTheBeast?: { counters: number; mandatoryPress: boolean; owner: string; side: "acting"|"opposing" };
   /** Press credits granted by cards this round, spendable in the press
    *  step to continue — or to cancel a press to continue (p. 32). */

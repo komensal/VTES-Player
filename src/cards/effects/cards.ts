@@ -20299,8 +20299,8 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: ["onlyAtLongRange"],
     modes: [
-      { level: "basic", discipline: "pot", effects: [{ kind: "strikeDamage", amount: 3, ranged: true, aggravated: false }, { kind: "preventDamage", amount: 1 }, { kind: "celerityCancelStrike" }] },
-      { level: "superior", discipline: "pot", effects: [{ kind: "strikeDamage", amount: 4, ranged: true, aggravated: false }, { kind: "preventDamage", amount: 2 }, { kind: "celerityCancelStrike" }] },
+      { level: "basic", discipline: "pot", effects: [{ kind: "strikeDamage", amount: 3, ranged: true, aggravated: false, riders: { preventFoeStrike: 1, celerityEscape: true } }] },
+      { level: "superior", discipline: "pot", effects: [{ kind: "strikeDamage", amount: 4, ranged: true, aggravated: false, riders: { preventFoeStrike: 2, celerityEscape: true } }] },
     ],
   },
   // ======================================================================

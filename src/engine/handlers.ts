@@ -1315,7 +1315,6 @@ export interface EngineOps {
   grantCloseManeuver(play: CardPlayFrame): void;
   grantPaidCloseManeuver(play: CardPlayFrame, bloodCost: number): void;
   addStrength(minion: MinionId, amount: number): void;
-  registerCelerityCancel(play: CardPlayFrame): void;
   conquerTheBeast(play: CardPlayFrame, counters: number, mandatoryPress: boolean): void;
   /** Burn a minion from play: attached cards burn with it (p. 11); if it
    *  was a combatant, the combat ends (p. 30). */
@@ -1616,6 +1615,8 @@ export interface CardStrikeParams {
   /** Close-range non-damage incapacitation, optionally restricted by kind. */
   incapacitate?: boolean | "ally" | "vampire";
   preventOnlyBy?: string[];
+  preventFoeStrike?: number;
+  celerityEscape?: boolean;
   unlockFoe?: boolean;
   incapacitateNoUnlock?: boolean;
   neverAggravated?: boolean;

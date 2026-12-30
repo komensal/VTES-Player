@@ -253,7 +253,6 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   cannotStrikeThisRound: "combat",
   retainerImmuneRound: "prevent",
   extraManeuverForBlood: "combat",
-  celerityCancelStrike: "damage",
   burnHandForStrength: "combat",
   conquerTheBeast: "combat",
   frenzyShield: "prevent",

@@ -12231,6 +12231,8 @@ export class VtesEngine implements EngineOps {
       ...(strike.endsCombatAfterStrike ? { endsCombatAfterStrike: true } : {}),
       ...(strike.stealEquipment ? { stealEquipment: strike.stealEquipment } : {}),
       ...(strike.preventOnlyBy?.length ? { preventOnlyBy: [...strike.preventOnlyBy] } : {}),
+      ...(strike.preventFoeStrike ? { preventFoeStrike: strike.preventFoeStrike } : {}),
+      ...(strike.celerityEscape ? { celerityEscape: true } : {}),
       ...(strike.unlockFoe ? { unlockFoe: true } : {}),
       ...(strike.neverAggravated ? { neverAggravated: true } : {}),
       ...(strike.incapacitateNoUnlock ? { incapacitateNoUnlock: true } : {}),
@@ -17601,11 +17603,6 @@ export class VtesEngine implements EngineOps {
     cf.strengthBonus[this.sideOf(cf, minion)] += amount;
   }
 
-  registerCelerityCancel(play: CardPlayFrame): void {
-    const cf = this.requireCombat();
-    (cf.celerityCancel ??= []).push({ minion: play.minion!, strike: play.card.name });
-  }
-
   conquerTheBeast(play: CardPlayFrame, counters: number, mandatoryPress: boolean): void {
     const cf = this.requireCombat();
     const side = this.sideOf(cf, play.minion);
@@ -17700,8 +17697,7 @@ export class VtesEngine implements EngineOps {
    * docs/outside-combat-design.md §3
    */
   preventOpposingStrikeDamage(minion: MinionId, disciplines: string[]): void {
-    const cf = this.requireCombat();
-    const first = cf.pendingDamage.find((p) => p.minion === minion);
+    const cf = this.requireCombat();    const first = cf.pendingDamage.find((p) => p.minion === minion);
     const source = minion === cf.acting ? cf.opposing : minion === cf.opposing ? cf.acting : null;
     if (!first || !source || first.source !== source || !first.fromStrike || first.unpreventable) return;
     for (let i = cf.pendingDamage.length - 1; i >= 0; i--) {
@@ -22122,6 +22118,7 @@ export class VtesEngine implements EngineOps {
                 },
               ]
             : []),
+          ...(seat === victimSeat ? this.strikeEscapeOptions(cf, pd) : []),
           ...this.handlerOptions(seat, "combat.damageResolution"),
           // In-play prevention abilities (War Ghoul's each-round 1).
           ...(pd.retainer ? [] : this.abilityOptionsFor(seat, "combat.damageResolution").filter(
@@ -23026,6 +23023,15 @@ export class VtesEngine implements EngineOps {
         const pd = top.pendingDamage[0];
         if (!pd) throw new Error("no damage to prevent");
         const side = pd.minion === top.acting ? "acting" : "opposing";
+        const escape = this.strikeEscapeOptions(top, pd).find((o) => o.id === option.id);
+        if (option.id !== "prevent:credit") {
+          if (!escape) throw new Error("no strike to prevent");
+          const celerity = option.id === "prevent:celerity";
+          this.emit({ type: "BloodBurned", minion: pd.minion,
+            amount: celerity ? 1 : top.initialStrikeShield![side]! });
+          this.preventOpposingStrikeDamage(pd.minion, celerity ? [] : ["for"]);
+          return;
+        }
         // Shortest-lived bucket first: the first-round pool is gone at the
         // end of round 1, the per-round rate at the end of THIS round,
         // and only `preventCredits` survives the combat (the
@@ -23659,6 +23665,30 @@ export class VtesEngine implements EngineOps {
       findMinion(this.state, victim)?.attached.some((p) => p.statics.aggravatedFromWerewolf) === true;
   }
 
+  /** "May burn N blood to prevent all damage from the opposing minion's
+   *  strike" — optional, so offered in damage resolution, never taken for the
+   *  player: Superior Mettle's per-round shield on the INITIAL strike, and
+   *  Stunt Cycle's way out for a victim with Celerity. */
+  private strikeEscapeOptions(cf: CombatFrame, pd: PendingDamage): LegalOption[] {
+    const side = pd.minion === cf.acting ? "acting" : pd.minion === cf.opposing ? "opposing" : null;
+    if (!side || pd.retainer || !pd.fromStrike || pd.unpreventable) return [];
+    const foe = side === "acting" ? "opposing" : "acting";
+    if (pd.source !== cf[foe]) return [];
+    const victim = findMinion(this.state, pd.minion);
+    if (!victim) return [];
+    const out: LegalOption[] = [];
+    const price = cf.initialStrikeShield?.[side] ?? null;
+    if (price !== null && cf.strikeRound === "normal" && victim.blood >= price && !preventionBarred(pd, ["for"])) {
+      out.push({ id: "prevent:shield", kind: "preventCredit",
+        label: `Burn ${price} blood: prevent all damage from this strike` });
+    }
+    if (cf.strikes[foe]?.celerityEscape && victim.disciplines.cel && victim.blood >= 1 && !preventionBarred(pd, [])) {
+      out.push({ id: "prevent:celerity", kind: "preventCredit",
+        label: "Burn 1 blood (Celerity): prevent all damage from this strike" });
+    }
+    return out;
+  }
+
   private pushPendingDamage(cf: CombatFrame, pd: PendingDamage): void {
     if (this.werewolfAggravates(pd.minion, pd.source)) pd = { ...pd, aggravated: true };
     // Effects that apply even if the packet is prevented run first. Registry
@@ -23793,17 +23823,19 @@ export class VtesEngine implements EngineOps {
         this.emit({ type: "DamagePrevented", minion: pd.minion, amount: pd.amount });
         return;
       }
-      // "[FOR] …may BURN N BLOOD to prevent all damage from the opposing
-      // minion's INITIAL strike for that round" (Superior Mettle). "Initial"
-      // is the round's first strike, so an additional-strike packet is not
-      // covered; the offer is standing, so the blood is checked here.
-      const shieldCost = cf.initialStrikeShield?.[defending] ?? null;
-      if (shieldCost !== null && shieldCost > 0 && cf.strikeRound === "normal") {
-        const me = findMinion(this.state, pd.minion);
-        if (me && me.blood >= shieldCost) {
-          this.emit({ type: "BloodBurned", minion: pd.minion, amount: shieldCost });
-          this.emit({ type: "DamagePrevented", minion: pd.minion, amount: pd.amount });
-          return;
+      // "…and prevent N damage from the opposing minion's strike during this
+      // strike resolution" (Stunt Cycle): the defender's own strike carries
+      // the points, spent across this strike's packets and gone with it.
+      const guard = cf.strikes[defending];
+      const combatant = defending === "acting" ? cf.acting : cf.opposing;
+      if (guard?.preventFoeStrike && pd.minion === combatant && pd.fromStrike && !pd.unpreventable &&
+          !preventionBarred(pd, ["pot"])) {
+        const n = Math.min(guard.preventFoeStrike, pd.amount);
+        if (n > 0) {
+          guard.preventFoeStrike -= n;
+          this.emit({ type: "DamagePrevented", minion: pd.minion, amount: n });
+          pd = { ...pd, amount: pd.amount - n };
+          if (pd.amount <= 0) return;
         }
       }
     }
