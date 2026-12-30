@@ -4444,7 +4444,7 @@ export class VtesEngine implements EngineOps {
     const price = this.priceOf(handler, null, undefined, m, null, seatId, true);
     if (price.blood > 0) this.emit({ type: "BloodBurned", minion: payer, amount: price.blood });
     if (price.pool > 0) this.emit({ type: "PoolBurned", seat: seatId, amount: price.pool });
-    this.consumeOncePlayCostMods(handler, null, undefined, m);
+    this.consumeOncePlayCostMods(handler, null, undefined, m, seatId);
     this.emit({ type: "CardLeftZone", seat: seatId, cardId, name: card.name, zone });
     this.enterPermanent({ card, handler, mode: null, seat: seatId, bearer: payer, cost: price.pool });
     if (zone === "library") this.shuffleLibrary(seatId);
@@ -4461,6 +4461,7 @@ export class VtesEngine implements EngineOps {
     const price = this.priceOf(handler, null, undefined, m, null, seatId, true);
     if (price.blood > 0) this.emit({ type: "BloodBurned", minion: bearer, amount: price.blood });
     if (price.pool > 0) this.emit({ type: "PoolBurned", seat: seatId, amount: price.pool });
+    this.consumeOncePlayCostMods(handler, null, undefined, m, seatId);
     this.emit({ type: "CardLeftZone", seat: seatId, cardId, name: card.name, zone: "hand" });
     this.enterPermanent({ card, handler, mode: null, seat: seatId, bearer, cost: price.pool });
     this.drawUpToHandSize(seatId);
@@ -10356,7 +10357,7 @@ export class VtesEngine implements EngineOps {
     const handler = this.handler(af.card.instance.name);
     const price = this.equipBlockPrice(af, actor);
     if (price.blood > actor.blood || price.pool > getSeat(this.state, af.actingSeat).pool) return;
-    this.consumeOncePlayCostMods(handler, af.card.mode, af.card.params["variant"], actor);
+    this.consumeOncePlayCostMods(handler, af.card.mode, af.card.params["variant"], actor, af.actingSeat);
     if (price.blood > 0) this.emit({ type: "BloodBurned", minion: actor.id, amount: price.blood });
     if (price.pool > 0) this.emit({ type: "PoolBurned", seat: af.actingSeat, amount: price.pool });
     const card = af.card.instance;
@@ -13762,7 +13763,7 @@ export class VtesEngine implements EngineOps {
       ? { blood: 0, pool: 0 }
       : this.priceOf(handler, args.mode, undefined, bearer, bearer.id, seat.id, !args.asAction);
     const price = args.reduceCost ? reducedPrice(rawPrice, args.reduceCost) : rawPrice;
-    if (!args.free) this.consumeOncePlayCostMods(handler, args.mode, undefined, bearer);
+    if (!args.free) this.consumeOncePlayCostMods(handler, args.mode, undefined, bearer, seat.id);
     // "…can pay up to half the cost rounded down with their blood"
     // (Contraband superior): blood substitutes for pool, one for one.
     const blood = Math.min(args.blood ?? 0, price.pool) + price.blood;
@@ -14850,7 +14851,9 @@ export class VtesEngine implements EngineOps {
       this.action(),
       this.combatFrame(),
       target,
-      payerSeat,
+      // A seat-held discount is its holder's alone: an unnamed payer is the
+      // minion's controller, never "anyone".
+      payerSeat ?? minion?.controller,
     );
   }
 
@@ -14864,7 +14867,8 @@ export class VtesEngine implements EngineOps {
     handler: CardHandler,
     mode: DisciplineLevel | null,
     variant: string | undefined,
-    payer?: MinionState | null,
+    payer: MinionState | null | undefined,
+    payerSeat: SeatId,
   ): void {
     const card = {
       name: handler.name,
@@ -14898,16 +14902,11 @@ export class VtesEngine implements EngineOps {
         return; // one card spends one charge
       }
     }
-    // Seat-held modifiers spend the same way (Szlachta Assistant).
-    for (const seat of this.state.seats) {
-      const list = seat.playCostMods;
-      if (!list) continue;
-      const i = list.findIndex((mod) => mod.once && playCostModApplies(mod, card));
-      if (i >= 0) {
-        list.splice(i, 1);
-        return;
-      }
-    }
+    // Seat-held modifiers spend the same way (Szlachta Assistant), and only
+    // on the holder's own cards.
+    const list = getSeat(this.state, payerSeat).playCostMods;
+    const i = list?.findIndex((mod) => mod.once && playCostModApplies(mod, card)) ?? -1;
+    if (i >= 0) list!.splice(i, 1);
   }
 
   /** A play-cost modifier held by a Methuselah rather than by a frame or
@@ -14960,6 +14959,13 @@ export class VtesEngine implements EngineOps {
    *  engine's own cancels (Dark Influences' shield) come straight here. */
   private markCanceled(top: CardPlayFrame, refundCost: boolean): void {
     top.canceled = true;
+    if (top.asAction) {
+      const seat = getSeat(this.state, top.seat);
+      for (const mod of (seat.playCostMods ?? []).filter((m) => m.lockSource && m.cardName === top.card.name)) {
+        seat.playCostMods!.splice(seat.playCostMods!.indexOf(mod), 1);
+        this.emit({ type: "PermanentUnlocked", cardId: mod.lockSource! });
+      }
+    }
     if (refundCost) {
       // Refund what was PAID, not what was printed — a surcharge was real
       // money and a `once` modifier has already been spent, so the live
@@ -18842,7 +18848,7 @@ export class VtesEngine implements EngineOps {
         // is really paid — not for an action that fizzles even with it
         // [LSJ 20091021-2].
         if (!free && !af.grantedEdgeCostUnpaid) {
-          this.consumeOncePlayCostMods(handler, af.card.mode, variant, findMinion(this.state, af.acting));
+          this.consumeOncePlayCostMods(handler, af.card.mode, variant, findMinion(this.state, af.acting), af.actingSeat);
         }
         if (blood > 0 && availBlood > 0) {
           this.emit({ type: "BloodBurned", minion: af.acting, amount: Math.min(blood, availBlood) });
@@ -25427,7 +25433,7 @@ export class VtesEngine implements EngineOps {
           targetMinion,
           seat.id,
         );
-    if (!asAction) this.consumeOncePlayCostMods(handler, option.mode, option.params["variant"], payer);
+    if (!asAction) this.consumeOncePlayCostMods(handler, option.mode, option.params["variant"], payer, seat.id);
     // "X is the number already played this combat": the history already
     // holds this play (Groaning Corpse).
     if (handler.costsPerCombatCopy) {

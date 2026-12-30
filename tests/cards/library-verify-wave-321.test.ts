@@ -1131,11 +1131,12 @@ function ensnareAllyCombat(life: number): T {
   const state = threeSeatGame();
   const ally = makeAlly("A1", "Alice", life, {
     bleedAmount: 1,
-    disciplines: {},
+    // Playing a blood-cost card takes "as a vampire" [ANK 20190701].
+    disciplines: { ani: "basic" },
     attached: [attached("veil", "Veil of Darkness", { statics: { stealth: 1 } })],
   });
   state.seats[0]!.minions.push(ally);
-  state.seats[0]!.hand = [{ id: "ctb", name: "Channeling the Beast" }];
+  state.seats[0]!.hand = [{ id: "ctb", name: "Loving Agony" }];
   Object.assign(find(state, "M"), {
     blood: 4,
     strength: 1,
@@ -1240,9 +1241,9 @@ describe("Ensnare a Beast (102319)", () => {
 
   it("LSJ 20090703: an ally paying its last life on a strike ends combat before strike resolution", () => {
     const broke = ensnareAllyCombat(1);
-    expect(broke.engine.decision()!.options.some((o) => o.id.startsWith("play:Channeling the Beast"))).toBe(false);
+    expect(broke.engine.decision()!.options.some((o) => o.id.startsWith("play:Loving Agony"))).toBe(false);
     const t = ensnareAllyCombat(2);
-    const option = t.engine.decision()!.options.find((o) => o.id.startsWith("play:Channeling the Beast"));
+    const option = t.engine.decision()!.options.find((o) => o.id.startsWith("play:Loving Agony"));
     expect(option, ids(t.engine).join(", ")).toBeDefined();
     t.engine.choose(option!.id);
     for (let i = 0; i < 60 && t.state.frames.some((f) => f.kind === "combat"); i++) {

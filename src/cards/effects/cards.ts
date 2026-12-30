@@ -31587,7 +31587,7 @@ export const cardSpecs: CardSpec[] = [
     unique: true,
     permanent: {
       where: "bearer",
-      statics: {},
+      statics: { playsStoredCopiesAsSuperior: true },
       tags: ["Inceptor"],
       attach: { scope: "any", kind: "vampire", minCapacity: 1, maxCapacity: 1 },
     },
@@ -55032,9 +55032,8 @@ const INCEPTOR_STORE = "inceptorStore";
  * answer at a time. The choice is not optional: "put three cards" is a demand,
  * and the question repeats until three are stored or no candidate is left.
  *
- * NOT BUILT: the bearer may play other copies of the stored cards as if at
- * superior. That needs a store-play rule in the play-option enumeration, and
- * the card stays PARTIAL until it exists.
+ * The play-as-superior half is the `playsStoredCopiesAsSuperior` static, read
+ * by the one discipline gate (`canPlayMode` in compile.ts).
  */
 const inceptor: CardHandler = {
   ...compileSpec(specByName("Inceptor")),
@@ -59202,7 +59201,14 @@ const inMemoryOfTheTwoLands = (base: CardHandler): CardHandler => {
 };
 
 /** The Shard, London: "If you have the Edge, you can lock this card to
- *  reduce the cost of a card you play by 2 pool or blood." */
+ *  reduce the cost of a card you play by 2 pool or blood." Minion cards are
+ *  played by the Methuselah too [ANK 20221102], so it is offered in every
+ *  window where its controller is deciding, once per priced card they hold
+ *  (or have announced as an action, whose cost is not yet paid): the
+ *  discount waits for that card, and no other, until the turn ends. It can
+ *  be locked before the announcement, which is how a card that could not be
+ *  afforded becomes playable [LSJ 20090705] [ANK 20230721].
+ *  docs/play-cost-design.md §5 */
 const theShardLondon = (base: CardHandler): CardHandler => ({
   ...base,
   abilityOptions(entry, owner, ctx) {
@@ -59213,27 +59219,32 @@ const theShardLondon = (base: CardHandler): CardHandler => ({
       return (h?.poolCost ?? 0) > 0 || (h?.bloodCost ?? 0) > 0;
     };
     const af = ctx.action;
-    const tf = ctx.state.frames[0];
-    let open = false;
-    if (ctx.window === "action.announce" && af?.card && findMinion(ctx.state, af.acting)?.controller === controller) {
-      open = priced(af.card.instance.name) && !af.playCostMods.some((x) => x.amount === -2 && x.pays === "bloodOrPool" && x.once);
-    } else if (ctx.window === "turn.master" && tf?.kind === "turn" && tf.seat === controller) {
-      open = getSeat(ctx.state, controller).hand.some((c) => priced(c.name));
+    const seat = getSeat(ctx.state, controller);
+    const names = new Set(seat.hand.map((c) => c.name));
+    // An announced action card left the hand but is paid at resolution
+    // (p. 27): still "a card you play" until it is paid or blocked.
+    if (af?.card && af.step !== "afterResolution" && !af.blockedBy &&
+        findMinion(ctx.state, af.acting)?.controller === controller) {
+      names.add(af.card.instance.name);
     }
-    return open ? [{
-      id: `ability:The Shard, London:${entry.card.id}:discount`,
-      kind: "useAbility" as const,
-      label: "The Shard, London: lock to reduce the cost of a card by 2 pool or blood",
-      source: entry.card.id,
-      params: {},
-    }] : [];
+    return [...names]
+      .filter((name) => priced(name) && !(seat.playCostMods ?? []).some((m) => m.lockSource && m.cardName === name))
+      .map((name) => ({
+        id: `ability:The Shard, London:${entry.card.id}:discount:${name}`,
+        kind: "useAbility" as const,
+        label: `The Shard, London: lock to reduce the cost of ${name} by 2 pool or blood`,
+        source: entry.card.id,
+        params: { card: name },
+      }));
   },
-  useAbility(entry, owner, _choice, ops) {
-    const mod = { amount: -2, pays: "bloodOrPool" as const, once: true };
-    ops.lockPermanent(entry.card.id);
+  useAbility(entry, owner, choice, ops) {
     const tf = ops.state.frames[0];
-    if (ops.action()) ops.addPlayCostMod(mod);
-    else if (tf?.kind === "turn") ops.addSeatPlayCostMod(entry.controller ?? owner.seat, { ...mod, untilTurn: tf.turnNumber });
+    if (tf?.kind !== "turn") return;
+    ops.lockPermanent(entry.card.id);
+    ops.addSeatPlayCostMod(entry.controller ?? owner.seat, {
+      amount: -2, pays: "bloodOrPool", once: true,
+      cardName: choice.params["card"]!, lockSource: entry.card.id, untilTurn: tf.turnNumber,
+    });
   },
 });
 

@@ -918,6 +918,10 @@ export interface PlayCostMod {
    *  enumeration and removed only at payment, so enumeration stays a
    *  pure read. */
   once?: boolean;
+  /** The card that was locked to buy this (The Shard, London). If the action
+   *  it was aimed at is cancelled as played, the card is not locked after
+   *  all [LSJ 20090705]. */
+  lockSource?: CardInstanceId;
   /** "Once each turn, <this minion> can reduce the cost of a card he plays"
    *  (Nergal). Radiated by the minion's own entry: it is in force until a
    *  card whose cost it actually reduced is PAID FOR, which sets that
@@ -1181,6 +1185,10 @@ export interface PermanentStatics {
    *  him the superior level." He does not HAVE the Discipline [LSJ 19980303].
    *  docs/play-as-though-design.md */
   playsMissingDisciplines?: boolean;
+  /** "This vampire may play other copies of these cards as if he or she had
+   *  the Discipline required (if any) at superior" (Inceptor). "These cards"
+   *  are the ones stored on this entry. docs/play-as-though-design.md */
+  playsStoredCopiesAsSuperior?: boolean;
   /** "If there are any other justicars ready, Anastasz gets 1 fewer vote from
    *  his justicar title." */
   fewerVoteIfOtherReadyJusticar?: boolean;

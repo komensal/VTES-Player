@@ -99,6 +99,24 @@ card actually pays it.
 - **Villein's self-clause** is per-vampire, not per-Methuselah: a second
   Villein costs +1 only on a vampire that already carries one.
 
+### Correction: allies and blood costs (v0.18.08)
+
+The "ally life pays a printed blood cost" simplification above is gone.
+"An ally has life, not blood, he cannot pay" [LSJ 20050216] [ANK 20190701]:
+`costOf` answers an unpayable price for an ally unless it plays the card "as
+a vampire" (the chosen mode requires a Discipline and the ally has one). A
+tax on a card that prints no blood cost is still paid in life [LSJ 20090703].
+A discount to 0 opens the card to any ally [ANK 20230721].
+
+### The Shard, London (v0.18.08)
+
+The discount is bought for ONE named card: a seat-held `once` modifier with
+`cardName`, `untilTurn` and `lockSource`, offered in any window where the
+controller holds (or has announced, unpaid) a priced card. Seat-held
+modifiers are spent only by their holder's own cards. An action cancelled as
+played unlocks `lockSource` [LSJ 20090705]. A locked discount that is never
+used lapses with the turn.
+
 ## 5. What each card needed beyond the gate
 
 - **Consign to Oblivion** superior: "those cards are not replaced until

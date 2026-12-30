@@ -860,7 +860,31 @@ function canPlayMode(m: MinionState, mode: CardMode, spec: CardSpec): boolean {
   const lockCost = mode.effects.find((x) => x.kind === "lockAttachedToUnlock");
   if (lockCost?.kind === "lockAttachedToUnlock" &&
       m.attached.filter((p) => p.card.name === lockCost.name && !p.locked).length < (lockCost.count ?? 1)) return false;
-  return disciplineOk(m, mode) || superiorAsThough(m, mode, spec);
+  return disciplineOk(m, mode) || superiorAsThough(m, mode, spec) || storedCopyOk(m, mode, spec);
+}
+
+/**
+ * Inceptor: a copy of a card stored on the bearer is played "as if he or she
+ * had the Discipline required (if any) at superior", so both levels are open
+ * [LSJ 20090508]. Only ONE requirement of a multi-Discipline card may be met
+ * this way [LSJ 20011217], it grants no Discipline [LSJ 19980303], and it does
+ * not combine with another "as though" effect [LSJ 20020218].
+ * docs/play-as-though-design.md
+ */
+function storedCopyOk(m: MinionState, mode: CardMode, spec: CardSpec): boolean {
+  if (mode.discipline === null) return false;
+  if (!m.attached.some((p) => p.statics.playsStoredCopiesAsSuperior === true &&
+      (p.stored ?? []).some((c) => c.name === spec.name))) return false;
+  if (!disciplineUseAllowed(m, mode)) return false;
+  if (mode.level === "superior" && m.attached.some((p) => p.statics.noSuperiorCards)) return false;
+  const d = mode.discipline;
+  if (typeof d !== "object" || Array.isArray(d)) return true;
+  const has = (x: string) => {
+    const level = disciplinesOf(m)[x];
+    if (x === "flight") return hasFlight(m);
+    return level !== undefined && (mode.level === "basic" || level === "superior" || d.basicOf?.includes(x) === true);
+  };
+  return d.all.filter((x) => !has(x)).length <= 1;
 }
 
 /** Where The Erciyes Fragments and Maabara may take a card from an ash heap. */
@@ -1037,7 +1061,23 @@ function costOf(
   const covered = !beforeCounters && minion && mode
     ? counterFunds(minion, modeDisciplines(mode)).reduce((n, f) => n + f.counters, 0)
     : 0;
-  return { blood: Math.max(0, price.blood + announceTax - covered), pool: price.pool };
+  const blood = Math.max(0, price.blood + announceTax - covered);
+  // "An ally has life, not blood, he cannot pay" [LSJ 20050216]
+  // [ANK 20190701]: only an ally playing the card "as a vampire" (by a
+  // Discipline the card requires) spends life for its blood cost. A discount
+  // down to 0 is what lets any other ally play it [ANK 20230721]. A tax on
+  // top of a free card is another card's "blood or life" and is paid in life
+  // [LSJ 20090703], so only a card that PRINTS a blood cost is barred.
+  if (blood > 0 && spec.bloodCost + (mode?.bloodCostDelta ?? 0) > 0 &&
+      minion?.kind === "ally" && !playsAsVampireFor(minion, spec, mode)) {
+    return { blood: Number.POSITIVE_INFINITY, pool: price.pool };
+  }
+  return { blood, pool: price.pool };
+}
+
+function playsAsVampireFor(m: MinionState, spec: CardSpec, mode: CardMode | undefined): boolean {
+  if (Object.keys(disciplinesOf(m)).length === 0) return false;
+  return spec.multiDiscipline ? spec.modes.some((x) => x.discipline !== null) : (mode?.discipline ?? null) !== null;
 }
 
 /** "…can use these counters to pay SOME OR ALL of the blood cost of cards
@@ -1967,10 +2007,16 @@ function drainConditionHolds(
 /** The Disciplines of the printed clauses `m` could only reach "as though"
  *  it had them (Ian Forestal). */
 function borrowedClauses(spec: CardSpec, m: MinionState): string[] {
-  if (!playsMissingDisciplines(m)) return [];
-  return spec.modes
-    .filter((x) => canPlayMode(m, x, spec) && !disciplineOk(m, x, false) && !superiorAsThough(m, x, spec))
+  // Met "as though" (Ian Forestal) or through a stored copy (Inceptor):
+  // `canPlayMode` says yes where the vampire's own Disciplines say no.
+  const lent = spec.modes
+    .filter((x) => x.discipline !== null && canPlayMode(m, x, spec) && !ownsMode(m, x, spec))
     .map((x) => modeDisciplines(x)[0]!);
+  return [...new Set(lent)];
+}
+
+function ownsMode(m: MinionState, mode: CardMode, spec: CardSpec): boolean {
+  return disciplineOk(m, mode, false) || superiorAsThough(m, mode, spec);
 }
 
 function combinedMode(spec: CardSpec, m: MinionState, borrow?: string): CardMode {
@@ -1982,7 +2028,7 @@ function combinedMode(spec: CardSpec, m: MinionState, borrow?: string): CardMode
   for (const mode of spec.modes) {
     if (!canPlayMode(m, mode, spec)) continue;
     const d = modeDisciplines(mode)[0];
-    if (d !== undefined && borrowed.includes(d) && d !== chosen) continue;
+    if (d !== undefined && borrowed.includes(d) && d !== chosen && !ownsMode(m, mode, spec)) continue;
     effects.push(...mode.effects);
   }
   return { level: "basic", discipline: null, effects };
@@ -19953,7 +19999,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
         .filter((mode) => disciplineUseAllowed(m, mode) &&
           (mode.level !== "superior" ||
             (!m.attached.some((p) => p.statics.noSuperiorCards) &&
-              (disciplineOk(m, mode) || superiorAsThough(m, mode, spec)))))
+              (disciplineOk(m, mode) || superiorAsThough(m, mode, spec) || storedCopyOk(m, mode, spec)))))
         .map((mode) => mode.level);
     }
     return spec.modes.filter((mode) => canPlayMode(m, mode, spec)).map((mode) => mode.level);

@@ -27,3 +27,11 @@ range, never spent, removed with hand-strikes-only like other card strikes.
 The Erciyes Fragments and Maabara print no timing: offered in every window the
 controller already gets [ANK 20200616], never while a card is being played
 [RTR 20040501]. The chosen card is public in the log [ANK 20200523].
+
+## Stored copies (Inceptor, v0.18.08)
+
+`statics.playsStoredCopiesAsSuperior`: a mode of a card whose name is stored
+on that entry passes `canPlayMode` at basic and superior. Read by the gate
+only, so the vampire gains no Discipline [LSJ 19980303]; one requirement of a
+multi-Discipline card at most [LSJ 20011217]; no stacking with another
+"as though" [LSJ 20020218].

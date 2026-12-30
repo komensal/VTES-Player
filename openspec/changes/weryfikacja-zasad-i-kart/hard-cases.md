@@ -155,15 +155,6 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 
 ## Decided — do next
 
-### 8651.102244 + 8652.102244 | The Shard, London — discount only offered at two windows
-Decision: do it — no owner decision needed (cost system: per-seat modifier across every window, plus ally affordability).
-Found by the v0.18.06 batch (card-checker + read of cards.ts `theShardLondon`):
-- offered only at `action.announce` (the acting minion's controller) and `turn.master`, so a reaction, combat or action-modifier card cannot be discounted ([ANK 20221102]; group G00130: lock any time before resolution);
-- the action-scoped `once` modifier names no payer, so the next priced card of ANY Methuselah consumes it (PlayCostMod needs a payer seat);
-- [ANK 20230721]: an ally can play a blood-cost card with no clan/Discipline requirement through the discount — untested, probably not offered;
-- the card must be locked at announcement when it is what makes a card affordable (LSJ 20090705, ANK 20230721).
-Named tests for both ruling ids, then tick 8651 and 8652.
-
 ### Found by the 2026-12-25 (07:40) section 3 batch (3.825, 3.892-3.927) — rebuild / finish each whole
 Decision: do it — no owner decision needed (specs print less than the card; separate builds).
 - 3.892 Hatchling — DONE v0.17.92 (wave-523, 7679.100892 ticked).
@@ -378,11 +369,6 @@ Decision: do it — no owner decision needed (specs in `src/cards/effects/cards.
 Question: "+1 stealth action. Put the Diary in play, or add 1 counter to one in play. After a unique minion in play is burned, add 1 counter. While this card has 7 or more counters, Giovanni get superior Necromancy [NEC] and can put a minion from any ash heap in play as a +1 stealth action to represent a wraith ally with 2 life, 0 strength, 1 bleed and +1 stealth."
 Checked: batch v0.18.07: nothing but the stealth is built. Rulings 7807-7808, LSJ 20080426, the ash-heap and granted-action group rulings. The test in library-verify-wave-406 looks the card up as "Khazar's Diary" (without the suffix): check it tests anything.
 Decision: do it — no owner decision needed (big: put in play, counters on burns, a granted Discipline and a new ally-from-ash-heap action). Tick 3.1046, 7807, 7808.
-
-### 3.969 100969 | Inceptor — the play-the-stored-copies clause is missing
-Question: "This vampire may play other copies of these cards as if he or she had the Discipline required (if any) at superior."
-Checked: batch v0.18.07: handler `inceptor` only stores the three cards (its own comment says NOT BUILT), yet 100969 is supported. Rulings LSJ 20090508 and the "meets missing disciplines" group.
-Decision: do it — no owner decision needed (big: a per-card-name Discipline override read by every play gate). Tick 3.969 and 7754.
 
 ## Resolved
 

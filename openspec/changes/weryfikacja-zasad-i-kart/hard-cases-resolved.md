@@ -783,3 +783,11 @@ Resolved v0.17.98 (wave-529, docs/redraw-once-design.md).
 ### 3.1096 101096 | Lessons in the Steel — stub, rebuild whole (found v0.18.03)
 Decision: do it — no owner decision needed (needs a new combat window for the minion that was damaged).
 Resolved v0.18.05 (wave-535, docs/damage-taken-window-design.md).
+
+### 8651.102244 + 8652.102244 | The Shard, London — discount only offered at two windows
+Decision: do it — no owner decision needed.
+Resolved v0.18.08 (tests/cards/the-shard-london.test.ts, docs/play-cost-design.md §4; also: allies no longer pay a printed blood cost unless playing as a vampire [LSJ 20050216] [ANK 20190701]).
+
+### 3.969 100969 | Inceptor — the play-the-stored-copies clause was missing
+Decision: do it — no owner decision needed.
+Resolved v0.18.08 (wave-538, docs/play-as-though-design.md).

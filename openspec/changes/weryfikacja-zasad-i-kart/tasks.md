@@ -1004,7 +1004,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.966 100966 Impundulu (Ally)
 - [x] 3.967 100967 In Memory of the Two Lands (Master)
 - [ ] 3.968 100968 Inbase Discotek, Frankfurt (Master)
-- [ ] 3.969 100969 Inceptor (Master)
+- [x] 3.969 100969 Inceptor (Master)
 - [ ] 3.970 100970 Inconnu Tutelage (Event)
 - [ ] 3.971 100971 Increased Strength (Combat)
 - [x] 3.972 100972 Incriminating Videotape (Equipment)
@@ -4956,7 +4956,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7751.100966|Impundulu — verify ruling against engine: "If he uses his ability to steal blood or life from one of his controller's minions, the action is undirected. [ANK 20180917]" ([ANK 20180917])
 - [ ] 7752.100968|Inbase Discotek, Frankfurt — verify ruling against engine: "The hunt bonus applies to non-standard hunt actions, it comes from the blood bank not from the target of the hunt [RTR"
 - [ ] 7753.100968|Inbase Discotek, Frankfurt — verify ruling against engine: "A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]" ([LSJ 20050720-2])
-- [ ] 7754.100969|Inceptor — verify ruling against engine: "The cards can be played using the inferior version of the discipline. [LSJ 20090508]" ([LSJ 20090508])
+- [x] 7754.100969|Inceptor — verify ruling against engine: "The cards can be played using the inferior version of the discipline. [LSJ 20090508]" ([LSJ 20090508])
 - [ ] 7755.100971|Increased Strength — verify ruling against engine: "The additional damage is the same type as the strike's damage. [RTR 19970630]" ([RTR 19970630])
 - [ ] 7756.100972|Incriminating Videotape — verify ruling against engine: "The target is chosen when the card is played, and does not change. If stolen, the chosen minion is unable to block the"
 - [ ] 7757.100972|Incriminating Videotape — verify ruling against engine: "If it is not equipped but merely put into play (eg. {100038|Alastor}), no minion is chosen. One is if it is equipped (eg."
@@ -5853,8 +5853,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8648.102238|Enhanced Coagulant — verify ruling against engine: "Cannot be used against an ally. [ANK 20220818] [ANK 20221102]" ([ANK 20220818], [ANK 20221102])
 - [ ] 8649.102238|Enhanced Coagulant — verify ruling against engine: "Once used, it becomes a typeless card and cannot be used as a weapon anymore. [ANK 20220818]" ([ANK 20220818])
 - [ ] 8650.102242|Mobile HQ, Operation Antigen — verify ruling against engine: "The card is locked if used to enter combat, even if that action fails. [ANK 20221102]" ([ANK 20221102])
-- [ ] 8651.102244|The Shard, London — verify ruling against engine: "The cost reduction applies to minion cards, they are also played by the Methuselah. [ANK 20221102]" ([ANK 20221102])
-- [ ] 8652.102244|The Shard, London — verify ruling against engine: "Can allow allies to play cards that otherwise cost blood (eg. {101491|Procurer}), if they do not otherwise require a vampire"
+- [x] 8651.102244|The Shard, London — verify ruling against engine: "The cost reduction applies to minion cards, they are also played by the Methuselah. [ANK 20221102]" ([ANK 20221102])
+- [x] 8652.102244|The Shard, London — verify ruling against engine: "Can allow allies to play cards that otherwise cost blood (eg. {101491|Procurer}), if they do not otherwise require a vampire"
 - [x] 8653.102247|Break the Bonds — verify ruling against engine: "'[pre] There must be an uncontrolled vampire, and it is chosen upon declaration. [ANK 20240706]'" ([pre], [ANK 20240706])
 - [x] 8654.102247|Break the Bonds — verify ruling against engine: "'[obf] The prey needs not control a minion, the target is chosen upon resolution. [ANK 20240706]'" ([obf], [ANK 20240706])
 - [x] 8655.102248|Feast of the Soul's Secrets — verify ruling against engine: "'[DOM] The target vampire is chosen when the card is played. [ANK 20240628-2]'" ([DOM], [ANK 20240628-2])
