@@ -220,6 +220,10 @@ const TROPHY_MOVE = "trophyMove";
  *  from — and the answer ends by playing the card.
  *  docs/bearer-rush-grants-design.md §5 */
 const PRE_PLAY_PICK = "prePlayPick";
+/** "Once each turn, when you draw a card from your library, you may place
+ *  that card on the bottom of your library and draw a new card." Engine-owned:
+ *  every draw path can raise it. docs/redraw-once-design.md */
+const REDRAW = "redraw";
 /** Tension in the Ranks: the acting Methuselah orders simultaneous pool
  *  burns [LSJ 20090208-2]. Engine-owned because the ordered records are a
  *  game-level queue, not a choice handled by whichever copy left play. */
@@ -13282,7 +13286,11 @@ export class VtesEngine implements EngineOps {
       this.deferredChoices.push(args);
       return;
     }
-    this.state.frames.push({
+    // A redraw offer is about the card just drawn, so it is answered before
+    // whatever the drawing effect asks next ("then discard").
+    const top = this.state.frames[this.state.frames.length - 1];
+    const under = top?.kind === "choice" && top.key === REDRAW && top.seat === args.seat;
+    this.state.frames.splice(this.state.frames.length - (under ? 1 : 0), 0, {
       kind: "choice",
       seat: args.seat,
       cardName: args.cardName,
@@ -13291,6 +13299,72 @@ export class VtesEngine implements EngineOps {
       params: args.params ?? {},
       optional: args.optional ?? false,
     });
+  }
+
+  /** This seat's unanswered redraw offer, open or still queued. Its params
+   * carry whatever the interrupted draw still owes. */
+  private pendingRedraw(seatId: SeatId): { params: Record<string, string> } | undefined {
+    for (const f of this.state.frames) {
+      if (f.kind === "choice" && f.key === REDRAW && f.seat === seatId) return f;
+    }
+    const queued = this.deferredChoices.find((c) => c.key === REDRAW && c.seat === seatId);
+    return queued ? { params: (queued.params ??= {}) } : undefined;
+  }
+
+  /** The vampire entry that may still replace a draw this turn (Blackhorse
+   * Tanner; docs/redraw-once-design.md). Ready vampires only. */
+  private redrawSource(seatId: SeatId): PermanentInPlay | undefined {
+    for (const s of this.state.seats) {
+      for (const m of s.minions) {
+        if (!isReady(m)) continue;
+        for (const p of m.attached) {
+          if (p.statics.redrawOncePerTurn && !p.usedThisTurn && (p.controller ?? s.id) === seatId) return p;
+        }
+      }
+    }
+    return undefined;
+  }
+
+  private offerRedraw(seatId: SeatId, cardId: CardInstanceId): void {
+    const pending = this.pendingRedraw(seatId);
+    if (pending) {
+      pending.params["drawn"] = `${pending.params["drawn"]},${cardId}`;
+      return;
+    }
+    const source = this.redrawSource(seatId);
+    // With nothing left behind it, the buried card would come straight back.
+    if (!source || getSeat(this.state, seatId).library.length === 0) return;
+    this.raiseChoice({ seat: seatId, cardName: source.card.name, cardId: source.card.id, key: REDRAW, params: { drawn: cardId } });
+  }
+
+  private applyRedraw(frame: ChoiceFrame, option: Extract<LegalOption, { kind: "answerChoice" }>): void {
+    const seatId = frame.seat;
+    const buried = option.params["pick"] === "bury" ? option.params["card"] : undefined;
+    const source = buried ? this.redrawSource(seatId) : undefined;
+    if (source && buried) {
+      const card = getSeat(this.state, seatId).hand.find((c) => c.id === buried);
+      if (card) {
+        source.usedThisTurn = true;
+        this.emit({ type: "CardBuried", seat: seatId, cardId: card.id, name: card.name });
+        this.drawFromLibrary(seatId);
+      }
+    }
+    // Now the rest of the interrupted draw.
+    const p = frame.params;
+    if (p["owed"]) this.drawCards(seatId, Number(p["owed"]));
+    if (p["resumeDrawUp"] === "1") this.drawUpToHandSize(seatId);
+    if (p["countedCardName"] !== undefined) this.resumeCountedDraw(frame, true);
+  }
+
+  private resumeCountedDraw(frame: ChoiceFrame, didDraw: boolean): void {
+    this.continueCountedDraw(
+      { seat: frame.seat, cardName: frame.params["countedCardName"]!, cardId: frame.params["countedCardId"]!, key: frame.params["countedChoiceKey"]!,
+        ...(frame.params["countedChoiceCount"] === undefined ? {} : { choiceCount: Number(frame.params["countedChoiceCount"]) }),
+        ...(frame.params["countedChoiceParams"] === undefined ? {} : { choiceParams: JSON.parse(frame.params["countedChoiceParams"]) as Record<string, string> }) },
+      didDraw || frame.params["countedChoiceCount"] !== undefined
+        ? Number(frame.params["countedRemaining"]) : 0,
+      Number(frame.params["countedDrawn"]) + (didDraw ? 1 : 0),
+    );
   }
 
   suspendActionForChoices(): void {
@@ -13307,7 +13381,16 @@ export class VtesEngine implements EngineOps {
 
   /** Extra cards, not replacements — an empty library simply stops. */
   drawCards(seatId: SeatId, count: number): void {
-    for (let i = 0; i < count; i++) this.drawToReplace(seatId, "extra");
+    for (let i = 0; i < count; i++) {
+      this.drawToReplace(seatId, "extra");
+      // The next card is not seen before the redraw offer is answered.
+      const pending = this.pendingRedraw(seatId);
+      if (pending) {
+        const owed = Number(pending.params["owed"] ?? 0) + count - i - 1;
+        if (owed > 0) pending.params["owed"] = String(owed);
+        return;
+      }
+    }
   }
 
   /** A counted sequence whose follow-up depends on how many cards were
@@ -24776,6 +24859,12 @@ export class VtesEngine implements EngineOps {
     this.drawFromLibrary(seatId);
     const extra = kind === "replace" ? this.combatFrame()?.infernal?.[seatId] ?? 0 : 0;
     if (extra > 0) this.infernalDraw(seatId, extra);
+    // A redraw offer suspends a longer draw, like a store choice does.
+    const pending = this.pendingRedraw(seatId);
+    if (pending && (resumeDrawUp || continuation)) {
+      Object.assign(pending.params, continuation, resumeDrawUp ? { resumeDrawUp: "1" } : {});
+      return false;
+    }
     return true;
   }
 
@@ -24789,6 +24878,7 @@ export class VtesEngine implements EngineOps {
     if (card) {
       seat.hand.push({ ...card, ...(card.owner ? {} : { owner: seatId }) });
       this.emit({ type: "CardDrawn", seat: seatId, cardId: card.id });
+      this.offerRedraw(seatId, card.id);
     }
   }
 
@@ -25483,6 +25573,23 @@ export class VtesEngine implements EngineOps {
    * after-resolution probes each drifted. §4
    */
   private choiceOptionsFor(frame: ChoiceFrame): LegalOption[] {
+    if (frame.key === REDRAW) {
+      const base = `choice:${frame.cardName}:${frame.cardId}:${REDRAW}`;
+      const out: LegalOption[] = [{ id: `${base}:keep`, kind: "answerChoice", label: "Keep the drawn card", params: { pick: "keep" } }];
+      if (!this.redrawSource(frame.seat)) return out;
+      const hand = getSeat(this.state, frame.seat).hand;
+      for (const id of (frame.params["drawn"] ?? "").split(",")) {
+        const card = hand.find((c) => c.id === id);
+        if (!card) continue;
+        out.push({
+          id: `${base}:bury:${id}`,
+          kind: "answerChoice",
+          label: `Put ${card.name} on the bottom of your library and draw a new card`,
+          params: { pick: "bury", card: id },
+        });
+      }
+      return out;
+    }
     if (frame.key === "drawFrom") {
       // The saved frame names the first store, but it is not privileged:
       // each currently legal store can replace this same draw. Keep the
@@ -25813,6 +25920,10 @@ export class VtesEngine implements EngineOps {
     frame: ChoiceFrame,
     option: Extract<LegalOption, { kind: "answerChoice" }>,
   ): void {
+    if (frame.key === REDRAW) {
+      this.applyRedraw(frame, option);
+      return;
+    }
     if (frame.key === PRE_PLAY_PICK) {
       const play = JSON.parse(frame.params["option"] ?? "{}") as Extract<LegalOption, { kind: "playCard" }>;
       const chosen = [...(play.params["chosen"] ?? "").split(",").filter(Boolean), option.params["minion"] ?? ""];
@@ -25960,17 +26071,17 @@ export class VtesEngine implements EngineOps {
     const chosenFrame = redirect ? { ...frame, cardName: redirect.card.name, cardId: redirect.card.id } : frame;
     this.handler(chosenFrame.cardName).applyChoice?.(chosenFrame, option, this);
     const didDraw = (resumeDrawUp || counted) && getSeat(this.state, frame.seat).hand.length > before;
-    if (resumeDrawUp && didDraw) this.drawUpToHandSize(frame.seat);
-    if (counted) {
-      this.continueCountedDraw(
-        { seat: frame.seat, cardName: frame.params["countedCardName"]!, cardId: frame.params["countedCardId"]!, key: frame.params["countedChoiceKey"]!,
-          ...(frame.params["countedChoiceCount"] === undefined ? {} : { choiceCount: Number(frame.params["countedChoiceCount"]) }),
-          ...(frame.params["countedChoiceParams"] === undefined ? {} : { choiceParams: JSON.parse(frame.params["countedChoiceParams"]) as Record<string, string> }) },
-        didDraw || frame.params["countedChoiceCount"] !== undefined
-          ? Number(frame.params["countedRemaining"]) : 0,
-        Number(frame.params["countedDrawn"]) + (didDraw ? 1 : 0),
-      );
+    // A store-or-library answer that drew from the library may itself have
+    // raised a redraw offer: what was still owed moves onto it.
+    const pending = frame.key === "drawFrom" ? this.pendingRedraw(frame.seat) : undefined;
+    if (pending && didDraw) {
+      for (const [k, v] of Object.entries(frame.params)) {
+        if (k === "resumeDrawUp" || k.startsWith("counted")) pending.params[k] = v;
+      }
+      return;
     }
+    if (resumeDrawUp && didDraw) this.drawUpToHandSize(frame.seat);
+    if (counted) this.resumeCountedDraw(frame, didDraw);
   }
 }
 

@@ -2859,7 +2859,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6231.200201 Black Cat (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6232.200202 Black Lotus (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6233.200203 Black Wallace (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6234.200204 Blackhorse Tanner (G3) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6234.200204 Blackhorse Tanner (G3) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6235.200205 Blaise (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6236.200206 Blanche Hill (G2) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6237.200207 Blister (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed

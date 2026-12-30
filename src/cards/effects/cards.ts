@@ -41637,7 +41637,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200199, "Bindusara, Historian of the Kindred (G2)", { bleed: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
     flatCrypt(200200, "Black Annis (G4)", { stealth: 1, strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
       flatCrypt(200201, "Black Cat (G1)", { playCostMod: { amount: -1, pays: "pool", cardTypes: ["equipment"], minions: "bearer" } }),
-      cryptPerm(200204, "Blackhorse Tanner (G3)", {}), // fala 46 wierna (300) cryptPerm
+      cryptPerm(200204, "Blackhorse Tanner (G3)", { statics: { redrawOncePerTurn: true } }),
     flatCrypt(200205, "Blaise (G2)", { strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200206, "Blanche Hill (G2)", {}), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200209, "Bloody Mary (G5)", { bleed: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)

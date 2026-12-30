@@ -155,10 +155,6 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 
 ## Decided — do next
 
-### 4.x 6234.200204 | Blackhorse Tanner (G3) — draw replacement ability not implemented
-Text: "Sabbat. Black Hand: Once each turn, when you draw a card from your library, you may place that card on the bottom of your library and draw a new card." Spec is `cryptPerm(200204, …, {})`.
-Decision: do it — no owner decision needed (needs a post-draw choice that can suspend every draw path, like docs/draw-redirect, and must mask the drawn card in redactFor; rulings G00014 ANK 20180719-4, G00012).
-
 ### Found by the 2026-12-25 (07:40) section 3 batch (3.825, 3.892-3.927) — rebuild / finish each whole
 Decision: do it — no owner decision needed (specs print less than the card; separate builds).
 - 3.892 Hatchling — DONE v0.17.92 (wave-523, 7679.100892 ticked).

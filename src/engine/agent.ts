@@ -437,6 +437,7 @@ const HIDDEN_SELECTIONS = [
   /^choice:(?:Nehemiah \(G4\)|Heart of Nizchetus):.*:bury:/,
   /^choice:Hourglass of the Mind:.*:top:/,
   /^choice:Game of Malkav:.*:malkavPick:/,
+  /^choice:.*:redraw:bury:/,
 ];
 
 export function redactFor(state: GameState, seat: SeatId): GameState {
@@ -449,10 +450,13 @@ export function redactFor(state: GameState, seat: SeatId): GameState {
     ...state,
     // Game of Malkav's numbers are held out SECRETLY and revealed together:
     // the picks already made ride in the open choice frame's params.
+    // A redraw offer names the card just drawn — its drawer's secret.
     frames: state.frames.map((f) =>
       f.kind === "choice" && f.cardName === "Game of Malkav" && f.params["picks"]
         ? { ...f, params: { ...f.params, picks: f.params["picks"].split(",").map(() => "?").join(",") } }
-        : f,
+        : f.kind === "choice" && f.key === "redraw" && f.seat !== seat
+          ? { ...f, params: { ...f.params, drawn: "" } }
+          : f,
     ),
     // Mask private selections in the logs. Face-down-zone instance IDs
     // remain visible in the projection, a separate existing tracking issue.

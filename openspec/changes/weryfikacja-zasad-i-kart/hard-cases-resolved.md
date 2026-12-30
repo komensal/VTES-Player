@@ -775,3 +775,7 @@ Decision: owner 2026-12-27 — YES, [obt] is played at the End of Round only (th
 ### 6659.200616 | Ian Forestal — printed ability is not implemented
 Decision: do it — no owner decision needed (a new "as though basic level" requirement mechanism touching every card requirement).
 Resolved v0.17.96: built (docs/play-as-though-design.md, tests/cards/library-verify-wave-527.test.ts).
+
+### 4.x 6234.200204 | Blackhorse Tanner (G3) — draw replacement ability not implemented
+Text: "Sabbat. Black Hand: Once each turn, when you draw a card from your library, you may place that card on the bottom of your library and draw a new card."
+Resolved v0.17.98 (wave-529, docs/redraw-once-design.md).

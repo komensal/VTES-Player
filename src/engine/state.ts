@@ -1214,6 +1214,9 @@ export interface PermanentStatics {
   masterActionsFor?: string[];
   /** The Meddling of Semsith: no replacement during any minion phase. */
   noReplaceMinionPhaseFor?: string[];
+  /** Blackhorse Tanner: once each turn, bury a card just drawn from the
+   *  library and draw another. docs/redraw-once-design.md */
+  redrawOncePerTurn?: boolean;
   /** Hidden Pathways: the controller's minions get this much stealth on
    *  non-bleed actions directed at the controller's prey. */
   preyDirectedStealth?: number;
