@@ -17,6 +17,7 @@
  *   --budget-gb N    data budget of the run (default 4)
  *   --planner-model F  champion model file: a later-generation run (default share from config/value-mix.json)
  *   --planner-share X  share of champion-planner tables (default 0.7 with --planner-model)
+ *   --dual-encoding  also record every position in encoding version 2 (docs/value-encoding-v2-design.md §2.1)
  *   --mix FILE       table mix file (default config/value-mix.json; config/value-mix-v2.json adds TWDA, owner, log and generated decks)
  */
 
@@ -50,6 +51,7 @@ async function main(): Promise<void> {
       : {}),
     vocabulary: registryCardList().map((c) => c.id),
     ...(process.argv.includes("--max-turns") ? { maxTurns: num("max-turns", 120) } : {}),
+    ...(process.argv.includes("--dual-encoding") ? { alsoEncoding2: true } : {}),
   });
   const dir = path.join(REPO_ROOT, "data", "value", str("run", "selfplay"));
   const signal = { stop: false };

@@ -54,6 +54,27 @@ VP_SCALE = 5.0
 MINION_ZONES = 2  # zones 0 (ready) and 1 (torpor) carry attached cards
 
 
+# Encoding version 2 (src/ai/value/encode.ts encodingLayout; docs/value-encoding-v2-design.md §2): two more
+# entity features, four more per-slot scalars, the live frame as 17 more globals. Its runs store it as `s2`/`e2`
+# beside version 1's `s`/`e` (§2.1).
+S_KEY, E_KEY = "s", "e"
+
+
+def set_encoding(version):
+    """Switch every layout constant to `version` (1 or 2). Called once, before anything is read or built."""
+    global ENCODING, FEATS, ENTITY_WIDTH, SLOT_SCALARS, GLOBAL_SCALARS, SCALARS, S_KEY, E_KEY, VP_SCALAR
+    if version == 1:
+        FEATS, SLOT_SCALARS, GLOBAL_SCALARS, S_KEY, E_KEY = 6, 12, 3, "s", "e"
+    elif version == 2:
+        FEATS, SLOT_SCALARS, GLOBAL_SCALARS, S_KEY, E_KEY = 8, 16, 3 + 17, "s2", "e2"
+    else:
+        raise SystemExit(f"unknown encoding version {version}; this trainer reads 1 and 2")
+    ENCODING = version
+    ENTITY_WIDTH = 2 + ATT + FEATS
+    SCALARS = SLOTS * SLOT_SCALARS + GLOBAL_SCALARS
+    VP_SCALAR = [SLOT_SCALARS * k + 3 for k in range(TABLE_SLOTS + 1)]
+
+
 def log(*a):
     print(*a, flush=True)
 
@@ -98,7 +119,9 @@ def pack_shard(path):
     with gzip.open(path, "rt", encoding="utf-8") as f:
         for line in f:
             d = json.loads(line)
-            scalars.append(d["s"])
+            if S_KEY not in d:
+                raise SystemExit(f"{path} has no {S_KEY!r}: its run did not record encoding {ENCODING}")
+            scalars.append(d[S_KEY])
             ys.append(d["y"])
             unf.append(d["u"])
             games.append(d["g"])
@@ -107,7 +130,7 @@ def pack_shard(path):
             seqs.append(d.get("seq", -1))
             ests.append(float(d["v"]) if d.get("v") is not None else float("nan"))
             kinds.append(0 if d.get("k", "b") == "b" else 1)
-            e = np.asarray(d["e"], dtype=np.int32).reshape(-1, ENTITY_WIDTH)
+            e = np.asarray(d[E_KEY], dtype=np.int32).reshape(-1, ENTITY_WIDTH)
             zone = e[:, 0] % ZONES
             mi = zone < MINION_ZONES
             ge = e[~mi]
@@ -149,13 +172,15 @@ def build_cache(run_dirs, cache_dir, floor_gb, log_every=20):
     for ri, run in enumerate(run_dirs):
         with open(os.path.join(run, "run.json"), "r", encoding="utf-8") as f:
             settings = json.load(f)["settings"]
-        if settings.get("encoding") != ENCODING:
+        if ENCODING == 2 and not settings.get("alsoEncoding2"):
+            raise SystemExit(f"{run} did not record encoding 2 (its run.json has no alsoEncoding2); train it with --encoding 1")
+        if ENCODING == 1 and settings.get("encoding") != 1:
             raise SystemExit(f"{run} was written for encoding {settings.get('encoding')}, this trainer reads encoding {ENCODING}")
         if vocab is None:
             vocab = settings["vocabulary"]
         elif vocab != settings["vocabulary"]:
             raise SystemExit("the runs use different card vocabularies; train them one at a time")
-        tag = hashlib.sha1(os.path.abspath(run).encode()).hexdigest()[:6]
+        tag = hashlib.sha1(os.path.abspath(run).encode()).hexdigest()[:6] + ("" if ENCODING == 1 else f"-v{ENCODING}")
         for s in shard_files(run):
             todo.append((s, os.path.join(cache_dir, f"{tag}-{os.path.basename(s).replace('.jsonl.gz', '.npz')}")))
             runs_of.append(ri)
@@ -496,6 +521,8 @@ def export_model(net, vocab, normalisation, training):
 
 def load_model(torch, nn, model):
     """A model file back into a network (the round trip of task 3.2)."""
+    if model.get("format") == FORMAT and model.get("encoding") in (1, 2) and model.get("encoding") != ENCODING:
+        set_encoding(model["encoding"])
     if model.get("format") != FORMAT or model.get("encoding") != ENCODING:
         raise SystemExit(f"model format {model.get('format')} / encoding {model.get('encoding')} is not {FORMAT} / {ENCODING}")
     sz = model["sizes"]
@@ -1006,6 +1033,7 @@ def main():
     t.add_argument("--table", action="store_true", help="also learn the final VP of every other seat (docs/deep-search-design.md, stage C)")
     t.add_argument("--table-weight", type=float, default=0.5, help="weight of the other seats' VP error in the loss (with --table)")
     t.add_argument("--residual", action="store_true", help="heads give the VP still to come (softplus) on top of each slot's banked VP")
+    t.add_argument("--encoding", type=int, default=1, choices=[1, 2], help="the encoding to train (2 needs runs that recorded it)")
     t.add_argument("--exclude", default=None, help="JSON of games to leave out: {\"<run folder suffix>\": {\"games\": [...]}}")
 
     pr = sub.add_parser("predict")
@@ -1040,6 +1068,7 @@ def main():
         argv = ["train"] + argv
     args = p.parse_args(argv)
     if args.cmd == "train":
+        set_encoding(args.encoding)
         if args.cache is None:
             first = os.path.abspath(args.data[0])
             args.cache = os.path.join(os.path.dirname(first), "cache-" + os.path.basename(first))
