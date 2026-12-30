@@ -62,9 +62,13 @@ describe("the deck fingerprint", () => {
   });
 
   it("tells the pool's precons apart", () => {
-    // The real test of a 40-bit fingerprint: 18 real decks, no collisions.
-    const hashes = playable.map((p) => deckHash(preconDeck(p.set, p.name, "A")!));
-    expect(new Set(hashes).size).toBe(hashes.length);
+    // The real test of a 40-bit fingerprint: many real decks, no collisions.
+    // Counted over DIFFERENT lists: a TWDA archetype is listed with a
+    // winner's own list, so the same deck may appear under two names.
+    const decks = playable.map((p) => preconDeck(p.set, p.name, "A")!);
+    const lists = new Set(decks.map((d) => JSON.stringify(canonicalDeck(d))));
+    expect(new Set(decks.map((d) => deckHash(d))).size).toBe(lists.size);
+    expect(lists.size).toBeGreaterThan(100);
   });
 
   it("is readable — no characters people confuse", () => {
