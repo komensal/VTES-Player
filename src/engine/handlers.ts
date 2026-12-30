@@ -641,6 +641,8 @@ export interface EngineOps {
   /** "…can prevent N damage later this round" — `disciplines` is what the
    *  granting mode required, so `noPreventBy` can filter the credit. */
   grantPreventCredit(play: CardPlayFrame, amount: number, disciplines?: string[]): void;
+  /** "+N damage each strike with that weapon" for the rest of this combat. */
+  addWeaponRider(play: CardPlayFrame, weapon: string, damage: number, aggravated: boolean): void;
   /** Eyes of Blades [AUS][CEL]: retainer damage on this vampire has no effect this round. */
   immuneToRetainersThisRound(play: CardPlayFrame): void;
   /** "This vampire treats aggravated damage as normal damage for the

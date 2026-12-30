@@ -1905,6 +1905,11 @@ export type EffectPrimitive =
    *  not the retainer survives the round [LSJ 20090616, LSJ 20090610].
    *  docs/bestial-vengeance-design.md */
   | { kind: "retainerEnvironmentalDamage"; damage: number }
+  /** "Choose one of this vampire's melee weapons. For the remainder of
+   *  combat, this vampire inflicts +N damage each strike with that weapon"
+   *  (Sword of the Righteous) — one option per melee weapon, played before
+   *  range. docs/weapon-rider-design.md */
+  | { kind: "meleeWeaponRider"; damage: number; aggravated?: boolean }
   /** "Strike: burn the opposing NON-WRAITH ALLY or a NON-WRAITH RETAINER on
    *  the opposing minion" (Autonomic Mastery [dom]) — one option per
    *  candidate, the choice in the option id (`ally` or `retainer`).

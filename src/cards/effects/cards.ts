@@ -20858,9 +20858,9 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     combatLimit: "combat",
     modes: [
-      { level: "basic", variant: "ani", discipline: "ani", effects: [{ kind: "strikeHandBonus", bonus: 1, orMeleeWeapon: true }] },
-      { level: "basic", variant: "val", discipline: "val", effects: [{ kind: "strikeHandBonus", bonus: 1, orMeleeWeapon: true, aggravated: true }] },
-      { level: "superior", discipline: "val", variant: "prevent", effects: [{ kind: "strikeHandBonus", bonus: 1, orMeleeWeapon: true, aggravated: true }, { kind: "preventDamage", amount: 1 }] },
+      { level: "basic", variant: "ani", discipline: "ani", effects: [{ kind: "meleeWeaponRider", damage: 1 }] },
+      { level: "basic", variant: "val", discipline: "val", effects: [{ kind: "meleeWeaponRider", damage: 1, aggravated: true }] },
+      { level: "superior", discipline: "val", variant: "prevent", effects: [{ kind: "meleeWeaponRider", damage: 1, aggravated: true }, { kind: "combatCredits", prevent: 1 }] },
     ],
   },
   {

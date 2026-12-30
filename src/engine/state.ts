@@ -5798,6 +5798,9 @@ export interface CombatFrame {
   handStrikesAggravatedCombat?: { acting: boolean; opposing: boolean };
   /** "…hand and melee weapon strikes aggravated this combat" (Blood Agony superior). */
   meleeStrikesAggravatedCombat?: { acting: boolean; opposing: boolean };
+  /** Combat-long bonuses a minion holds on ONE of its weapons (Sword of the
+   *  Righteous), read at strike resolution. docs/weapon-rider-design.md */
+  weaponRiders?: Array<{ minion: MinionId; weapon: CardInstanceId; damage: number; aggravated: boolean }>;
   /** One-shot Blood Agony basic rider, consumed by the next qualifying hand/melee strike. */
   nextHandOrMeleeStrikeAggravated?: { acting: boolean; opposing: boolean };
   /** "…that minion's initial strike this round gets FIRST STRIKE"

@@ -160,11 +160,6 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 
 ## Decided — do next
 
-### 101921 | Sword of the Righteous — the spec is a different card
-Question: Printed: "Only usable before range is determined. [ani] Choose one of this vampire's melee weapons. For the remainder of combat, this vampire inflicts +1 damage each strike with that weapon. A vampire can play only one Sword of the Righteous each combat. [val] As [ani] above, and the damage this vampire inflicts with the weapon is aggravated. [VAL] As [val] above, and this vampire may prevent 1 damage this round." The spec (cards.ts, `krcgId: 101921`) is a STRIKE (`strikeHandBonus`) whose superior prevention does nothing.
-Checked: card text and rulings (G00086, G00148) by the 2026-12-30 batch; found while fixing Stunt Cycle.
-Decision: do it — no owner decision needed (needs a per-weapon combat-long damage and aggravation rider)
-
 ## Resolved
 
 Moved to `hard-cases-resolved.md` — append finished entries there.

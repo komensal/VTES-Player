@@ -11127,6 +11127,14 @@ export class VtesEngine implements EngineOps {
             if (e.entry.tags.includes(onWeapon)) amount += e.entry.statics.equipmentMeleeDamageBonus ?? 0;
           }
         }
+        // "+1 damage each strike with that weapon" (Sword of the Righteous).
+        // Inside the `amount > 0` gate: a strike that deals none gains none
+        // [RTR 19960221, G00148]. A retainer's strike is not the vampire's.
+        if (!retainer) {
+          for (const r of cf.weaponRiders ?? []) {
+            if (r.minion === source && r.weapon === strike.weaponCard) amount += r.damage;
+          }
+        }
         // "The chosen minions inflict +1 damage with melee weapons"
         // (Blessing of the Name) — a seat-level card, so not attached.
         if (!retainer && tags.includes("melee")) {
@@ -12442,6 +12450,8 @@ export class VtesEngine implements EngineOps {
     const melee = strike.source === "weapon" && strike.weaponCard !== undefined &&
       this.findEntry(strike.weaponCard)?.tags.includes("melee") === true;
     if (melee && cf.meleeStrikesAggravatedCombat?.[from]) return true;
+    if (melee && striker && cf.weaponRiders?.some((r) =>
+      r.aggravated && r.minion === striker.id && r.weapon === strike.weaponCard)) return true;
     return (hand || melee) && cf.nextHandOrMeleeStrikeAggravated?.[from] === true;
   }
 
@@ -17570,6 +17580,12 @@ export class VtesEngine implements EngineOps {
     const side = this.sideOf(cf, play.minion);
     cf.preventCreditsRound ??= { acting: [], opposing: [] };
     for (let i = 0; i < amount; i++) cf.preventCreditsRound[side].push([...disciplines]);
+  }
+
+  addWeaponRider(play: CardPlayFrame, weapon: string, damage: number, aggravated: boolean): void {
+    const cf = this.requireCombat();
+    if (!play.minion) return;
+    (cf.weaponRiders ??= []).push({ minion: play.minion, weapon, damage, aggravated });
   }
 
   grantManeuverCredit(play: CardPlayFrame, onlyToClose = false, requires?: string[]): void {

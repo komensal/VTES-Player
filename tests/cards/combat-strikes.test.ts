@@ -37,26 +37,8 @@ function bobM(state: GameState) {
   return state.seats[1]!.minions.find((m) => m.id === "M")!;
 }
 
-describe("Sword of the Righteous (101921)", () => {
-  it("offers the basic Valeren mode to a vampire with only basic Valeren", () => {
-    const state = threeSeatGame();
-    const v1 = state.seats[0]!.minions[0]!;
-    v1.disciplines = { val: "basic" };
-    v1.blood = 4;
-    state.seats[0]!.hand.push({ id: "sword", name: "Sword of the Righteous" });
-    const engine = new VtesEngine(state, testRegistry);
-    enterCombat(engine);
-    runTrace(engine, toStrikes);
-    const options = engine.decision()?.options.map((o) => o.id) ?? [];
-    const basicValeren = options.find((id) => id.startsWith("play:Sword of the Righteous:basic:V1:val:"));
-    expect(basicValeren).toBeDefined();
-    engine.choose(basicValeren!);
-    runTrace(engine, [["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"]]);
-    const cf = state.frames.find((f) => f.kind === "combat");
-    if (cf?.kind !== "combat") throw new Error("no combat frame");
-    expect(cf.strikes.acting?.aggravated).toBe(true);
-  });
-});
+// Sword of the Righteous is a before-range card, not a strike: its tests are
+// in library-verify-wave-543.test.ts.
 
 describe("Toreador's Bane (101991)", () => {
   it("is gated to a Toreador, ally, or younger opposing minion", () => {

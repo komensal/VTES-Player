@@ -260,7 +260,7 @@ describe("Ghoul Retainer (100819) — a used weapon is used up", () => {
     const sword = weapon("sw", "Sword of Judgment");
     sword.tags = ["equipment", "weapon", "melee"];
     const g = fight([ghoul("g1"), sword]);
-    g.v1.disciplines = { ...g.v1.disciplines, val: "basic" };
+    g.v1.disciplines = { ...g.v1.disciplines, pot: "basic" };
     for (const [i, name] of cards.entries()) g.state.seats[0]!.hand.push({ id: `h${i}`, name });
     expect(g.walk(asking)).toBe(true);
     g.answer(answerWith);
@@ -275,7 +275,7 @@ describe("Ghoul Retainer (100819) — a used weapon is used up", () => {
   });
 
   it("nor through a card that uses a weapon strike", () => {
-    const card = "Sword of the Righteous";
+    const card = "Decapitate";
     const withSword = (ids: string[]) => ids.some((o) => o.startsWith(`play:${card}`) && o.includes(":sw"));
     expect(withSword(additional("sw:strike", [card]))).toBe(false);
     expect(withSword(additional(":wield:damage", [card]))).toBe(true);

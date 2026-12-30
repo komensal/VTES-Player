@@ -7064,6 +7064,7 @@ function combatWindowFor(mode: CardMode): WindowId | null {
       case "openOpposingHand":
       case "torporOrBurnOnHandDamage":
       case "retainerEnvironmentalDamage":
+      case "meleeWeaponRider":
         return "combat.beforeRange";
       // "[for] Only usable by a vampire being burned" (Ashes to Ashes) —
       // the burn window, which the combat enumerator never opens; the
@@ -8380,6 +8381,16 @@ function compileCombatCard(spec: CardSpec): CardHandler {
               }
               break;
             }
+            // "Choose one of this vampire's melee weapons" (Sword of the
+            // Righteous) — one option per weapon; with none, not offered.
+            if (mode.effects.some((e) => e.kind === "meleeWeaponRider")) {
+              for (const p of m.attached) {
+                if (!p.tags.includes("weapon") || !p.tags.includes("melee")) continue;
+                if (cannotUseEquipmentEntry(m, p, ctx.registry[p.card.name]?.isEquipment === true)) continue;
+                options.push(makeOption(spec, card, m, mode, { weapon: p.card.id }));
+              }
+              break;
+            }
             // "Choose a retainer on this vampire" (Bestial Vengeance) — one
             // option per retainer; with none there is nothing to choose, so
             // the card is not offered. docs/bestial-vengeance-design.md
@@ -9156,6 +9167,12 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             const rt = play.params["retainer"];
             if (!rt) throw new Error(`${spec.name}: no retainer chosen`);
             ops.armRetainerEnvironmentalDamage(play, rt, e.damage);
+            break;
+          }
+          case "meleeWeaponRider": {
+            const weapon = play.params["weapon"];
+            if (!weapon) throw new Error(`${spec.name}: no weapon chosen`);
+            ops.addWeaponRider(play, weapon, e.damage, e.aggravated === true);
             break;
           }
           case "torporOrBurnOnHandDamage":
