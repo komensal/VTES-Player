@@ -42170,7 +42170,9 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200910, "Marcellus (G2)", { bleed: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+)
     flatCrypt(200911, "March Halcyon (G2)", { noBloodHuntIfDiablerized: true }),
     cryptPerm(200912, "Marcia Felicia Licinia (G5)", { grantsStrikePerCombat: { kind: "dodge", bloodCost: 1 } }),
-    cryptPerm(200913, "Marciana Giovanni, Investigator (G2)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
+    // "Bleed actions cost Marciana 1 additional blood"; the lock-and-grant
+    // half is the bespoke marcianaGiovanni handler.
+    cryptPerm(200913, "Marciana Giovanni, Investigator (G2)", { statics: { bleedActionBloodTax: 1 } }),
     flatCrypt(200914, "Marconius (G2)", { strength: 1 }), // wierna fala 31 (500)
     cryptPerm(200915, "Marcus Vitel (G3)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(200916, "Marcus Vitel (G3 ADV)", { bleed: 1 }), // wierna fala 31 (500)
@@ -42371,7 +42373,7 @@ export const cryptSpecs: CardSpec[] = [
     rushCrypt(201149, "Radeyah (G2)", { targets: "vampire", othersOnly: true, clans: ["Ministry"] }, {}),
     cryptPerm(201150, "Radu Bistri (G4)", {}), // fala 47 wierna (300) cryptPerm
     cryptPerm(201151, "Rafael de Corazon (G4)", { statics: { bleed: 2, forceTitleContestYield: true } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    flatCrypt(201152, "Rafaele Giovanni (G2)", { bleed: 1 }), // fala 32 wierna (421)
+    flatCrypt(201152, "Rafaele Giovanni (G2)", { bleed: 1, bleedsPredator: true }),
     flatCrypt(201153, "Raful al-Zarqa (G2)", { stealth: 1 }), // fala 32 wierna (421)
     flatCrypt(201154, "Rain (G4)", { conditional: [{stealth: 1, actionDirected: true, targetReady: {exists: false, minion: {kind: "vampire", titled: true}}}] }), // fala 47 wierna (300) statics
     flatCrypt(201155, "Rake (G1)", { conditional: [{strength: 1, inCombatWith: {kind: "vampire", clan: "Ventrue"}}] }), // fala 47 wierna (300) statics
@@ -52074,6 +52076,39 @@ const hourglass: CardHandler = {
   },
 };
 
+/** "During an action, you can lock her and choose a non-Sabbat vampire to
+ *  allow that vampire to burn 1 blood to get +1 intercept." The burn itself
+ *  is the engine's burn-for-intercept option, once, for this action. Usable
+ *  from torpor [LSJ 20010813-2]; locking her while she is the attempting
+ *  blocker fails that block (G00136). The acting vampire is not offered —
+ *  intercept does nothing for it. */
+const marcianaGiovanni: CardHandler = {
+  ...compileSpec(cryptSpecs.find(s => s.name === "Marciana Giovanni, Investigator (G2)")!),
+  abilityOptions(entry, owner, ctx) {
+    const af = ctx.action;
+    const me = owner.minion ? findMinion(ctx.state, owner.minion) : null;
+    if (ctx.window !== "action.effects" || !af || !me || me.locked || ctx.seat !== owner.seat ||
+        af.step === "afterResolution") return [];
+    const out: LegalOption[] = [];
+    for (const s of ctx.state.seats) {
+      for (const m of s.minions) {
+        if (m.kind !== "vampire" || m.id === af.acting || m.sect === "sabbat" || !isReady(m) || m.blood < 1) continue;
+        out.push({ id: `ability:Marciana Giovanni, Investigator (G2):${entry.card.id}:${m.id}`, kind: "useAbility",
+          label: `Marciana: lock to let ${m.name} burn 1 blood for +1 intercept`,
+          source: entry.card.id, params: { target: m.id } });
+      }
+    }
+    return out;
+  },
+  useAbility(_entry, owner, choice, ops) {
+    const target = choice.params["target"];
+    const m = target ? findMinion(ops.state, target) : null;
+    if (!ops.action() || !owner.minion || !m || m.sect === "sabbat") return;
+    ops.emit({ type: "MinionLocked", minion: owner.minion });
+    ops.grantBurnForIntercept(m.id, undefined, "Marciana Giovanni");
+  },
+};
+
 /** "Once each action, Persia can burn 1 blood to get +1 intercept." Only
  *  while her block attempt falls short (p. 26). */
 const persiaBeautifulStatue: CardHandler = {
@@ -59766,6 +59801,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     formOfCorruption,
     andreLeRoux,
     persiaBeautifulStatue,
+    marcianaGiovanni,
     martaG4,
     keithMoody,
     tupdog,

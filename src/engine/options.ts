@@ -169,6 +169,9 @@ export type LegalOption =
        * (docs/richer-options-design.md).
        */
       bleed?: number;
+      /** A bleed aimed at a Methuselah other than the prey (Rafaele
+       *  Giovanni's predator bleed). Absent = the prey. */
+      bleedTarget?: SeatId;
       /**
        * A HUNT's live gain — what this vampire would actually put on
        * itself, which is the hunt amount capped by what it can still hold

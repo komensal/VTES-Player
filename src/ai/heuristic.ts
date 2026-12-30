@@ -1328,6 +1328,10 @@ export class HeuristicAgent implements Agent {
         const amount = o.bleed ?? actor?.bleedAmount ?? 1;
         // A bleed the target can absorb forever is still progress; a
         // bleed that can OUST them is the whole game.
+        // A predator bleed (Rafaele Giovanni) ousts for no victory point,
+        // so only the prey bleed earns the lethal bonus, and it is scored
+        // below the prey bleed.
+        if (o.bleedTarget) return w.bleedPerPoint;
         const target = prey ? seatOf(view, prey) : null;
         // NOTE: between "ousts them" and "does not" there is nothing — a
         // bleed at a prey on 4 scores exactly like one at a prey on 25.

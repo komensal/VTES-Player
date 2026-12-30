@@ -20812,6 +20812,28 @@ export class VtesEngine implements EngineOps {
           bleed: amount,
         });
       }
+      // "Rafaele can bleed your predator as a Ⓓ action": the same basic
+      // bleed, aimed the other way. In a two-player game predator is prey.
+      const predSeat = predatorOf(this.state, tf.networkQueue?.[0] ?? tf.seat);
+      if (
+        predSeat !== preySeat &&
+        m.attached.some((p) => p.statics.bleedsPredator === true) &&
+        !bleedSpent(m) &&
+        !cannotAttemptBleed(this.state, m) &&
+        canRepeatAction(this.state, m, "bleed") &&
+        m.blood >= bleedAnnounceTax(m, predSeat)
+      ) {
+        const amount = prospectiveBleed(this.state, m, predSeat);
+        options.push({
+          id: `bleed:${m.id}:${predSeat}`,
+          kind: "takeAction",
+          label: `${m.name}: bleed ${predSeat} (predator) for ${amount}`,
+          minion: m.id,
+          action: "bleed",
+          bleed: amount,
+          bleedTarget: predSeat,
+        });
+      }
       // Hunting is legal for any ready vampire, even at full capacity
       // (the excess just drains, p. 21) — the generator states the rules,
       // not tactics. Allies cannot hunt (p. 19).
@@ -22131,6 +22153,7 @@ export class VtesEngine implements EngineOps {
           targetMinion: option.targetMinion,
           rescueActorPortion: option.rescueActorPortion,
           equipCards: option.equipCards,
+          bleedTarget: option.bleedTarget,
         });
         return;
       case "endMinionPhase": {
@@ -24414,7 +24437,7 @@ export class VtesEngine implements EngineOps {
     tf: TurnFrame,
     minionId: string,
     kind: ActionKind,
-    opts: { targetMinion?: MinionId | undefined; rescueActorPortion?: number | undefined; equipCards?: CardInstanceId[] | undefined } = {},
+    opts: { targetMinion?: MinionId | undefined; rescueActorPortion?: number | undefined; equipCards?: CardInstanceId[] | undefined; bleedTarget?: SeatId | undefined } = {},
   ): void {
     const m = getMinion(this.state, minionId);
     // Madness Network / Enkil Cog: in another Methuselah's minion phase the acting
@@ -24453,7 +24476,7 @@ export class VtesEngine implements EngineOps {
     if (kind === "bleed") {
       if (compulsoryCryptBleed) m.mandatoryBleedThisTurn = true;
       noteBleed(m); // one bleed per minion per turn (p. 20)
-      target = preyOf(this.state, actSeat); // default target: your prey
+      target = opts.bleedTarget ?? preyOf(this.state, actSeat); // default: your prey
       directed = true;
     } else if (kind === "hunt" && opts.targetMinion) {
       // "…can steal 1 blood from a younger vampire as a Ⓓ HUNT action"

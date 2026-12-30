@@ -2960,7 +2960,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6332.200298 Courtland Leighton (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6333.200299 Creamy Jade (G3) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6334.200300 Cristobal Ghiberti (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6335.200301 Cristofero Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6335.200301 Cristofero Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6336.200302 Cristos Mantigo (G3) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6337.200304 Crusher (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6338.200305 Cybele (G4) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3135,7 +3135,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6507.200471 Florentina Lengauer (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6508.200472 Fode Kourouma (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6509.200473 Foureyes (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6510.200474 Francesca Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6510.200474 Francesca Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6511.200475 Francis Milliner (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6512.200476 Francisco Domingo de Polonia (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6513.200477 Franciscus (G2) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3188,7 +3188,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6560.200522 Gisela Harden, The Winnower (G2) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6561.200523 Gitane St. Claire (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6562.200524 Giuliano Vincenzi (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6563.200525 Gloria Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6563.200525 Gloria Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6564.200526 Glycon (G3) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6565.200527 Gold Pan Dan (G5) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6566.200528 Goratrix (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3310,7 +3310,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6682.200640 Irena (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6683.200641 Iris Bennett (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6684.200642 Isabel de Leon (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6685.200643 Isabel Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6685.200643 Isabel Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6686.200644 Isanwayen (G4) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6687.200645 Ismitta (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6688.200646 Isouda de Blaise (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3503,7 +3503,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6875.200831 Leo Washington (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6876.200832 Leon (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6877.200833 Lernean (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6878.200834 Lia Milliner (G3) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6878.200834 Lia Milliner (G3) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6879.200835 Lille Haake (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6880.200836 Lillian (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6881.200837 Lin Jun (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3582,7 +3582,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6954.200910 Marcellus (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6955.200911 March Halcyon (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6956.200912 Marcia Felicia Licinia (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6957.200913 Marciana Giovanni, Investigator (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6957.200913 Marciana Giovanni, Investigator (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6958.200914 Marconius (G2) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6959.201702 Marcos Belegrad (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6960.200915 Marcus Vitel (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3602,7 +3602,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6974.200929 Mariel, Lady Thunder (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6975.200930 Mariel St. John (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6976.200931 Marino Reymundo Vásquez (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6977.200932 Mario Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6977.200932 Mario Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6978.200933 Marion French (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6979.200935 Maris Streck (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6980.200936 Mark (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3778,7 +3778,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7150.201098 Patrizia Giovanni, Collector of Secrets (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7151.201099 Paul Calderone (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7152.201100 Paul Cordwood (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7153.201101 Paul DiCarlo, The Alpha (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7153.201101 Paul DiCarlo, The Alpha (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7154.201102 Paul Forrest, False Prophet (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7155.201104 Paulo de Castille (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7156.201105 Pavlo (G5) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3828,7 +3828,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 7200.201149 Radeyah (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7201.201150 Radu Bistri (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7202.201151 Rafael de Corazon (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7203.201152 Rafaele Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7203.201152 Rafaele Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7204.201153 Raful al-Zarqa (G2) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7205.201154 Rain (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7206.201155 Rake (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3889,7 +3889,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7261.201651 Rowena (G6) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7262.201207 Roxanne, Rectrix of the 13th Floor (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7263.201208 Royce (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7264.201209 Rudolfo Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7264.201209 Rudolfo Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7265.201210 Rufina Soledad (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7266.201519 Rurik Rakoczy (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7267.201211 Rusticus (G5) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -6074,8 +6074,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8869.200885|Luna Giovanni — verify ruling against engine: "Her ability does not apply to the political action card played for a current action (it is in limbo). [LSJ 20070927]" ([LSJ 20070927])
 - [x] 8870.200890|Lutz von Hohenzollern — verify ruling against engine: "His ability is applied after the referendum effects are applied, including any oust and pool gained from it. [ANK 20220808]" ([ANK 20220808])
 - [x] 8871.200890|Lutz von Hohenzollern — verify ruling against engine: "His ability is not applied if his controller is ousted by the referendum effects (reversal of previous rulings). [ANK"
-- [ ] 8872.200913|Marciana Giovanni, Investigator — verify ruling against engine: "The beneficiary of her ability can choose to burn a blood for intercept for the duration of the action. [LSJ 20100604-2]" ([LSJ 20100604-2])
-- [ ] 8873.200913|Marciana Giovanni, Investigator — verify ruling against engine: "Her ability to give intercept can be used when she is in torpor. [LSJ 20010813-2]" ([LSJ 20010813-2])
+- [x] 8872.200913|Marciana Giovanni, Investigator — verify ruling against engine: "The beneficiary of her ability can choose to burn a blood for intercept for the duration of the action. [LSJ 20100604-2]" ([LSJ 20100604-2])
+- [x] 8873.200913|Marciana Giovanni, Investigator — verify ruling against engine: "Her ability to give intercept can be used when she is in torpor. [LSJ 20010813-2]" ([LSJ 20010813-2])
 - [ ] 8874.200916|Marcus Vitel — verify ruling against engine: "'[MERGED] Is Sabbat. If the base version was the one in play, it changes sect as it is merged. If it had an anarch token," ([MERGED])
 - [ ] 8875.200921|Marguerite Foccart — verify ruling against engine: "'[MERGED] Is Anarch. If the base version was the one in play, it changes sect as it is merged. [ANK 20180524]'" ([MERGED], [ANK 20180524])
 - [ ] 8876.200927|Marie Faucigny — verify ruling against engine: "The reduction applies to equipments that are locations (eg. {101345|Palatial Estate}). [LSJ 20080109]" ([LSJ 20080109])

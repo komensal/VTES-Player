@@ -84,7 +84,7 @@ function targetSeatOf(o: LegalOption, view: PlayerView): SeatId | null {
   switch (o.kind) {
     case "takeAction":
       // A bleed goes to the prey (p. 21); a diablerie to the controller of the victim.
-      if (o.action === "bleed") return preyOf(view, view.you);
+      if (o.action === "bleed") return o.bleedTarget ?? preyOf(view, view.you);
       if (o.action === "diablerize") return controller(o.targetMinion);
       return null;
     case "playCard": {

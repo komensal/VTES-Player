@@ -2197,6 +2197,9 @@ export interface PermanentStatics {
    *  blood costs)" (Condemnation: Betrayed) — read through
    *  `bleedAnnounceTax`, so every bleed announcement and gate sees it. */
   bleedActionBloodTax?: number;
+  /** "Can bleed your predator as a Ⓓ action" (Rafaele Giovanni): the turn
+   *  menu offers a second basic bleed aimed at the predator. */
+  bleedsPredator?: boolean;
   /** "Bleed actions … cost this minion an additional blood or life"
    *  (Greater Curse): like the above, but an ally pays in life. */
   bleedActionBloodOrLifeTax?: number;

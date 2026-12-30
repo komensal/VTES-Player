@@ -155,6 +155,15 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 
 ## Decided — do next
 
+### 8651.102244 + 8652.102244 | The Shard, London — discount only offered at two windows
+Decision: do it — no owner decision needed (cost system: per-seat modifier across every window, plus ally affordability).
+Found by the v0.18.06 batch (card-checker + read of cards.ts `theShardLondon`):
+- offered only at `action.announce` (the acting minion's controller) and `turn.master`, so a reaction, combat or action-modifier card cannot be discounted ([ANK 20221102]; group G00130: lock any time before resolution);
+- the action-scoped `once` modifier names no payer, so the next priced card of ANY Methuselah consumes it (PlayCostMod needs a payer seat);
+- [ANK 20230721]: an ally can play a blood-cost card with no clan/Discipline requirement through the discount — untested, probably not offered;
+- the card must be locked at announcement when it is what makes a card affordable (LSJ 20090705, ANK 20230721).
+Named tests for both ruling ids, then tick 8651 and 8652.
+
 ### Found by the 2026-12-25 (07:40) section 3 batch (3.825, 3.892-3.927) — rebuild / finish each whole
 Decision: do it — no owner decision needed (specs print less than the card; separate builds).
 - 3.892 Hatchling — DONE v0.17.92 (wave-523, 7679.100892 ticked).

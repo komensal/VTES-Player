@@ -34,7 +34,7 @@ export function optionHints(options: LegalOption[], view: PlayerView): Record<st
   for (const o of options) {
     const notes: string[] = [];
     if (o.kind === "takeAction") {
-      if (o.action === "bleed" && o.bleed !== undefined && prey) {
+      if (o.action === "bleed" && o.bleed !== undefined && prey && !o.bleedTarget) {
         notes.push(o.bleed >= prey.pool
           ? `If it succeeds this bleed of ${o.bleed} OUSTS your prey (pool ${prey.pool}): you get a victory point and 6 pool.`
           : `If it succeeds your prey goes from ${prey.pool} to ${prey.pool - o.bleed} pool.`);
