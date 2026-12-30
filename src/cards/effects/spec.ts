@@ -7050,6 +7050,16 @@ export interface CardSpec {
      *  a political action passes" (Lutz von Hohenzollern) — after the
      *  effects, not if the controller was ousted by them [ANK 20220808]. */
     preyBurnsOnPoliticalPass?: number;
+    /** "You can unlock <this vampire> after a referendum called by him
+     *  passes" (Xaviar ADV) — an option in the after-effects impulse. */
+    unlockAfterOwnReferendumPass?: boolean;
+    /** "Once each combat, before range is determined, he may burn N blood to
+     *  get +M strength for the remainder of combat" (Xaviar). */
+    beforeRangeStrength?: { blood: number; strength: number };
+    /** "During any Methuselah's unlock phase, if <this vampire> is ready, you
+     *  may move a blood from the blood bank to a vampire that Methuselah
+     *  controls" (Owain Evans). Once each unlock phase [LSJ 20040127]. */
+    feedUnlockingSeat?: number;
     /** "Once each turn during a bleed against you, if <bearer> is ready and
      *  unlocked, you may discard a master card from your hand to redirect the
      *  bleed to any other Methuselah" (Aksinya Daclau) — only after blocks

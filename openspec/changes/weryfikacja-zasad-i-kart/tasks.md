@@ -1273,7 +1273,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1235 101235 Molotov Cocktail (Combat)
 - [ ] 3.1236 101236 Momentary Delay (Action Modifier)
 - [ ] 3.1237 101237 Momentum's Edge (Master)
-- [ ] 3.1238 101238 Monastery of Shadows (Master)
+- [x] 3.1238 101238 Monastery of Shadows (Master)
 - [x] 3.1239 101239 Monkey Wrench (Action Modifier)
 - [x] 3.1240 101240 Monocle of Clarity (Equipment)
 - [ ] 3.1241 101241 Monomancy (Action)
@@ -1441,7 +1441,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1403 101403 Playing for Keeps (Master)
 - [ ] 3.1404 101404 Poacher's Hunting Ground (Master)
 - [ ] 3.1405 101405 Pocket Out of Time (Action Modifier)
-- [ ] 3.1406 101406 Poison Pill (Reaction)
+- [x] 3.1406 101406 Poison Pill (Reaction)
 - [x] 3.1407 101407 Poison the Well of Life (Action)
 - [x] 3.1408 101408 Poker (Equipment)
 - [x] 3.1409 101409 Polaris Coach (Equipment)
@@ -1452,7 +1452,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1414 101414 Political Flux (Political Action)
 - [x] 3.1415 101415 Political Hunting Ground (Master)
 - [x] 3.1416 101416 Political Seizure (Master)
-- [ ] 3.1417 101417 Political Stranglehold (Political Action)
+- [x] 3.1417 101417 Political Stranglehold (Political Action)
 - [ ] 3.1418 101418 Political Struggle (Action)
 - [x] 3.1419 101419 Ponticulus (Ally)
 - [ ] 3.1420 101420 Port Authority (Event)
@@ -3356,7 +3356,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6728.200686 Jefferson Foster (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6729.200687 Jeffrey Mullins (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6730.200688 Jenna Cross (G4) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6731.200691 Jephta Hester (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6731.200691 Jephta Hester (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6732.200692 Jeremiah Noble (G3) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6733.200693 Jeremy MacNeil (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6734.200694 Jeremy MacNeil (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3606,7 +3606,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6978.200933 Marion French (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6979.200935 Maris Streck (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6980.200936 Mark (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6981.200937 Mark Decker (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6981.200937 Mark Decker (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6982.200938 Marla Kenyon (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6983.200939 Marlena (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6984.200940 Marlene, The Infernalist (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3764,7 +3764,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7136.201646 Oskar Anasov (G6) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7137.201085 Osric Vladislav (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7138.201086 Otieno (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7139.201087 Owain Evans, The Wanderer (G3) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7139.201087 Owain Evans, The Wanderer (G3) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7140.201088 Ox, Viceroy of the Hollows (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7141.201089 Ozmo (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7142.201090 Panagos Levidis (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3995,7 +3995,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 7367.201310 Spiridonas (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7368.201311 Spleen, Georgio Gutterpunk (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7369.201652 Sri Sansa (G6) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7370.201312 Stanislava (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7370.201312 Stanislava (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7371.201313 Stavros (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7372.201314 Stefano Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7373.201315 Stephen Bateson (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4163,8 +4163,8 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7535.201474 Wolfgang (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7536.201475 Wren (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7537.201476 Wynn (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7538.201477 Xaviar (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7539.201478 Xaviar (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7538.201477 Xaviar (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7539.201478 Xaviar (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7540.201479 Xendil Charmer (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7541.201480 Xeper, Sultan of Lepers (G6) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7542.201482 Xipe Totec (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4793,8 +4793,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7588.100760|Forced Awakening — verify ruling against engine: "If he fails to block, the vampire only burns a blood when the action begins to resolve (successfully or not). He can pay"
 - [x] 7589.100760|Forced Awakening — verify ruling against engine: "The vampire needs not pay a blood if he successfully blocks, even if the action continues as if unblocked after the block"
 - [x] 7590.100760|Forced Awakening — verify ruling against engine: "Does not consider blocks made before the card was played (if the action has been continued with eg. {100771|Form of Mist})."
-- [ ] 7591.100761|Forced March — verify ruling against engine: "'[cel][for] Is played after resolution, but still during the action. Action modifiers and effects that can be played "after" ([cel], [for])
-- [ ] 7592.100761|Forced March — verify ruling against engine: "Can be used to unlock if the action is successful, even if it has no effect due to lack of a suitable target. [LSJ 20070411]" ([LSJ 20070411])
+- [x] 7591.100761|Forced March — verify ruling against engine: "'[cel][for] Is played after resolution, but still during the action. Action modifiers and effects that can be played "after" ([cel], [for])
+- [x] 7592.100761|Forced March — verify ruling against engine: "Can be used to unlock if the action is successful, even if it has no effect due to lack of a suitable target. [LSJ 20070411]" ([LSJ 20070411])
 - [x] 7593.100765|Foreshadowing Destruction — verify ruling against engine: "'[DOM] Can be played against a target with 10 or more pool and does not count against the limit in this case: it will" ([DOM])
 - [x] 7594.100765|Foreshadowing Destruction — verify ruling against engine: "'[DOM] If the bleed bonus is lost during the action (eg. {100518|Deflection} to another target), it does not count against" ([DOM])
 - [ ] 7595.100766|Forest of Shadows — verify ruling against engine: "May be used anytime it is unlocked, even if it has been used previously during the same action (it must be unlocked by"
@@ -4979,7 +4979,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7774.100992|Inspire Greatness — verify ruling against engine: "Can be played by a locked vampire. [LSJ 19980210]" ([LSJ 19980210])
 - [ ] 7775.100992|Inspire Greatness — verify ruling against engine: "Multiple copies can be played by different minions on the same action. [ANK 20200515]" ([ANK 20200515])
 - [ ] 7776.100992|Inspire Greatness — verify ruling against engine: "Effects, modifiers and reaction to modify stealth or intercept can be plated afterwards. [ANK 20210926]" ([ANK 20210926])
-- [ ] 7777.100994|Instantaneous Transformation — verify ruling against engine: "'[CEL][PRO] Can be played if the action is unblocked even if it has no effect due to lack of a suitable target. [LSJ 20070411]'" ([CEL], [PRO], [LSJ 20070411])
+- [x] 7777.100994|Instantaneous Transformation — verify ruling against engine: "'[CEL][PRO] Can be played if the action is unblocked even if it has no effect due to lack of a suitable target. [LSJ 20070411]'" ([CEL], [PRO], [LSJ 20070411])
 - [x] 7778.100995|Instinctive Reaction — verify ruling against engine: "'[ANI] The maneuver can only be used if the block is successful, and only in the resulting (block-induced) combat. It" ([ANI])
 - [x] 7779.100995|Instinctive Reaction — verify ruling against engine: "'[ANI] The maneuver is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist})." ([ANI], [PRO])
 - [ ] 7780.100998|Internal Recursion — verify ruling against engine: "Is played before the combat begins. [LSJ 20020204]" ([LSJ 20020204])
@@ -5272,8 +5272,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8067.101401|Piper — verify ruling against engine: "When recruiting an ally or retainer whose effect depend on Discipline level, the chosen vampire decides in respect to"
 - [ ] 8068.101405|Pocket Out of Time — verify ruling against engine: "'[TEM] Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]'" ([TEM], [RTR 20020501])
 - [ ] 8069.101405|Pocket Out of Time — verify ruling against engine: "'[TEM] Cannot be used to start a new combat if the opponent is not ready. [ANK 20220429]'" ([TEM], [ANK 20220429])
-- [ ] 8070.101406|Poison Pill — verify ruling against engine: "Any decrease in pool (burning, paying, ...) is considered "losing pool". [ANK 20180719-2]" ([ANK 20180719-2])
-- [ ] 8071.101406|Poison Pill — verify ruling against engine: "Gaining pool does not count as a negative loss. If the effects of the referendum results in both gain and loss (eg. {100064|Ancient"
+- [x] 8070.101406|Poison Pill — verify ruling against engine: "Any decrease in pool (burning, paying, ...) is considered "losing pool". [ANK 20180719-2]" ([ANK 20180719-2])
+- [x] 8071.101406|Poison Pill — verify ruling against engine: "Gaining pool does not count as a negative loss. If the effects of the referendum results in both gain and loss (eg. {100064|Ancient"
 - [ ] 8072.101416|Political Seizure — verify ruling against engine: "If you yield the Political Seizure, the location it was contesting does not come into play under your control. [LSJ 19980223]" ([LSJ 19980223])
 - [ ] 8073.101418|Political Struggle — verify ruling against engine: "The acting vampire gains X votes if the vampire with this card is burned, no matter how that vampire is burned. [LSJ 19990119]" ([LSJ 19990119])
 - [ ] 8074.101418|Political Struggle — verify ruling against engine: "If the victim is burned by diablerie, the votes gained from Political Struggle are gained before the blood hunt referendum."
@@ -6125,8 +6125,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8920.201052|New Blood — verify ruling against engine: "Cannot choose to be part of the "Inner Circle" and get the title. The Inner Circle title and a Blood Brothers circle are"
 - [ ] 8921.201067|Nu, The Pillar — verify ruling against engine: "He can unlock during an action, for instance during the polling step of a {100570|Domain Challenge} so that their controller"
 - [ ] 8922.201085|Osric Vladislav — verify ruling against engine: "His ability can be used more than once during an action, but only if he is acting and stealth is needed. [LSJ 20020814]" ([LSJ 20020814])
-- [ ] 8923.201087|Owain Evans, The Wanderer — verify ruling against engine: "His ability can only be used once each unlock, even if control of Owain changes during that unlock phase. [LSJ 20040127]" ([LSJ 20040127])
-- [ ] 8924.201087|Owain Evans, The Wanderer — verify ruling against engine: "His ability can only be used when his controller has the opportunity to play effects. The acting player has to apply all"
+- [x] 8923.201087|Owain Evans, The Wanderer — verify ruling against engine: "His ability can only be used once each unlock, even if control of Owain changes during that unlock phase. [LSJ 20040127]" ([LSJ 20040127])
+- [x] 8924.201087|Owain Evans, The Wanderer — verify ruling against engine: "His ability can only be used when his controller has the opportunity to play effects. The acting player has to apply all"
 - [ ] 8925.201094|Pariah — verify ruling against engine: "Can use card-provided undirected hunt actions (eg. {102135|Vulture's Buffet}). [ANK 20180202]" ([ANK 20180202])
 - [ ] 8926.201094|Pariah — verify ruling against engine: "His ability still applies when in torpor. [LSJ 20011022] [LSJ 20100902-2]" ([LSJ 20011022], [LSJ 20100902-2])
 - [ ] 8927.201095|Parmenides — verify ruling against engine: "He comes back as the unlock phase begins and unlocks as normal. [LSJ 20010622]" ([LSJ 20010622])
@@ -6241,7 +6241,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 9036.201464|Watenda — verify ruling against engine: "Can only use his ability when he is in combat himself. [ANK 20221021]" ([ANK 20221021])
 - [ ] 9037.201467|White Lily — verify ruling against engine: "Can only use her ability when she is in combat herself. [ANK 20221021]" ([ANK 20221021])
 - [ ] 9038.201471|Winterlich — verify ruling against engine: "You can still use the burn options of cards with a requirement he could meet when you play them, but does not meet while"
-- [ ] 9039.201478|Xaviar — verify ruling against engine: "'[MERGED] Is Camarilla. If the base version was the one in play, it changes sect as it is merged. If it had an anarch" ([MERGED])
+- [x] 9039.201478|Xaviar — verify ruling against engine: "'[MERGED] Is Camarilla. If the base version was the one in play, it changes sect as it is merged. If it had an anarch" ([MERGED])
 - [ ] 9040.201480|Xeper, Sultan of Lepers — verify ruling against engine: "Is not titled. If he gets a title, his additional votes are added to the ones provided by the title. [LSJ 20100601]" ([LSJ 20100601])
 - [ ] 9041.201486|Yazid Tamari — verify ruling against engine: "'[MERGED] Is Anarch Black Hand Seraph. If the base version was the one in play, it changes sect as it is merged. [ANK" ([MERGED])
 - [ ] 9042.201499|Zack North — verify ruling against engine: "'[MERGED] Is Anarch. If the base version was the one in play, it changes sect as it is merged. [ANK 20180524]'" ([MERGED], [ANK 20180524])

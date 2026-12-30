@@ -42175,7 +42175,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200931, "Marino Reymundo Vásquez (G3)", { bleed: 1 }), // wierna fala 31 (500)
     flatCrypt(200935, "Maris Streck (G3)", { intercept: 1, stealth: 1 }), // wierna fala 31 (500)
     cryptPerm(200936, "Mark (G2)", { statics: { conditional: [{intercept: 1, actionKinds: ["bleed"]}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    flatCrypt(200937, "Mark Decker (G3)", { strength: 1 }), // wierna fala 31 (500)
+    condCrypt(200937, "Mark Decker (G3)", [{ strength: 1, inCombatWith: { tag: "werewolf" } }], { strength: 1 }), // wierna fala 31 (500)
     cryptPerm(200939, "Marlena (G3)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(200941, "Marta (G4)", {}), // wierna fala 31 (500): przejrzane
     cryptPerm(200942, "Marthe Dizier (G3)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
@@ -42305,7 +42305,7 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(201084, "Orlando Oriundus (G4)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(201085, "Osric Vladislav (G5)", { stealth: 1 }), // fala 32 wierna (421)
     flatCrypt(201086, "Otieno (G4)", { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Guruhi"]}}}] }), // fala 47 wierna (300) statics
-    cryptPerm(201087, "Owain Evans, The Wanderer (G3)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(201087, "Owain Evans, The Wanderer (G3)", { feedUnlockingSeat: 1 }), // fala 47 wierna (300) cryptPerm
     flatCrypt(201089, "Ozmo (G1)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201092, "Paolo Sardenzo (G5)", { intercept: 1 }), // fala 32 wierna (421)
     cryptPerm(201093, "Papa Legba (G5)", { bleedForBlood: { blood: 1, amount: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
@@ -42464,7 +42464,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201309, "Spider-Killer (G2)", { stealth: 1 }), // fala 32 wierna (421)
     cryptPerm(201310, "Spiridonas (G2)", { boosts: [{ blood: 2, gain: "bleed", amount: 1, perExtra: true, per: "turn" }] }),
     flatCrypt(201311, "Spleen, Georgio Gutterpunk (G2)", { blockedSelfBurn: { amount: 1, olderBlockerOnly: true } }),
-    flatCrypt(201312, "Stanislava (G2)", { bleed: 2 }), // fala 47 wierna (300) statics
+    flatCrypt(201312, "Stanislava (G2)", { bleed: 2, alliesCannotBlock: true, silencesFoeRetainers: true }), // fala 47 wierna (300) statics
     cryptPerm(201314, "Stefano Giovanni (G2)", { boosts: [{ blood: 1, gain: "votes", amount: 1, politicalOnly: true }] }),
     flatCrypt(201315, "Stephen Bateson (G5)", { stealth: 1, conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Tremere"]}}}] }), // fala 47 wierna (300) statics
     flatCrypt(201319, "Stravinsky (G2)", { bleed: 1 }), // fala 32 wierna (421)
@@ -42599,8 +42599,8 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201472, "Wise Frog (G6)", { firstStrikeVsYounger: true }),
     flatCrypt(201473, "Wolf Valentine (G2)", { combatGrants: [{ gain: "continuePress", foe: { clans: ["Tremere"] } }] }),
     flatCrypt(201476, "Wynn (G1)", { stealth: 1 }), // fala 32 wierna (421)
-    cryptPerm(201477, "Xaviar (G3)", { preventSelfEachCombat: { amount: 1 } }), // Strength ability remains open.
-    flatCrypt(201478, "Xaviar (G3 ADV)", {}), // fala 32 wierna (421): przejrzane
+    cryptPerm(201477, "Xaviar (G3)", { preventSelfEachCombat: { amount: 1 }, beforeRangeStrength: { blood: 2, strength: 2 } }),
+    cryptPerm(201478, "Xaviar (G3 ADV)", { unlockAfterOwnReferendumPass: true }), // fala 32 wierna (421): przejrzane
     flatCrypt(201480, "Xeper, Sultan of Lepers (G6)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201482, "Xipe Totec (G5)", { stealth: 1, strength: 1 }), // fala 32 wierna (421)
     flatCrypt(201483, "Yasmin the Black (G3)", {}), // fala 32 wierna (421): przejrzane

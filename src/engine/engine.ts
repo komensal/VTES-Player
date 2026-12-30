@@ -10039,11 +10039,20 @@ export class VtesEngine implements EngineOps {
   /** The printed combat-start credits and blood of vampire abilities. */
   private applyCombatGrants(cf: CombatFrame, fromBlock: boolean, only?: "acting" | "opposing"): void {
     if (!only) this.noteBlockCombat(cf, fromBlock);
+    // "Retainers employed by minions opposing <X> in combat lose their
+    // abilities" (Stanislava) — before any of them is read, both ways round
+    // (a new opponent joining brings its retainers or faces hers).
+    for (const side of ["acting", "opposing"] as const) {
+      const bearer = getMinion(this.state, cf[side]);
+      if (!bearer.attached.some((p) => p.statics.silencesFoeRetainers)) continue;
+      this.silenceRetainersOf(cf[side === "acting" ? "opposing" : "acting"]);
+    }
     for (const side of only ? [only] : (["acting", "opposing"] as const)) {
       const other = side === "acting" ? "opposing" : "acting";
       const bearer = getMinion(this.state, cf[side]);
       const foe = getMinion(this.state, cf[other]);
       for (const p of bearer.attached) {
+        if (p.silenced) continue;
         if (cannotUseEquipmentEntry(bearer, p, this.registry[p.card.name]?.isEquipment === true)) continue;
         const turnFrame = this.state.frames[0];
         if (p.statics.blindsAuspexUsers && foe.kind === "vampire" &&
@@ -11599,7 +11608,12 @@ export class VtesEngine implements EngineOps {
 
   silenceFoeRetainers(play: CardPlayFrame): void {
     const cf = this.requireCombat();
-    const foe = findMinion(this.state, cf[this.sideOf(cf, play.minion) === "acting" ? "opposing" : "acting"]);
+    this.silenceRetainersOf(cf[this.sideOf(cf, play.minion) === "acting" ? "opposing" : "acting"]);
+  }
+
+  /** The combat-long "lose their abilities" on a minion's retainers. */
+  private silenceRetainersOf(minion: MinionId): void {
+    const foe = findMinion(this.state, minion);
     for (const p of foe?.attached ?? []) {
       if (!p.tags.includes("retainer") || p.card.id === foe!.id || p.silenced) continue;
       p.silenced = p.statics;
@@ -19946,7 +19960,8 @@ export class VtesEngine implements EngineOps {
           const heldByMe = (p.controller ?? s.id) === seat;
           if (foreign && !heldByMe && !h?.abilityAnySeat) continue;
           if (asPlayed && !h?.abilityInAsPlayed) continue;
-          // A card ON the barred minion that required the Discipline is a
+          // Abilities lost for the combat (Olid Loa, Stanislava).
+          if (p.silenced) continue;
           // card they would be using (Powder of Rigidity, §4).
           if (this.bannedInCombat(m.id, p.card.name)) continue;
           if (cannotUseEquipmentEntry(m, p, h?.isEquipment === true)) continue;

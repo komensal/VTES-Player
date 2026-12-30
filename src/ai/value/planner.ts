@@ -56,7 +56,7 @@ import { validateIntent, type Intent } from "../intent.ts";
 import { SafeAgent } from "../safe-agent.ts";
 import { SearchAgent } from "../search.ts";
 import { sampleWorld } from "./belief.ts";
-import { generateCandidates, type Candidate } from "./candidates.ts";
+import { candidateClasses, generateCandidates, type Candidate } from "./candidates.ts";
 import type { ValueModel } from "./model.ts";
 import { hashSeed } from "./rng.ts";
 
@@ -111,6 +111,13 @@ export interface PlannerOptions {
   opponents?: OpponentMode;
   /** The reactive planner's successive halving; default `DEFAULT_HALVING`. */
   halving?: Halving;
+  /**
+   * The policy head as the prior (docs/policy-head-design.md §3, use 1): with a model that has the head, the
+   * reactive planner's first stage rates the empty intent and the `policyTop` other candidates the policy ranks
+   * highest, in that order; the rest stay unrated. Absent, or a model without the head: every candidate, in the
+   * generator's order, as before.
+   */
+  policyTop?: number;
   /** Called as each simulation starts (tests). */
   trace?: (e: SimTrace) => void;
 }
@@ -316,6 +323,20 @@ const fmt = (v: number | null): string => (v === null ? "n/a" : v.toFixed(2));
  * Plan the turn for `seat`. `masked` is the seat's own redacted state at the first decision of its turn.
  * Deterministic for a given (masked, seat, model, seed, budget) unless the clock cap fires.
  */
+/**
+ * The order stage 1 runs the candidates in (indices into `candidates`): the generator's order, or with
+ * `policyTop` and a policy model, the empty intent then the `policyTop` others by policy logit (ties: the
+ * earlier candidate). docs/policy-head-design.md §3.
+ */
+export function priorOrder(masked: GameState, seat: SeatId, candidates: readonly Candidate[], options: Pick<PlannerOptions, "model" | "policyTop">): number[] {
+  const all = candidates.map((_, i) => i);
+  if (options.policyTop === undefined || options.model.policyClasses === 0) return all;
+  const logits = options.model.evaluate(masked, seat).policy!;
+  const classes = candidateClasses(candidates.map((c) => c.label));
+  const others = all.slice(1).sort((a, b) => logits[classes[b]!]! - logits[classes[a]!]! || a - b);
+  return [0, ...others.slice(0, Math.max(0, options.policyTop))];
+}
+
 export function planTurn(masked: GameState, seat: SeatId, options: PlannerOptions): PlanResult | PlanFailure {
   return (options.opponents ?? DEFAULT_OPPONENTS) === "passive" ? planPassive(masked, seat, options) : planReactive(masked, seat, options);
 }
@@ -442,7 +463,8 @@ function planReactive(masked: GameState, seat: SeatId, options: PlannerOptions):
 
   // Stage 1: every candidate, in prior order, on worlds 0..k1-1. The empty intent always completes.
   const rated: number[] = [];
-  stage1: for (let c = 0; c < candidates.length; c++) {
+  const order = priorOrder(masked, seat, candidates, options);
+  stage1: for (const c of order) {
     if (c > 0) {
       if (work >= budget) {
         cutBy = "budget";
@@ -463,6 +485,9 @@ function planReactive(masked: GameState, seat: SeatId, options: PlannerOptions):
     }
     rated.push(c);
   }
+
+  // Ratings are reported, and ties broken, in the generator's order whatever order they were run in.
+  rated.sort((a, b) => a - b);
 
   // Stage 2: the empty intent and the best `keep` others, world by world, while the budget lasts.
   const stage1Value = (c: number): number | null => mean(c, Array.from({ length: k1 }, (_, k) => k));

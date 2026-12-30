@@ -27116,6 +27116,91 @@ function addCryptAbilities(
     };
   }
 
+  if (perm?.unlockAfterOwnReferendumPass) {
+    const prior = handler.abilityOptions?.bind(handler);
+    handler.abilityOptions = (entry, owner, ctx) => {
+      const out: LegalOption[] = [...(prior?.(entry, owner, ctx) ?? [])];
+      const rf = ctx.referendum;
+      if (ctx.window !== "referendum.afterEffects" || !rf || rf.variant !== "political" ||
+          rf.passed !== true || owner.minion === null || rf.callingMinion !== owner.minion) return out;
+      const m = findMinion(ctx.state, owner.minion);
+      if (!m || !m.locked || ctx.seat !== (entry.controller ?? owner.seat)) return out;
+      out.push({ id: `ability:${spec.name}:${entry.card.id}:unlock`, kind: "useAbility",
+        label: `${spec.name}: unlock`, source: entry.card.id, params: { act: "unlockSelf" } });
+      return out;
+    };
+    const priorUse = handler.useAbility?.bind(handler);
+    handler.useAbility = (entry, owner, choice, ops) => {
+      if (choice.params["act"] !== "unlockSelf") {
+        if (!priorUse) throw new Error(`${spec.name} has no ability`);
+        priorUse(entry, owner, choice, ops);
+        return;
+      }
+      if (owner.minion !== null) ops.emit({ type: "MinionUnlocked", minion: owner.minion });
+    };
+  }
+
+  const rangeStrength = perm?.beforeRangeStrength;
+  if (rangeStrength !== undefined) {
+    const prior = handler.abilityOptions?.bind(handler);
+    handler.abilityOptions = (entry, owner, ctx) => {
+      const out: LegalOption[] = [...(prior?.(entry, owner, ctx) ?? [])];
+      const cf = ctx.combat;
+      if (ctx.window !== "combat.beforeRange" || !cf || owner.minion === null) return out;
+      const m = findMinion(ctx.state, owner.minion);
+      if (!m || cf[cf.awaiting] !== m.id || m.controller !== ctx.seat || m.blood < rangeStrength.blood ||
+          cf.usedThisCombat.includes(`strength:${entry.card.id}`)) return out;
+      out.push({ id: `ability:${spec.name}:${entry.card.id}:strength`, kind: "useAbility",
+        label: `${spec.name}: burn ${rangeStrength.blood} blood for +${rangeStrength.strength} strength`,
+        source: entry.card.id, params: { act: "rangeStrength" } });
+      return out;
+    };
+    const priorUse = handler.useAbility?.bind(handler);
+    handler.useAbility = (entry, owner, choice, ops) => {
+      if (choice.params["act"] !== "rangeStrength") {
+        if (!priorUse) throw new Error(`${spec.name} has no ability`);
+        priorUse(entry, owner, choice, ops);
+        return;
+      }
+      const cf = ops.state.frames.find((f) => f.kind === "combat" &&
+        (f.acting === owner.minion || f.opposing === owner.minion));
+      if (cf?.kind !== "combat" || owner.minion === null) return;
+      ops.emit({ type: "BloodBurned", minion: owner.minion, amount: rangeStrength.blood });
+      cf.strengthBonus[cf.acting === owner.minion ? "acting" : "opposing"] += rangeStrength.strength;
+      cf.usedThisCombat.push(`strength:${entry.card.id}`);
+    };
+  }
+
+  const feed = perm?.feedUnlockingSeat;
+  if (feed !== undefined) {
+    const prior = handler.abilityOptions?.bind(handler);
+    handler.abilityOptions = (entry, owner, ctx) => {
+      const out: LegalOption[] = [...(prior?.(entry, owner, ctx) ?? [])];
+      const tf = ctx.state.frames[0];
+      if (ctx.window !== "turn.unlock" || tf?.kind !== "turn" || tf.phase !== "unlock" ||
+          owner.minion === null || entry.usedThisPhase) return out;
+      const me = findMinion(ctx.state, owner.minion);
+      if (!me || !isReady(me) || ctx.seat !== me.controller) return out;
+      for (const m of getSeat(ctx.state, ctx.turnSeat).minions) {
+        if (m.kind !== "vampire" || m.blood >= capacityOf(m)) continue;
+        out.push({ id: `ability:${spec.name}:${entry.card.id}:feed:${m.id}`, kind: "useAbility",
+          label: `${spec.name}: ${feed} blood from the bank to ${m.name}`,
+          source: entry.card.id, params: { act: "feed", target: m.id } });
+      }
+      return out;
+    };
+    const priorUse = handler.useAbility?.bind(handler);
+    handler.useAbility = (entry, owner, choice, ops) => {
+      if (choice.params["act"] !== "feed") {
+        if (!priorUse) throw new Error(`${spec.name} has no ability`);
+        priorUse(entry, owner, choice, ops);
+        return;
+      }
+      entry.usedThisPhase = true;
+      ops.emit({ type: "BloodGained", minion: choice.params["target"]!, amount: feed });
+    };
+  }
+
   if (perm?.masterActionWhenUnlocked) {
     const prior = handler.onMasterPhase?.bind(handler);
     handler.onMasterPhase = (entry, owner, turnSeat, ops) => {

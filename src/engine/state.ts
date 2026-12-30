@@ -1160,6 +1160,10 @@ export interface PermanentStatics {
   /** "Goratrix can steal 2 blood as a ranged strike" (Anastasz steals 1): a
    *  strike printed on the vampire, offered every strike, never spent. */
   rangedStealStrike?: number;
+  /** "Retainers employed by minions opposing <this vampire> in combat lose
+   *  their abilities" (Stanislava) — silenced at combat start, restored at
+   *  its end (`PermanentInPlay.silenced`). */
+  silencesFoeRetainers?: boolean;
   /** "Ian may play cards that require a Discipline as though he has the basic
    *  level of that Discipline. Each Master: Discipline card placed on him gives
    *  him the superior level." He does not HAVE the Discipline [LSJ 19980303].
