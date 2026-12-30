@@ -6590,6 +6590,40 @@ function addCombatAftermath(
     };
   }
 
+  const rematch = perm?.afterCombatRematch;
+  if (rematch) {
+    const prior = handler.onCombatEnded?.bind(handler);
+    handler.onCombatEnded = (entry, owner, info, ops) => {
+      prior?.(entry, owner, info, ops);
+      const controller = entry.controller ?? owner.seat;
+      const a = findMinion(ops.state, info.acting);
+      const b = findMinion(ops.state, info.opposing);
+      // Both still ready, and no combat already queued [RTR 20020501].
+      if (!a || !b || !isReady(a) || !isReady(b) || ops.followupCombatPending()) return;
+      if (![a, b].some((m) => m.controller === controller && m.kind === "vampire" && m.sect === rematch.sect)) return;
+      ops.raiseChoice({ seat: controller, cardName: spec.name, cardId: entry.card.id,
+        key: "afterCombatRematch", params: { acting: a.id, opposing: b.id }, optional: true });
+    };
+    choiceByKey["afterCombatRematch"] = {
+      options: (frame) => [{ id: `choice:${spec.name}:${frame.cardId}:afterCombatRematch:yes`, kind: "answerChoice" as const,
+        label: `${spec.name}: burn it to begin another combat`, params: {} }],
+      apply: (frame, _choice, ops) => {
+        const a = findMinion(ops.state, frame.params!["acting"]!);
+        const b = findMinion(ops.state, frame.params!["opposing"]!);
+        const inPlay = ops.state.seats.some((s) => s.permanents.some((p) => p.card.id === frame.cardId));
+        if (!a || !b || !isReady(a) || !isReady(b) || !inPlay || ops.followupCombatPending()) return;
+        ops.burnPermanent(frame.cardId!);
+        // A pending "continue as if unblocked" is lost [LSJ 19980109].
+        for (const f of ops.state.frames) {
+          if (f.kind !== "action") continue;
+          delete f.continueUnblocked;
+          delete f.reopenBlocks;
+        }
+        ops.queueFollowupCombat(a.id, b.id);
+      },
+    };
+  }
+
   const burned = perm?.burnedInCombat;
   if (burned) {
     const prior = handler.onLeaveReady?.bind(handler);
@@ -29493,7 +29527,8 @@ function addCombatAttachBehaviour(spec: CardSpec, handler: CardHandler): void {
   const lockGrant = selfAttach?.combatLockGrant;
   const buyOff = spec.permanent?.bearerCanBurn;
   const unlockBurn = victimAttach?.bearerUnlockBurn;
-  const staticUnlock = effects.some((e) => e.kind === "strikeAttachToVictim" &&
+  // The Haunting: the same clause on a card put on a minion by an ACTION.
+  const staticUnlock = effects.some((e) => (e.kind === "strikeAttachToVictim" || e.kind === "putInPlayOnTarget") &&
     (e.statics?.bearerUnlockBurn || e.statics?.bearerUnlockEnvDamage));
 
   // "If that vampire is burned, put this card on the vampire who brought

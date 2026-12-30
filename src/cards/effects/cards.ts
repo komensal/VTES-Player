@@ -31266,22 +31266,26 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Haunting [100894] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // The Haunting [100894]: "[dem] Ⓓ Put this card on a minion. The attached
+    // minion burns 1 blood or life during their unlock phase. Minions can burn
+    // this card as an action. A minion can have only one The Haunting. [DEM]
+    // As above, and this is a +1 stealth action."
     krcgId: 100894,
     name: "The Haunting",
     cardType: "action",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: {}, tags: ["The Haunting"], vulnerableTo: { who: {}, stealth: 0, undirected: true } },
     usable: [],
     modes: [
-      {
-        level: "basic",
-        discipline: "dem",
-        effects: [
-          { kind: "actionStealth", amount: 1 },
-          { kind: "putInPlayOnTarget", target: "anyMinion", tags: ["The Haunting"] },
-          { kind: "drainBloodLife", amount: 1 },
-        ],
-      },
+      { level: "basic", discipline: "dem", effects: [
+        { kind: "putInPlayOnTarget", target: "anyMinion", directedIfOther: true, onePerBearer: true, tags: ["The Haunting"],
+          targetFilter: { inTorporToo: true }, statics: { bearerUnlockBurn: 1 } },
+      ] },
+      { level: "superior", discipline: "dem", effects: [
+        { kind: "actionStealth", amount: 1 },
+        { kind: "putInPlayOnTarget", target: "anyMinion", directedIfOther: true, onePerBearer: true, tags: ["The Haunting"],
+          targetFilter: { inTorporToo: true }, statics: { bearerUnlockBurn: 1 } },
+      ] },
     ],
   },
   {
@@ -31296,15 +31300,22 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Haven Hunting [100896] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Haven Hunting [100896]: "+1 stealth action. Requires an anarch. Put this
+    // card in play. At the end of a combat involving an anarch you control, if
+    // both combatants are still ready, you may burn this card to have the two
+    // combatants begin another combat."
     krcgId: 100896,
     name: "Haven Hunting",
     cardType: "action",
     bloodCost: 0,
     requiresSect: ["anarch"],
+    permanent: { where: "seat", statics: {}, tags: [], afterCombatRematch: { sect: "anarch" } },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [
+        { kind: "actionStealth", amount: 1 },
+        { kind: "putInPlayOnSuccess", counters: 0, tags: [] },
+      ] },
     ],
   },
   {

@@ -160,8 +160,9 @@ Decision: do it — no owner decision needed (specs print less than the card; se
 - 3.825 Gift of Bellona — still STUB (see the entry below): needs a weapon-equip-success window, hand size carried into the block combat, and for [VAL] a pre-combat equip from a blocked action with a first-round weapon ban (G00131 x5).
 - 3.892 Hatchling — STUB (+1 stealth only): non-sterile Gargoyle, put into play as a 1-capacity [vis] Gargoyle token, once-a-game flight; LSJ 20100221 (not unique).
 - 3.893 Haunt — DONE v0.17.57 (wave-520).
-- 3.894 The Haunting — PARTIAL: +1 stealth belongs to [DEM] only (spec puts it on [dem], no superior mode); check blood-or-life drain and the burn action.
-- 3.896 Haven Hunting — STUB (+1 stealth, anarch gate): card in play, burn after combat to start another; LSJ 19980109, RTR 20020501.
+- 3.894 The Haunting — DONE v0.17.90 (wave-521).
+- 3.896 Haven Hunting — DONE v0.17.90 (wave-522).
+- Note on 3.825 Gift of Bellona (v0.17.90 batch, not built): [aus] can use `addActionCombatHandBonus` (engine, no card calls it yet; needs an only-if-blocked gate); [val] needs a post-equip window for any weapon equip (hand or `af.equipMove`, ANK 20170326); [VAL] needs a new block-success-before-combat card window plus a first-round weapon ban.
 - 3.910 Hell-for-Leather — DONE v0.17.41, decided v0.17.44 (owner). Was: PARTIAL: [obt] is a plain maneuver (print: ready anarch, opposing not ready, controller burns 2 pool); [cel]/[obt] are basic in the raw text, spec marks them superior; one per Discipline per combat.
 - 3.916 Hidden Lurker — BUILT v0.17.57, moved to Waiting (acting side of the new combat).
 - 3.917 Hidden Pathways — DONE v0.17.57 (wave-520).

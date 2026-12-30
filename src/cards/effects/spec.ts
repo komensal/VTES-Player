@@ -6321,6 +6321,10 @@ export interface CardSpec {
     /** "Once each turn after combat ends, <this> can burn N blood to begin
      *  another combat / unlock". */
     afterCombatAct?: { blood: number; do: "rematch" | "unlock" };
+    /** Haven Hunting: "At the end of a combat involving an anarch you
+     *  control, if both combatants are still ready, you may burn this card to
+     *  have the two combatants begin another combat." A seat permanent. */
+    afterCombatRematch?: { sect: Sect };
     /** "After / if <this> is burned in combat, …". */
     burnedInCombat?: { ownerPool?: number; foeDamage?: number };
     /** "After a minion in combat with <this> leaves the ready region, their

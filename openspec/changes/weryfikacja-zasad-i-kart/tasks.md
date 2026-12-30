@@ -929,9 +929,9 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.891 100891 Hatch the Viper (Retainer)
 - [ ] 3.892 100892 Hatchling (Action)
 - [x] 3.893 100893 Haunt (Action)
-- [ ] 3.894 100894 The Haunting (Action)
+- [x] 3.894 100894 The Haunting (Action)
 - [x] 3.895 100895 Haven Affinity (Master)
-- [ ] 3.896 100896 Haven Hunting (Action)
+- [x] 3.896 100896 Haven Hunting (Action)
 - [x] 3.897 100897 Haven Uncovered (Master)
 - [x] 3.898 100898 Hawg (Equipment)
 - [ ] 3.899 100899 Hay Ride (Action Modifier)
@@ -4883,8 +4883,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7678.100887|Hard Case — verify ruling against engine: "The block needs to be successful, so the blocking minion is locked. [ANK 20190708]" ([ANK 20190708])
 - [ ] 7679.100892|Hatchling — verify ruling against engine: "The created vampire is not unique. [LSJ 20100221]" ([LSJ 20100221])
 - [x] 7680.100893|Haunt — verify ruling against engine: "'[NEC] The action is directed at the Methuselah controlling the location, undirected if you control it. [RBK who-may-attempt-to-block]" ([NEC], [RBK who-may-attempt-to-block])
-- [ ] 7681.100896|Haven Hunting — verify ruling against engine: "Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be"
-- [ ] 7682.100896|Haven Hunting — verify ruling against engine: "Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]" ([RTR 20020501])
+- [x] 7681.100896|Haven Hunting — verify ruling against engine: "Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be"
+- [x] 7682.100896|Haven Hunting — verify ruling against engine: "Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]" ([RTR 20020501])
 - [ ] 7683.100899|Hay Ride — verify ruling against engine: "Must be played after combat if the action is blocked [RTR 19980623]" ([RTR 19980623])
 - [ ] 7684.100899|Hay Ride — verify ruling against engine: "Ignores all "do not replace" clauses and special replacement effects on cards played from it. [LSJ 20081126]" ([LSJ 20081126])
 - [x] 7685.100900|Haymaker — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
