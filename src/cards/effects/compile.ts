@@ -89,6 +89,8 @@ import {
   actualDisciplinesOf,
   cannotUseEquipmentEntry,
   cannotBeEquipped,
+  cardsTowardHandSize,
+  handSizeOf,
   isAdvancedVampire,
   cardRequiresDiscipline,
   otherCopies,
@@ -16874,7 +16876,8 @@ function compileEquipment(spec: CardSpec): CardHandler {
         // "This ally cannot have or use equipment" (Bone Shambler,
         // Gravebound Drone) — a gate on OPTIONS: it is never offered as a
         // bearer, which is both halves of "have or use" at once.
-        if (cannotBeEquipped(m, "equipment")) continue;
+        // Enkidu "can equip with an equipment that is a location when in play".
+        if (cannotBeEquipped(m, "equipment", (spec.permanent?.tags ?? []).includes("location"))) continue;
         // "A minion can have only one vehicle" (Sport Bike).
         if (vehicle && m.attached.some((p) => p.tags.includes("vehicle"))) {
           continue;
@@ -23236,6 +23239,21 @@ export function compileSpec(printed: CardSpec): CardHandler {
       },
     };
   }
+  if (granted.some((g) => g?.do === "lookDiscardHand")) {
+    choiceByKey["discardOne"] = {
+      options: (frame, state) => getSeat(state, frame.params["who"] as SeatId).hand.map((c) => ({
+        id: `choice:${spec.name}:${frame.cardId}:discardOne:${c.id}`, kind: "answerChoice" as const,
+        label: `Discard ${c.name}`, params: { card: c.id },
+      })),
+      apply: (frame, choice, ops) => {
+        const who = frame.params["who"] as SeatId;
+        ops.discardFromHand(who, choice.params["card"]!, false);
+        // "that Methuselah draws back up to his or her hand size"
+        const short = handSizeOf(ops.state, who) - cardsTowardHandSize(ops.state, who);
+        if (short > 0) ops.drawCards(who, short);
+      },
+    };
+  }
   if (granted.some((g) => g?.do === "peekLibraryBurn")) {
     choiceByKey["peekBurn"] = {
       options: (frame, state) => getSeat(state, frame.params["who"] as SeatId).library.slice(0, 3).map((c) => ({
@@ -24669,6 +24687,23 @@ function addCryptAbilities(
           }
           break;
         }
+        case "grantTitle": {
+          for (const m of getSeat(state, seat).minions) {
+            if (m.kind !== "vampire" || m.title !== null || (ga.otherOnly && m.id === actor.id)) continue;
+            if (ga.targetSect !== undefined && m.sect !== ga.targetSect) continue;
+            if (ga.minCapacity !== undefined && capacityOf(m) < ga.minCapacity) continue;
+            out.push({ key: `title:${m.id}`, label: `give ${m.name} the title of ${ga.title}`,
+              params: { target: m.id }, targetMinion: m.id });
+          }
+          break;
+        }
+        case "lookDiscardHand": {
+          for (const s of state.seats) {
+            if (s.ousted || s.id === seat || s.hand.length === 0) continue;
+            out.push({ key: `lookHand:${s.id}`, label: `look at ${s.id}'s hand and discard a card`, params: { prey: s.id } });
+          }
+          break;
+        }
         case "lockMinion":
         case "burnMinion":
         case "damageMinion":
@@ -25433,6 +25468,20 @@ function addCryptAbilities(
           ops.burnPermanent(held.card.id);
           if (ga.do === "burnDisciplineAndBlood") ops.emit({ type: "BloodBurned", minion: holder.id, amount: 1 });
           else ops.emit({ type: "BloodGained", minion: holder.id, amount: Math.max(1, worth) });
+          return;
+        }
+        case "grantTitle": {
+          const m = p["target"] ? findMinion(ops.state, p["target"]) : null;
+          if (m && m.title === null && m.controller === seat && ga.title) ops.putTitle(m.id, ga.title);
+          return;
+        }
+        case "lookDiscardHand": {
+          const who = p["prey"] as SeatId;
+          const hand = getSeat(ops.state, who).hand;
+          if (hand.length === 0) return;
+          ops.emit({ type: "CardsRevealed", to: seat, cards: hand.map((c) => c.id) });
+          ops.raiseChoice({ seat, cardName: spec.name, cardId: entry.card.id, key: "discardOne",
+            params: { who }, optional: false });
           return;
         }
         case "lockMinion":

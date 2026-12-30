@@ -1018,7 +1018,7 @@ export class VtesEngine implements EngineOps {
     const previousEdge = this.state.edge;
     const burning = ev.type === "MinionBurned" ? findMinion(this.state, ev.minion) : null;
     const burned = burning
-      ? { minion: burning.id, controller: burning.controller, capacity: capacityOf(burning), vampire: burning.kind === "vampire" }
+      ? { minion: burning.id, controller: burning.controller, capacity: capacityOf(burning), vampire: burning.kind === "vampire", unique: this.uniqueMinion(burning) }
       : null;
     let burningPerm: { cardId: CardInstanceId; name: string; controller: SeatId; tags: string[]; isRetainer: boolean } | null = null;
     if (ev.type === "PermanentBurned") {
@@ -1122,6 +1122,9 @@ export class VtesEngine implements EngineOps {
     if (ev.type === "PermanentEnteredPlay" || ev.type === "PermanentBurned" ||
         ev.type === "VampireTokenEnteredPlay" || ev.type === "TurnBegan" ||
         ev.type === "MinionLocked") this.syncTreaty();
+    if (ev.type === "PermanentEnteredPlay" || ev.type === "PermanentBurned" || ev.type === "CountersChanged" ||
+        ev.type === "VampireEnteredPlay" || ev.type === "VampireTokenEnteredPlay" || ev.type === "ClanChanged" ||
+        ev.type === "ControlChanged") this.syncTableSuperior();
     // "If your prey loses pool …" (Conniver): every card in play sees a pool
     // loss, read after it is applied.
     if (ev.type === "PoolGained") {
@@ -1666,6 +1669,8 @@ export class VtesEngine implements EngineOps {
         entry.card.clan = clanWhenControlled(entry.card);
         seat.minions.push(entry.card);
         entry.card.enteredPlayAt = this.state.eventLog.length;
+        // "Red List:" printed on the vampire itself (Enkidu).
+        if (entry.card.attached.some((p) => p.card.id === entry.card.id && p.statics.printedRedList)) entry.card.redList = true;
         break;
       }
       case "UncontrolledReturnedToCrypt": {
@@ -2054,8 +2059,20 @@ export class VtesEngine implements EngineOps {
             // heap twice (openspec siec-wartosci-v2, V5). An action-created
             // vampire (Abomination) is the exception: its entry IS the card
             // that goes to the ash heap, and MinionBurned files nothing.
+          } else if (leaving.entry.statics.representsCard) {
+            // "Minions put into play by the Diary go back to their owner's
+            // ash heap when burned. They do not count as allies burned"
+            // [PIB 20130128-2; LSJ 20100325-2]: filed as the card itself,
+            // never as burned from play.
+            const r = leaving.entry.statics.representsCard;
+            this.emit({ type: "RepresentedCardReturned", seat: tokenMinion?.owner ?? leaving.entry.owner ?? leaving.owner.seat,
+              cardId: ev.cardId, name: r.name, ...(r.crypt ? { crypt: true as const } : {}),
+              ...(r.capacity !== undefined ? { capacity: r.capacity } : {}),
+              ...(r.burntVampire ? { burntVampire: r.burntVampire } : {}) });
           } else {
-            this.toAshHeap(leaving.entry.owner ?? leaving.owner.seat, leaving.entry.card, true, leaving.entry.controller ?? leaving.owner.seat, leaving.entry.startingLife);
+            // A minion's own card goes to its OWNER's ash heap (p. 16) even
+            // when another Methuselah brought it in (Daemonic Possession).
+            this.toAshHeap(tokenMinion?.owner ?? leaving.entry.owner ?? leaving.owner.seat, leaving.entry.card, true, leaving.entry.controller ?? leaving.owner.seat, leaving.entry.startingLife);
           }
           // "If it leaves play, the card on it is burned" [LSJ 20021128,
           // group Cards holding cards] — a store does not outlive its
@@ -2275,6 +2292,14 @@ export class VtesEngine implements EngineOps {
           const s = getSeat(this.state, ev.seat);
           (s.ashHeap ??= []).push({ id: ev.cardId, name: ev.name, ...(ev.crypt ? { crypt: true as const } : {}), ...(ev.capacity !== undefined ? { capacity: ev.capacity } : {}) });
         }
+        break;
+      }
+      case "RepresentedCardReturned": {
+        const seat = getSeat(this.state, ev.seat);
+        (seat.ashHeap ??= []).push({ id: ev.cardId, name: ev.name,
+          ...(ev.crypt ? { crypt: true as const } : {}),
+          ...(ev.capacity !== undefined ? { capacity: ev.capacity } : {}),
+          ...(ev.burntVampire ? { burntVampire: ev.burntVampire } : {}) });
         break;
       }
       case "CardToAshHeap": {
@@ -5043,6 +5068,22 @@ export class VtesEngine implements EngineOps {
   }
 
   /** Treaty of Laibach reads as a mark on every vampire while in play. */
+  /** Khazar's Diary: "While this card has N or more counters, <clan> get
+   *  superior <discipline>" — mirrored onto the vampires. */
+  private syncTableSuperior(): void {
+    const grants = this.allEntries().flatMap(({ entry }) => {
+      const g = entry.statics.clanSuperiorAtCounters;
+      return g && (entry.counters ?? 0) >= g.counters ? [g] : [];
+    });
+    for (const x of this.state.seats) {
+      for (const m of x.minions) {
+        const list = m.kind === "vampire" ? [...new Set(grants.filter((g) => g.clan === m.clan).map((g) => g.discipline))] : [];
+        if (list.length > 0) m.tableSuperior = list;
+        else if (m.tableSuperior) delete m.tableSuperior;
+      }
+    }
+  }
+
   private syncTreaty(): void {
     const on = this.state.seats.some((x) => x.permanents.some((p) => p.statics.treatyOfLaibach));
     const conv = this.state.seats.some((x) => x.permanents.some((p) => p.statics.basicAsSuperiorCombat === "tha"));
@@ -18770,11 +18811,20 @@ export class VtesEngine implements EngineOps {
     const weapons = (): string[] => (findMinion(this.state, af.acting)?.attached ?? [])
       .filter((p) => p.tags.includes("weapon")).map((p) => p.card.id);
     const before = new Set(weapons());
+    const retainers = (): string[] => (findMinion(this.state, af.acting)?.attached ?? [])
+      .filter((p) => p.tags.includes("retainer") || this.registry[p.card.name]?.isRetainer === true).map((p) => p.card.id);
+    const hadRetainers = new Set(retainers());
     const h = af.card ? this.registry[af.card.instance.name] : undefined;
     const equipping = af.equipAction === true || !!af.equipMove?.length ||
       h?.isEquipment === true || (!!h && !!af.card && isEquipActionCard(h, af.card.params["variant"]));
     const entered = this.applySuccessEffectsInner(af);
     if (equipping && !af.grantedEdgeCostUnpaid && weapons().some((id) => !before.has(id))) af.equippedWeapon = true;
+    // "If Enkidu successfully performs an action to employ a retainer, he
+    // unlocks at the end of the turn": read off the retainer that arrived.
+    const actor = findMinion(this.state, af.acting);
+    if (actor?.attached.some((p) => p.statics.unlockAfterEmploy) && retainers().some((id) => !hadRetainers.has(id))) {
+      actor.unlocksAtEndOfTurn = true;
+    }
     return entered;
   }
 
@@ -24776,6 +24826,26 @@ export class VtesEngine implements EngineOps {
       tags: ally.tags,
     });
     this.notifyEnterPlay(card.id);
+  }
+
+  /**
+   * Khazar's Diary: "put a minion from any ash heap in play … to represent a
+   * wraith ally with 2 life, 0 strength, 1 bleed and +1 stealth". The card
+   * itself stands for the wraith, so its own text is off; `sourceName` names
+   * the entry that rides it. It can act the turn it arrives [LSJ 20080426].
+   */
+  raiseWraithFromAshHeap(from: SeatId, cardId: CardInstanceId, into: SeatId, sourceName: string): boolean {
+    const card = (getSeat(this.state, from).ashHeap ?? []).find((c) => c.id === cardId);
+    if (!card || !(card.crypt === true || this.registry[card.name]?.isAlly === true)) return false;
+    const represents = { name: card.name, ...(card.crypt ? { crypt: true } : {}),
+      ...(card.capacity !== undefined ? { capacity: card.capacity } : {}),
+      ...(card.burntVampire ? { burntVampire: card.burntVampire } : {}) };
+    this.emit({ type: "CardLeftZone", seat: from, cardId, name: card.name, zone: "ashHeap" });
+    this.emit({ type: "AllyEnteredPlay", seat: into, ...(into !== from ? { owner: from } : {}), minion: cardId,
+      cardId, name: `Wraith (${card.name})`, life: 2, strength: 0, bleed: 1, recruited: false, cost: 0, nonUnique: true });
+    this.emit({ type: "PermanentEnteredPlay", seat: into, cardId, name: sourceName, attachedTo: cardId,
+      statics: { stealth: 1, representsCard: represents }, tags: ["wraith"] });
+    return true;
   }
 
   /**

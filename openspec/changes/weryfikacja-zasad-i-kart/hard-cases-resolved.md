@@ -791,3 +791,7 @@ Resolved v0.18.08 (tests/cards/the-shard-london.test.ts, docs/play-cost-design.m
 ### 3.969 100969 | Inceptor — the play-the-stored-copies clause was missing
 Decision: do it — no owner decision needed.
 Resolved v0.18.08 (wave-538, docs/play-as-though-design.md).
+
+### 3.1046 101046 | Khazar's Diary (Endless Night) — was a stub
+Decision: do it — no owner decision needed.
+Resolved v0.18.09 (wave-539, docs/khazars-diary-design.md; 7807/7808 ticked).

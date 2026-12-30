@@ -365,11 +365,6 @@ Decision: do it — no owner decision needed (specs in `src/cards/effects/cards.
 - 3.608 Echo of Harmonies — DONE v0.16.49 (wave-430, docs/echo-of-harmonies-design.md).
 - 3.613 Edge of the World — DONE v0.16.48 (wave-429; ousts now settle before the after-resolution window when no Life Boon window is needed). "Usable by a ready Guruhi you control, acting or not. Only usable if you have gained a victory point during this action. You gain 4 pool. If this Guruhi is acting, he or she unlocks and gains enough blood from the bank to reach full capacity. Only one Edge of the World can be played each action." No rulings.
 
-### 3.1046 101046 | Khazar's Diary (Endless Night) — stub, only +1 stealth
-Question: "+1 stealth action. Put the Diary in play, or add 1 counter to one in play. After a unique minion in play is burned, add 1 counter. While this card has 7 or more counters, Giovanni get superior Necromancy [NEC] and can put a minion from any ash heap in play as a +1 stealth action to represent a wraith ally with 2 life, 0 strength, 1 bleed and +1 stealth."
-Checked: batch v0.18.07: nothing but the stealth is built. Rulings 7807-7808, LSJ 20080426, the ash-heap and granted-action group rulings. The test in library-verify-wave-406 looks the card up as "Khazar's Diary" (without the suffix): check it tests anything.
-Decision: do it — no owner decision needed (big: put in play, counters on burns, a granted Discipline and a new ally-from-ash-heap action). Tick 3.1046, 7807, 7808.
-
 ## Resolved
 
 Moved to `hard-cases-resolved.md` — append finished entries there.

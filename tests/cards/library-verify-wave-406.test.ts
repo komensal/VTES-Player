@@ -128,9 +128,10 @@ describe("Compel the Spirit (100388)", () => {
     expect(plays(new VtesEngine(state, testRegistry)).some((o) => o.includes("retX"))).toBe(true);
   });
   it("LSJ 20071014: an ally that represented another card (Khazar's Diary) is not an ally in the ash heap", () => {
-    // not applicable here: such cards are never put in the heap as allies by the engine; Khazar's
-    // Diary is a master location and carries no isAlly handler.
-    expect(testRegistry["Khazar's Diary"]?.isAlly).not.toBe(true);
+    // A card the Diary put in play returns to the ash heap WITHOUT `burnedAt`
+    // (wave-539, "PIB 20130128-2"), so Compel the Spirit, which reads that
+    // mark, does not see it. The Diary itself is an action card, not an ally.
+    expect(testRegistry["Khazar's Diary (Endless Night)"]!.isAlly).not.toBe(true);
   });
   void runTrace;
 });

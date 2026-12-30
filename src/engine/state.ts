@@ -655,6 +655,9 @@ export interface MinionState {
    *  `disciplineGrant` is, but with no card in play to hang it on. Cleared
    *  at the end of every turn. docs/dive-and-divine-design.md */
   superiorUntilEndOfTurn?: string[];
+  /** Superior Disciplines a card in play grants by clan (Khazar's Diary).
+   *  Mirrored by the engine so `disciplinesOf` needs no state. */
+  tableSuperior?: string[];
   /** "May play cards as if he or she possessed all of the chosen Blood
    *  Brothers' Disciplines for the remainder of the action" (Gestalt [SAN]).
    *  Not real Disciplines (`actualDisciplinesOf` leaves them out); cleared
@@ -1556,7 +1559,20 @@ export interface PermanentStatics {
    *  Shambler, Gravebound Drone) — a gate on OPTIONS: the minion is never
    *  offered as a bearer, which covers "have" and "use" at once.
    *  docs/wraith-zombie-design.md §4 */
-  cannotBeEquipped?: { retainers?: boolean };
+  cannotBeEquipped?: { retainers?: boolean;
+    /** "He can equip with an equipment that is a location when in play"
+     *  (Enkidu, LSJ 20050315) — location equipment does not count. */
+    exceptLocations?: boolean };
+  /** "If <this minion> successfully performs an action to employ a
+   *  retainer, he unlocks at the end of the turn" (Enkidu). */
+  unlockAfterEmploy?: boolean;
+  /** "While this card has N or more counters, <clan> get superior
+   *  <discipline>" (Khazar's Diary); mirrored onto `tableSuperior`. */
+  clanSuperiorAtCounters?: { clan: string; discipline: string; counters: number };
+  /** A card from an ash heap standing in play as something else (Khazar's
+   *  Diary wraith): when it leaves it goes back as ITSELF, not burned from
+   *  play. */
+  representsCard?: { name: string; crypt?: boolean; capacity?: number; burntVampire?: MinionState };
   /** May possess weapons but cannot activate or strike with them (Howler). */
   cannotUseWeapons?: boolean;
   /** "The attached minion gets a strength of 0" (Erosion): resets BASE
@@ -3482,6 +3498,9 @@ export type GameEvent =
   // Influence phase (p. 35–36) and torpor transitions.
   | { type: "PermanentEnteredPlay"; seat: SeatId; cardId: CardInstanceId; name: string; attachedTo: MinionId | null; statics: PermanentStatics; tags: string[]; life?: number; startingLife?: number; counters?: number; aura?: PermanentAura; auras?: PermanentAura[]; costSource?: PermanentCostSource; counterSink?: PermanentCounterSink; controller?: SeatId; preventsUnlock?: MinionId; unblockable?: { minion: MinionId; exceptBleed?: boolean }; againstSeat?: SeatId; againstSeats?: SeatId[]; linkedMinion?: MinionId; chosenMinion?: MinionId; chosenMinions?: MinionId[]; uncontrolledSeat?: SeatId; owner?: SeatId; pathos?: { seat: SeatId; counters: number } }
   | { type: "CountersChanged"; cardId: CardInstanceId; delta: number }
+  /** A card that stood in play as something else goes back to the ash heap
+   *  as itself (Khazar's Diary wraith). */
+  | { type: "RepresentedCardReturned"; seat: SeatId; cardId: CardInstanceId; name: string; crypt?: true; capacity?: number; burntVampire?: MinionState }
   /** `removed`: the card leaves play WITHOUT reaching the ash heap —
    *  "removed from the game … cannot be retrieved or affected in any way"
    *  (p. 16). Used for the self-attached card of a minion that is removed

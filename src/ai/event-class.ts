@@ -43,7 +43,7 @@ const COSTS = [
 ] as const satisfies readonly EventType[];
 
 const MOVES = [
-  "CardToAshHeap", "CardBurned", "CardRemovedFromGame", "PermanentBurned",
+  "CardToAshHeap", "CardBurned", "CardRemovedFromGame", "PermanentBurned", "RepresentedCardReturned",
 ] as const satisfies readonly EventType[];
 
 const DRAWS = ["CardDrawn"] as const satisfies readonly EventType[];

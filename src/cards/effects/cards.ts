@@ -37517,15 +37517,21 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Khazar's Diary (Endless Night) [101046] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Khazar's Diary (Endless Night) [101046]. "+1 stealth action. Put the
+    // Diary in play, or add 1 counter to one in play. After a unique minion
+    // in play is burned, add 1 counter. While this card has 7 or more
+    // counters, Giovanni get superior Necromancy [NEC] and can put a minion
+    // from any ash heap in play as a +1 stealth action to represent a wraith
+    // ally with 2 life, 0 strength, 1 bleed and +1 stealth." The rest is
+    // the bespoke `khazarsDiary` handler. Giovanni only; not unique.
     krcgId: 101046,
     name: "Khazar's Diary (Endless Night)",
     cardType: "action",
     bloodCost: 0,
-    unique: true,
+    requiresClan: ["Giovanni"],
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
     ],
   },
   {
@@ -41799,7 +41805,13 @@ export const cryptSpecs: CardSpec[] = [
       cryptPerm(200421, "Emily Carson (G5)", { phaseActs: [{ window: "discard", burnEdge: true, do: { kind: "unlock", who: "self" } }] }),
       flatCrypt(200422, "Enam (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200423, "Enid Blount (G3)", { stealth: 1 }), // fala 46 wierna (300) statics
-      flatCrypt(200424, "Enkidu, The Noah (G4)", { strength: 2 }), // fala 47 wierna (300) vanilla
+      // "Sabbat. Red List: Enkidu can enter combat with any minion as a Ⓓ
+      // action. If Enkidu successfully performs an action to employ a
+      // retainer, he unlocks at the end of the turn. He cannot have or use
+      // equipment. +2 strength." Location equipment is fine [LSJ 20050315].
+      rushCrypt(200424, "Enkidu, The Noah (G4)", { targets: "minion" }, {
+        strength: 2, printedRedList: true, unlockAfterEmploy: true, cannotBeEquipped: { exceptLocations: true },
+      }),
     cryptPerm(200425, "Enzo Giovanni, Pentex Board of Directors (G2)", {}), // fala 46 wierna (300) cryptPerm Gehenna
       cryptPerm(200426, "Enzo Giovanni, Pentex Board of Directors (G2 ADV)", {}), // fala 46 wierna (300) cryptPerm
       cryptPerm(200427, "Epikasta Rigatos (G4)", {}), // fala 46 wierna (300) cryptPerm
@@ -42105,7 +42117,8 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200821, "Lazarus (G1 ADV)", { maneuverPerCombat: 1 }), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500)
     flatCrypt(200822, "Lazarus James (G4)", { bleed: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+) // fala 27 wierna (500)
     flatCrypt(200823, "Lazverinus, Thrall of Lambach (G2)", { strength: 2 }), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500)
-    cryptPerm(200824, "Le Dinh Tho (G2)", { statics: { conditional: [{stealth: -1, actionKinds: ["hunt"]}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
+    cryptPerm(200824, "Le Dinh Tho (G2)", { statics: { conditional: [{stealth: -1, actionKinds: ["hunt"]}] },
+      grantedAction: { do: "lookDiscardHand", stealth: 1, directed: true } }),
     cryptPerm(200826, "Leandro (G2)", { statics: { bleed: 2 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(200828, "Legba (G6)", { callerBansVoters: { clans: ["Ministry"], otherMethuselahsOnly: true } }),
     flatCrypt(200829, "Leila Monroe (G4)", { stealth: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+) // fala 27 wierna (500)
@@ -42542,7 +42555,11 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(201370, "Thucimia (G4)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(201371, "Tiberius, The Scandalmonger (G1)", { phaseActs: [{ window: "unlock", do: { kind: "peekPreyLibrary" } }] }),
     flatCrypt(201374, "Titus Camille (G4)", { strength: 1 }), // fala 32 wierna (421)
-    flatCrypt(201375, "Tobias Smith (G3)", {}), // fala 32 wierna (421): przejrzane
+    // "Tobias can give any other non-titled Sabbat vampire you control with
+    // capacity 6 or more the title of bishop as an action."
+    cryptPerm(201375, "Tobias Smith (G3)", {
+      grantedAction: { do: "grantTitle", title: "bishop", otherOnly: true, targetSect: "sabbat", minCapacity: 6 },
+    }),
     cryptPerm(201376, "Toby (G4)", { bleedForBlood: { blood: 1, amount: 1, target: "anarch" } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(201378, "Tom (G2)", { playCostMod: { amount: 1, pays: "blood", requiresDiscipline: ["san"], minions: "bearer" } }),
     flatCrypt(201379, "Tomaine (G4)", { preyHandSizeIfSect: { sect: "sabbat", amount: 1 } }),
@@ -42872,6 +42889,68 @@ const flamingCandleBase = compileSpec(specByName("Flaming Candle"));
  * engine (docs/forced-repeat-design.md).
  */
 const massassisBase = compileSpec(specByName("Massassi's Honor"));
+const diaryBase = compileSpec(specByName("Khazar's Diary (Endless Night)"));
+const DIARY_TAG = "khazarsDiary";
+const diariesInPlay = (state: GameState): PermanentInPlay[] =>
+  state.seats.flatMap((s) => s.permanents).filter((p) => p.tags.includes(DIARY_TAG));
+/** docs/khazars-diary-design.md */
+const khazarsDiary: CardHandler = {
+  ...diaryBase,
+  options(card, ctx) {
+    const choices = ["new", ...diariesInPlay(ctx.state).map((p) => p.card.id)];
+    return diaryBase.options(card, ctx).flatMap<LegalOption>((o) => o.kind !== "playCard" ? [o] : choices.map((diary) => ({
+      ...o,
+      id: `${o.id.slice(0, -card.id.length)}${diary}:${card.id}`,
+      label: diary === "new" ? `${o.label} → put it in play` : `${o.label} → add a counter to one in play`,
+      params: { ...o.params, diary },
+    })));
+  },
+  putsInPlayOnSuccess(_mode, params) {
+    if (params?.["diary"] !== "new") return null;
+    return { tags: [DIARY_TAG], statics: { clanSuperiorAtCounters: { clan: "Giovanni", discipline: "nec", counters: 7 } } };
+  },
+  resolveCardAction(af, ops) {
+    const diary = af.card?.params["diary"];
+    if (diary && diary !== "new" && ops.controllerOfEntry(diary) !== null) ops.addCounters(diary, 1);
+  },
+  onMinionBurned(entry, _owner, info, ops) {
+    if (entry.tags.includes(DIARY_TAG) && info.unique) ops.addCounters(entry.card.id, 1);
+  },
+  actionOptions(entry, _owner, ctx) {
+    if (!entry.tags.includes(DIARY_TAG) || ctx.window !== "turn.minion" || (entry.counters ?? 0) < 7) return [];
+    const out: LegalOption[] = [];
+    for (const actor of getSeat(ctx.state, ctx.seat).minions) {
+      if (actor.kind !== "vampire" || actor.clan !== "Giovanni" || !canAct(actor)) continue;
+      for (const s of ctx.state.seats) {
+        for (const c of s.ashHeap ?? []) {
+          if (!(c.crypt || ctx.registry[c.name]?.isAlly === true)) continue;
+          out.push({
+            id: `act:${diaryBase.name}:${entry.card.id}:wraith:${actor.id}:${c.id}`,
+            kind: "useEntryAction",
+            label: `${actor.name}: raise ${c.name} (${s.id}) as a wraith`,
+            source: entry.card.id,
+            minion: actor.id,
+            actionKey: "wraith",
+            params: { act: "wraith", card: c.id, heap: s.id },
+          });
+        }
+      }
+    }
+    return out;
+  },
+  useActionOption(entry, _owner, choice, ops) {
+    ops.announceEntryAction(entry, choice.minion, {
+      effect: { key: "diaryWraith", params: { card: choice.params["card"]!, heap: choice.params["heap"]! } },
+      stealth: 1,
+      requires: { clans: ["Giovanni"] },
+    });
+  },
+  resolveGrantedAction(_entry, af, ops) {
+    if (af.grantedEffect?.key !== "diaryWraith") return;
+    const p = af.grantedEffect.params ?? {};
+    ops.raiseWraithFromAshHeap(p["heap"] as SeatId, p["card"]!, af.actingSeat, diaryBase.name);
+  },
+};
 const massassisHonor: CardHandler = {
   ...massassisBase,
   storePlay: { repeat: true },
@@ -60064,6 +60143,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     hackerspace,
     eyeOfHazimel,
     massassisHonor,
+    khazarsDiary,
     cryWolf,
     anarchConvert,
     newBlood,

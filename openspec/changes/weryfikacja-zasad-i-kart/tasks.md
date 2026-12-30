@@ -1081,7 +1081,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1043 101043 Khabar: Glory (Action)
 - [ ] 3.1044 101044 The Khabar: Honor (Combat)
 - [ ] 3.1045 101045 Khabar: Loyalty (Action)
-- [ ] 3.1046 101046 Khazar's Diary (Endless Night) (Action)
+- [x] 3.1046 101046 Khazar's Diary (Endless Night) (Action)
 - [ ] 3.1047 101047 Kherebutu (Ally)
 - [x] 3.1048 101048 Khobar Towers, Al-Khubar (Master)
 - [ ] 3.1049 101049 Kindred Coercion (Reaction)
@@ -1439,7 +1439,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1401 101401 Piper (Master)
 - [x] 3.1402 101402 Plasmic Form (Action Modifier/Combat)
 - [ ] 3.1403 101403 Playing for Keeps (Master)
-- [ ] 3.1404 101404 Poacher's Hunting Ground (Master)
+- [x] 3.1404 101404 Poacher's Hunting Ground (Master)
 - [ ] 3.1405 101405 Pocket Out of Time (Action Modifier)
 - [x] 3.1406 101406 Poison Pill (Reaction)
 - [x] 3.1407 101407 Poison the Well of Life (Action)
@@ -3085,7 +3085,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6457.200421 Emily Carson (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6458.200422 Enam (G3) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6459.200423 Enid Blount (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6460.200424 Enkidu, The Noah (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6460.200424 Enkidu, The Noah (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6461.200425 Enzo Giovanni, Pentex Board of Directors (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6462.200426 Enzo Giovanni, Pentex Board of Directors (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6463.200427 Epikasta Rigatos (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3493,7 +3493,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6865.200821 Lazarus (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6866.200822 Lazarus James (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6867.200823 Lazverinus, Thrall of Lambach (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6868.200824 Le Dinh Tho (G2) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6868.200824 Le Dinh Tho (G2) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6869.200826 Leandro (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6870.200827 Lectora (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6871.200828 Legba (G6) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3548,7 +3548,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6920.200875 Lucita (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6921.200876 Lucretia, Cess Queen (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6922.200877 Lucubratio (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6923.200878 Lucy Markowitz (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6923.200878 Lucy Markowitz (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6924.200879 Ludmijla Rakoczy (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6925.200880 Lukas (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6926.200881 Luke Fellows (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4059,7 +4059,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7431.201372 Timothy Crowley (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7432.201373 Titi Camara (G5) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7433.201374 Titus Camille (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7434.201375 Tobias Smith (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7434.201375 Tobias Smith (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7435.201376 Toby (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7436.201377 Tock (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7437.201378 Tom (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -5009,8 +5009,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7804.101041|Keystone Kine — verify ruling against engine: "'[obf] This counts as a Ⓓ action burning the ally (eg. for trophies). [LSJ 20080608]'" ([obf], [LSJ 20080608])
 - [ ] 7805.101041|Keystone Kine — verify ruling against engine: "'[obf] The cost of an imbued is their starting life (cost to influence). Note this is not a cost to recruit (see {101053|Kindred" ([obf])
 - [ ] 7806.101041|Keystone Kine — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
-- [ ] 7807.101046|Khazar's Diary (Endless Night) — verify ruling against engine: "Wraiths minions can act the turn they are put into play. [LSJ 20080426]" ([LSJ 20080426])
-- [ ] 7808.101046|Khazar's Diary (Endless Night) — verify ruling against engine: "Minions put into play by the Diary go back to their owner's ash heap when burned. They do not count has allies burned"
+- [x] 7807.101046|Khazar's Diary (Endless Night) — verify ruling against engine: "Wraiths minions can act the turn they are put into play. [LSJ 20080426]" ([LSJ 20080426])
+- [x] 7808.101046|Khazar's Diary (Endless Night) — verify ruling against engine: "Minions put into play by the Diary go back to their owner's ash heap when burned. They do not count has allies burned"
 - [ ] 7809.101048|Khobar Towers, Al-Khubar — verify ruling against engine: "If used on an ally with a cost of X, X pool are gained. The value of X is the one set when the ally was recruited . [ANK"
 - [ ] 7810.101048|Khobar Towers, Al-Khubar — verify ruling against engine: "The effect is ordered as the acting Methuselah wishes during his unlock phase (eg. can be used on {101293|Nocturn} before"
 - [ ] 7811.101049|Kindred Coercion — verify ruling against engine: "'[dom] Can force a vampire who has not voted yet to keep abstaining. [RTR 19991001]'" ([dom], [RTR 19991001])
@@ -5289,8 +5289,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8084.101426|Pounce — verify ruling against engine: "Damage done to the striking minion is environmental. [LSJ 19970801]" ([LSJ 19970801])
 - [ ] 8085.101426|Pounce — verify ruling against engine: "Minions can (uselessly) gain additional strikes even if they cannot strike. [LSJ 19970814-2]" ([LSJ 19970814-2])
 - [ ] 8086.101426|Pounce — verify ruling against engine: "If used with First Strike (e.g. Shadow Feint) it prevents the opponents normal non-dodge non-combat ends strike from resolving"
-- [ ] 8087.101429|Power of One — verify ruling against engine: "'[pre] Can only be used during a bleed action. [ANK 20171023] [RTR 19941109]'" ([pre], [ANK 20171023], [RTR 19941109])
-- [ ] 8088.101429|Power of One — verify ruling against engine: "'[pot] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]'" ([pot], [LSJ 20100218], [RTR 20180511-2])
+- [x] 8087.101429|Power of One — verify ruling against engine: "'[pre] Can only be used during a bleed action. [ANK 20171023] [RTR 19941109]'" ([pre], [ANK 20171023], [RTR 19941109])
+- [x] 8088.101429|Power of One — verify ruling against engine: "'[pot] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]'" ([pot], [LSJ 20100218], [RTR 20180511-2])
 - [x] 8089.101430|Power Structure — verify ruling against engine: "Cannot be used during a Blood Hunt referendum, since there is no political action. [ANK 20190606-2]" ([ANK 20190606-2])
 - [x] 8090.101430|Power Structure — verify ruling against engine: "'{100347|Church of the Order of St. Blaise} may be used to add a counter to it before it burns if it has zero counters."
 - [x] 8091.101430|Power Structure — verify ruling against engine: "Blood moved to it by a Ventrue action comes from the Ventrue. [LSJ 19970414]" ([LSJ 19970414])
@@ -5316,7 +5316,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8111.101493|Projectile — verify ruling against engine: "A minion who maneuvers with a gun may still use Projectile to shoot with that gun as his initial strike that round. [LSJ"
 - [ ] 8112.101493|Projectile — verify ruling against engine: "Cannot be used to strike with a weapon whose strike isn't ranged. [LSJ 20050224-3]" ([LSJ 20050224-3])
 - [x] 8113.101500|Protected Resources — verify ruling against engine: "All cards which modify the bleed amount are applied before Protected Resources's effect. [TOM 19960413]" ([TOM 19960413])
-- [ ] 8114.101500|Protected Resources — verify ruling against engine: "'Does not alter the bleed amount: it merely limits the maximum amount of pool the target of the bleed burns for the successful"
+- [x] 8114.101500|Protected Resources — verify ruling against engine: "'Does not alter the bleed amount: it merely limits the maximum amount of pool the target of the bleed burns for the successful"
 - [x] 8115.101500|Protected Resources — verify ruling against engine: "If you perform a bleed action that resolves as a bleed for 0, you don't burn your Protected Resources. [LSJ 20030701-1]" ([LSJ 20030701-1])
 - [x] 8116.101501|Protection Racket — verify ruling against engine: "The additional intercept is gained or lost if the acting vampire changes sect during the action (eg. with {101575|The"
 - [ ] 8117.101503|Provision of the Silsila — verify ruling against engine: "Can be used even if the target is burned of if the contract is burned when the target leaves the ready region (eg. {101487|Priority"
@@ -5504,8 +5504,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8299.101738|Shadow Feint — verify ruling against engine: "'[CEL][OBF] Does not prevent the opponent from dodging, the dodge just has no effect. [LSJ 20030902-2] [LSJ 20060808-1]'" ([CEL], [OBF], [LSJ 20030902-2], [LSJ 20060808-1])
 - [ ] 8300.101741|Shadow of the Wolf — verify ruling against engine: "The +1 damage only applies to the additional strike. [LSJ 19970331]" ([LSJ 19970331])
 - [ ] 8301.101746|Shadow Twin — verify ruling against engine: "'[OBT] has no additional effect on a retainer. [LSJ 20010503]'" ([OBT], [LSJ 20010503])
-- [ ] 8302.101751|Shambling Hordes — verify ruling against engine: "The acting vampire's controller can choose not to remove a minion from his or her ash heap and thus burn the Shambling"
-- [ ] 8303.101751|Shambling Hordes — verify ruling against engine: "The damage the strike does is determined when the strike resolution begins, before the Hordes loses life from any opposing"
+- [x] 8302.101751|Shambling Hordes — verify ruling against engine: "The acting vampire's controller can choose not to remove a minion from his or her ash heap and thus burn the Shambling"
+- [x] 8303.101751|Shambling Hordes — verify ruling against engine: "The damage the strike does is determined when the strike resolution begins, before the Hordes loses life from any opposing"
 - [ ] 8304.101752|Shame — verify ruling against engine: "Damage is environmental. [RTR 19970630]" ([RTR 19970630])
 - [ ] 8305.101757|Shatter the Gate — verify ruling against engine: "The counters stay active after the acting Methuselah is ousted. [LSJ 20100206-2]" ([LSJ 20100206-2])
 - [ ] 8306.101760|Shattering Blow — verify ruling against engine: "Cannot be used if there is no equipment to destroy. [RTR 19980928]" ([RTR 19980928])
@@ -5949,7 +5949,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8744.200247|Carmine Giovanni — verify ruling against engine: "Her additional life ability applies and her stealth ability can be used when she is in torpor. [LSJ 20011022] [LSJ 20100902-2]" ([LSJ 20011022], [LSJ 20100902-2])
 - [ ] 8745.200249|Carolina Vález — verify ruling against engine: "She is immune to unlock damage from allies like {100014|Abyssal Hunter} and {102173|Wendell Delburton} [ANK 20210228]" ([ANK 20210228])
 - [ ] 8746.200269|Chaundice — verify ruling against engine: "Can use her ability to prevent 4 damage on a single strike. [LSJ 20100708]" ([LSJ 20100708])
-- [ ] 8747.200288|Conrad Adoula — verify ruling against engine: "Card with multiple types (eg. Reaction/Action Modifier) are considered of the type they are played as, not both. [PIB"
+- [x] 8747.200288|Conrad Adoula — verify ruling against engine: "Card with multiple types (eg. Reaction/Action Modifier) are considered of the type they are played as, not both. [PIB"
 - [ ] 8748.200297|Count Zaroff — verify ruling against engine: "His ability can be used more than once each turn. [RTR 20180511]" ([RTR 20180511])
 - [ ] 8749.200314|Dancin' Dana — verify ruling against engine: "'[MERGED] Is Anarch. If the base version was the one in play, it changes sect as it is merged. [ANK 20180524]'" ([MERGED], [ANK 20180524])
 - [ ] 8750.200319|Danylo — verify ruling against engine: "Cannot fetch equipments that are locations while in play (locquipments). [LSJ 20080114] [ANK 20221210]" ([LSJ 20080114], [ANK 20221210])
@@ -5971,8 +5971,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8766.200402|Edward Neally — verify ruling against engine: "Hand size can be increased more than once per turn (in case of multiple master phase actions). [LSJ 20020814]" ([LSJ 20020814])
 - [ ] 8767.200417|Ellison Humboldt — verify ruling against engine: "Can use his ability only once per referendum. [ANK 20180307-2] [RBK wording-templates]" ([ANK 20180307-2], [RBK wording-templates])
 - [ ] 8768.200423|Enid Blount — verify ruling against engine: "'{200401|Edith Blount} may burn a blood to give Enid stealth multiple times each action. [LSJ 20040617]'" ([LSJ 20040617])
-- [ ] 8769.200424|Enkidu, The Noah — verify ruling against engine: "He cannot attempt an action to equip nor strike to steal an equipment. [LSJ 20050315] [LSJ 20010210]" ([LSJ 20050315], [LSJ 20010210])
-- [ ] 8770.200424|Enkidu, The Noah — verify ruling against engine: "He can equip with an equipment that is a location when in play. [LSJ 20050315]" ([LSJ 20050315])
+- [x] 8769.200424|Enkidu, The Noah — verify ruling against engine: "He cannot attempt an action to equip nor strike to steal an equipment. [LSJ 20050315] [LSJ 20010210]" ([LSJ 20050315], [LSJ 20010210])
+- [x] 8770.200424|Enkidu, The Noah — verify ruling against engine: "He can equip with an equipment that is a location when in play. [LSJ 20050315]" ([LSJ 20050315])
 - [ ] 8771.200427|Epikasta Rigatos — verify ruling against engine: "Can only retrieve a card played during that same action. [ANK 20180628]" ([ANK 20180628])
 - [ ] 8772.200427|Epikasta Rigatos — verify ruling against engine: "Can only retrieve cards played the normal way, ie. not put into play as a result of another card (eg. {100392|Concealed"
 - [x] 8773.200434|Erlik — verify ruling against engine: "His "as he enters play" ability can be used before he enters contest (not after) if there is another one in play. [LSJ"
@@ -6052,7 +6052,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8847.200811|Lambach — verify ruling against engine: "'[MERGED] Is Independent. If the base version was the one in play, it changes sect as it is merged. If it had an anarch" ([MERGED])
 - [ ] 8848.200819|Lázár Dobrescu — verify ruling against engine: "Cannot use his special ability if his controller has no vampires in her uncontrolled region. [LSJ 19990215]" ([LSJ 19990215])
 - [ ] 8849.200821|Lazarus — verify ruling against engine: "'[MERGED] His ability to get a press can only be used during the press step. [PIB 20150121]'" ([MERGED], [PIB 20150121])
-- [ ] 8850.200824|Le Dinh Tho — verify ruling against engine: "When using his ability, you do not get to see the card drawn as replacement. [PIB 20121031]" ([PIB 20121031])
+- [x] 8850.200824|Le Dinh Tho — verify ruling against engine: "When using his ability, you do not get to see the card drawn as replacement. [PIB 20121031]" ([PIB 20121031])
 - [ ] 8851.200826|Leandro — verify ruling against engine: "Choice is mandatory, there is no default. If all players forget, forcing one choice or the other on the victim is not"
 - [ ] 8852.200826|Leandro — verify ruling against engine: "'When a Methuselah decides to get no transfer, he can still use other effects that put blood on his uncontrolled vampires"
 - [ ] 8853.200840|Lisandro Giovanni — verify ruling against engine: "You can still use the burn options of cards with a requirement he could meet when you play them, but does not meet while"

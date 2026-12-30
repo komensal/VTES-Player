@@ -1371,6 +1371,9 @@ export interface EngineOps {
    *  recruit, so the ally can act at once.
    *  docs/wraith-zombie-design.md §5 */
   returnAllyFromAshHeap(seat: SeatId, cardId: CardInstanceId): void;
+  /** Khazar's Diary: a minion card from any ash heap arrives as a wraith
+   *  ally (2 life, 0 strength, 1 bleed, +1 stealth). */
+  raiseWraithFromAshHeap(from: SeatId, cardId: CardInstanceId, into: SeatId, sourceName: string): boolean;
   /** "Search your library (shuffle afterward) and/or ash heap for an ally …
    *  and put that card in play … with life equal to its starting life"
    *  (Summon History, 101897). Not recruited, so it may act this turn
@@ -2577,7 +2580,7 @@ export interface CardHandler {
   onBearerPlayedCard?(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, info: { name: string; discipline?: string }, ops: EngineOps): void;
   /** A minion was burned, from the ready region or from torpor; read
    *  before it left (Virolax Facility, Path of Death and the Soul). */
-  onMinionBurned?(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, info: { minion: MinionId; controller: SeatId; capacity: number; vampire: boolean }, ops: EngineOps): void;
+  onMinionBurned?(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, info: { minion: MinionId; controller: SeatId; capacity: number; vampire: boolean; unique?: boolean }, ops: EngineOps): void;
   onPermanentBurned?(
     entry: PermanentInPlay,
     owner: { seat: SeatId; minion: MinionId | null },

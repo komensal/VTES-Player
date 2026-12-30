@@ -7124,6 +7124,13 @@ export interface CardSpec {
         | "addBlood"
         /** "…can lock a vampire as a Ⓓ action" (Amisa, Yitzak). */
         | "lockMinion"
+        /** "…can give [another] non-titled vampire you control the title of
+         *  <title> as an action" (Tobias Smith). */
+        | "grantTitle"
+        /** "…may look at another Methuselah's hand and discard one card from
+         *  it as a +1 stealth Ⓓ action (that Methuselah draws back up)"
+         *  (Le Dinh Tho). */
+        | "lookDiscardHand"
         /** "…can unlock a minion as an action" (Eurayle). */
         | "unlockMinion"
         /** "…can burn a vampire … as a Ⓓ action" (Anisa). */
@@ -7240,6 +7247,8 @@ export interface CardSpec {
       otherOnly?: boolean;
       /** `addBlood`: only the actor itself ("can gain 1 life"). */
       selfOnly?: boolean;
+      /** `grantTitle`: the title given. */
+      title?: VampireTitle;
       /** `addBlood`: any Methuselah's ready minion. */
       anyReady?: boolean;
       /** `burnPermanent` (location): TAKE control instead of burning it. */

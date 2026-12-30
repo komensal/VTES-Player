@@ -285,6 +285,7 @@ function ownDisciplines(m: MinionState, withBorrowed = true): Record<string, Dis
     ...(p.statics.disciplineGrants ?? []),
   ]);
   for (const d of m.superiorUntilEndOfTurn ?? []) grants.push({ discipline: d, level: "superior" });
+  for (const d of m.tableSuperior ?? []) grants.push({ discipline: d, level: "superior" });
   for (const [discipline, level] of Object.entries(m.asIfDisciplinesThisAction ?? {})) {
     grants.push({ discipline, level });
   }
@@ -1957,9 +1958,10 @@ export function canManeuverNow(state: GameState, cf: CombatFrame, side: "acting"
 }
 
 /** A possession restriction differs from a restriction on using weapons. */
-export function cannotBeEquipped(m: MinionState, kind: "equipment" | "retainer"): boolean {
+export function cannotBeEquipped(m: MinionState, kind: "equipment" | "retainer", isLocation = false): boolean {
   const restriction = m.attached.find((e) => e.card.id === m.id)?.statics.cannotBeEquipped;
-  return !!restriction && (kind === "equipment" || restriction.retainers === true);
+  if (!restriction || (isLocation && kind === "equipment" && restriction.exceptLocations)) return false;
+  return kind === "equipment" || restriction.retainers === true;
 }
 
 /** Restrictions on using equipment are not restrictions on possessing it. */
@@ -1969,7 +1971,8 @@ export function cannotUseEquipmentEntry(m: MinionState, entry: PermanentInPlay, 
   if (entry.tags.includes("weapon") && entry.tags.includes("melee") &&
       !m.attachmentsOutOfPlay && m.attached.some((p) => p.statics.cannotUseMeleeWeapons)) return true;
   const own = m.attached.find((p) => p.card.id === m.id)?.statics;
-  return !!own && ((!!own.cannotBeEquipped && (isEquipment || entry.tags.includes("equipment"))) ||
+  return !!own && ((!!own.cannotBeEquipped && (isEquipment || entry.tags.includes("equipment")) &&
+      !(own.cannotBeEquipped.exceptLocations && entry.tags.includes("location"))) ||
     (!!own.cannotUseWeapons && entry.tags.includes("weapon")));
 }
 
