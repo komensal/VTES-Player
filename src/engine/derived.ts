@@ -1392,7 +1392,8 @@ function conditionHolds(
     c.actionRequiresDiscipline !== undefined ||
     c.targetsLocation !== undefined ||
     c.actionRequiresSect !== undefined ||
-    c.builtInOnly !== undefined;
+    c.builtInOnly !== undefined ||
+    c.actionPutsVampireInPlay !== undefined;
   if (c.bearerSect !== undefined && (bearer.kind !== "vampire" || bearer.sect !== c.bearerSect)) return false;
   if (c.bearerClan !== undefined && bearer.clan !== c.bearerClan) return false;
   if (c.whileMerged === true && bearer.merged !== true) return false;
@@ -1404,6 +1405,7 @@ function conditionHolds(
     if (c.actionRequiresSect !== undefined && !announced.cardSects?.includes(c.actionRequiresSect)) return false;
     if (c.actionKinds && !c.actionKinds.includes(announced.actionKind)) return false;
     if (c.builtInOnly && announced.cardName !== undefined) return false;
+    if (c.actionPutsVampireInPlay === true && announced.putsVampireInPlay !== true) return false;
     if (c.controller?.targetHasEdge === true &&
         !(announced.directed && state.edge !== null && targetedSeats.includes(state.edge))) return false;
     if (c.targetMinion) {
@@ -2991,6 +2993,7 @@ export function mayAttemptBlock(state: GameState, af: ActionFrame, m: MinionStat
   if (actor && m.attached.some((p) => {
     const f = p.statics.cannotBlockActors;
     if (!f || actor.kind !== "vampire") return false;
+    if (f.whileUntitled && m.kind === "vampire" && m.title !== null) return false;
     if (f.older && capacityOf(actor) <= capacityOf(m)) return false;
     if (f.minCapacity !== undefined && capacityOf(actor) < f.minCapacity) return false;
     if (f.clans && !(actor.clan !== null && f.clans.includes(actor.clan))) return false;

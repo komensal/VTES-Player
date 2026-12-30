@@ -1091,6 +1091,9 @@ export interface ConditionalStatic {
   /** Only the built-in action, never one announced with a card
    *  ("can bleed with +1 bleed as a Ⓓ action" is an action of its own). */
   builtInOnly?: boolean;
+  /** "+N stealth during actions to put vampires in play" (João Bilé) —
+   *  read off the announcement's `putsVampireInPlay`. */
+  actionPutsVampireInPlay?: boolean;
   /** The attachment's bearer is in torpor (Achilles' Heel). */
   targetMinionInTorpor?: boolean;
   /** "…in combat WITH a Brujah" (Kevin Jackson), "with an ally or younger
@@ -2581,7 +2584,10 @@ export interface PermanentStatics {
   handStrikesAlwaysAggravated?: boolean;
   /** "<This vampire> cannot block older / titled / non-Camarilla
    *  vampires". Every filter present must match the ACTING minion. */
-  cannotBlockActors?: { minCapacity?: number; older?: boolean; titled?: boolean; titles?: VampireTitle[]; notSect?: Sect; clans?: string[] };
+  cannotBlockActors?: { minCapacity?: number; older?: boolean; titled?: boolean; titles?: VampireTitle[]; notSect?: Sect; clans?: string[];
+    /** "WHILE <this vampire> HAS NO TITLE, …" (João Bilé) — a condition on
+     *  the would-be blocker, read at every check. */
+    whileUntitled?: boolean };
   /** "If you control a ready <title>, blood hunts cannot be called on X". */
   noBloodHuntIfControl?: VampireTitle[];
   /** "X can never have more than N intercept". */
@@ -3252,7 +3258,7 @@ export type GameEvent =
    *  card-driven action read as "V1 takes an action" and the log never
    *  said which — the commonest line in the game, saying the least
    *  (owner report). */
-  | { type: "ActionAnnounced"; actionId: ActionId; actionKind: ActionKind; acting: MinionId; seat: SeatId; target: SeatId | null; directed: boolean; targetSeats?: SeatId[]; targetMinion?: MinionId | null; targetPermanent?: CardInstanceId | null; targetPermanents?: CardInstanceId[]; cardName?: string; cardTypes?: PlayCostCardType[]; cardTags?: string[]; cardDisciplines?: string[]; cardSects?: Sect[] }
+  | { type: "ActionAnnounced"; actionId: ActionId; actionKind: ActionKind; acting: MinionId; seat: SeatId; target: SeatId | null; directed: boolean; targetSeats?: SeatId[]; targetMinion?: MinionId | null; targetPermanent?: CardInstanceId | null; targetPermanents?: CardInstanceId[]; cardName?: string; cardTypes?: PlayCostCardType[]; cardTags?: string[]; cardDisciplines?: string[]; cardSects?: Sect[]; putsVampireInPlay?: boolean }
   /** Mask of a Thousand Faces: the SAME action continues with a new actor.
    *  The announcement remains historical; the frame carries the live actor. */
   | { type: "ActingMinionChanged"; actionId: ActionId; from: MinionId; to: MinionId }

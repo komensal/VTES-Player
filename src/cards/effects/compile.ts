@@ -6373,6 +6373,20 @@ function compileActionCard(spec: CardSpec): CardHandler {
       return { remaining: want - picked.length, candidates };
     };
   }
+  // "Actions to put vampires in play" (João Bilé): the card that becomes a
+  // vampire, commands vampires out, or returns one from an ash heap. Read
+  // per MODE, at announcement. docs/uncontrolled-siphon-design.md
+  const PUTS = ["becomesVampire", "commandVampires", "actionEternalMask", "actionTakeBurnedMinion"];
+  if (spec.modes.some((m) => m.effects.some((e) => PUTS.includes(e.kind)))) {
+    handler.putsVampireInPlay = (modeLevel, params, state) =>
+      modeOf(spec, modeLevel, params["variant"]).effects.some((e) => {
+        if (!PUTS.includes(e.kind)) return false;
+        // Daemonic Possession may bring back an ALLY instead.
+        if (e.kind !== "actionTakeBurnedMinion") return true;
+        return state.seats.find((s) => s.id === params["from"])?.ashHeap
+          ?.find((c) => c.id === params["ash"])?.crypt === true;
+      });
+  }
   // "Put this card in play. It becomes a 1-capacity vampire"
   // (docs/token-vampire-design.md §2).
   if (spec.modes.some((m) => m.effects.some((e) => e.kind === "becomesVampire"))) {
@@ -27578,6 +27592,9 @@ function addCryptAbilities(
             cf !== null &&
             (cf.acting === bearer.id || cf.opposing === bearer.id);
           break;
+        case "ownTurn":
+          open = ctx.turnSeat === controller;
+          break;
         case "ownMinionCombat": {
           // "If <bearer> is READY during a combat involving a minion you
           // control" — the bearer need not be in the fight, so the
@@ -27619,7 +27636,8 @@ function addCryptAbilities(
         }
       } else {
         const label =
-          sale.grant === "dodge" ? "strike: dodge" : `+${sale.amount} ${saleGrantNoun(sale.grant)}`;
+          sale.grant === "redraw" ? "a new card"
+          : sale.grant === "dodge" ? "strike: dodge" : `+${sale.amount} ${saleGrantNoun(sale.grant)}`;
         grants.push({ key: sale.grant, label });
       }
       if (grants.length === 0) return out;
@@ -27727,7 +27745,7 @@ function addCryptAbilities(
         if (!card) return;
         // Replaced: p. 7 does not care why a card left the hand, and a
         // cost is still a removal (the unlock-tolls reading).
-        ops.discardFromHand(controller, card.id, true);
+        ops.discardFromHand(controller, card.id, sale.grant !== "redraw");
       }
 
       const [grant, targetId] = (choice.params["grant"] ?? "").split(":");
@@ -27784,6 +27802,9 @@ function addCryptAbilities(
           break;
         case "maneuverToCombatant":
           if (targetId) ops.grantManeuverCreditTo(targetId, sale.amount);
+          break;
+        case "redraw":
+          ops.drawUpToHandSize(controller);
           break;
       }
       if (sale.oncePerTurn) entry.usedThisTurn = true;
@@ -31371,7 +31392,8 @@ function addWave36(spec: CardSpec, handler: CardHandler): void {
   }
   const raid = p.raidUncontrolled;
   const drain = p.bearerDrain;
-  if (raid === undefined && !drain) return;
+  const siphon = p.siphonUncontrolled;
+  if (raid === undefined && !drain && siphon === undefined) return;
   const priorActions = handler.actionOptions?.bind(handler);
   handler.actionOptions = (entry, owner, ctx) => {
     const out: LegalOption[] = [...(priorActions?.(entry, owner, ctx) ?? [])];
@@ -31388,6 +31410,22 @@ function addWave36(spec: CardSpec, handler: CardHandler): void {
           if (u.counters < 1) continue;
           add(`raid:${u.card.id}`, actor, `burn blood on an uncontrolled minion of ${prey} (${spec.name})`,
             { act: "raid", seat: prey, to: u.card.id });
+        }
+      }
+    }
+    if (siphon !== undefined) {
+      const actor = owner.minion === null ? null : findMinion(ctx.state, owner.minion);
+      if (actor && canAct(actor)) {
+        const prey = preyOf(ctx.state, controller);
+        // With no vampire of their own to receive it there is no action
+        // [LSJ 19990215].
+        for (const to of getSeat(ctx.state, controller).uncontrolled) {
+          for (const from of getSeat(ctx.state, prey).uncontrolled) {
+            if (from.counters < 1) continue;
+            add(`siphon:${from.card.id}:${to.card.id}`, actor,
+              `move ${siphon} blood from a crypt card of ${prey} to ${to.card.name} (${spec.name})`,
+              { act: "siphon", seat: prey, from: from.card.id, to: to.card.id });
+          }
         }
       }
     }
@@ -31414,6 +31452,11 @@ function addWave36(spec: CardSpec, handler: CardHandler): void {
         effect: { key: "raid", params: { seat: choice.params!["seat"]!, to } },
         targetSeat: choice.params!["seat"]!,
       });
+    } else if (act === "siphon") {
+      ops.announceEntryAction(entry, choice.minion, {
+        effect: { key: "siphon", params: { seat: choice.params!["seat"]!, from: choice.params!["from"]!, to } },
+        targetSeat: choice.params!["seat"]!,
+      });
     } else if (act === "drain") {
       ops.announceEntryAction(entry, choice.minion, {
         effect: { key: "drain", params: { to, amount: choice.params!["amount"]! } }, targetMinion: to, stealth: drain!.stealth,
@@ -31428,6 +31471,16 @@ function addWave36(spec: CardSpec, handler: CardHandler): void {
       const u = getSeat(ops.state, seat).uncontrolled.find((x) => x.card.id === g.params["to"]);
       if (u && u.counters > 0) {
         ops.emit({ type: "UncontrolledBloodAdded", seat, minion: u.card.id, amount: -Math.min(raid!, u.counters) });
+      }
+    } else if (g?.key === "siphon") {
+      // Re-derive both cards: either may have left the region since.
+      const from = getSeat(ops.state, g.params["seat"]!).uncontrolled
+        .find((x) => x.card.id === g.params["from"]);
+      const to = getSeat(ops.state, af.actingSeat).uncontrolled.find((x) => x.card.id === g.params["to"]);
+      const amount = Math.min(siphon!, from?.counters ?? 0);
+      if (from && to && amount > 0) {
+        ops.emit({ type: "UncontrolledBloodRemoved", seat: g.params["seat"]!, minion: from.card.id, amount });
+        ops.emit({ type: "UncontrolledBloodAdded", seat: af.actingSeat, minion: to.card.id, amount });
       }
     } else if (g?.key === "drain") {
       const t = findMinion(ops.state, g.params["to"] ?? "");

@@ -7907,6 +7907,9 @@ export class VtesEngine implements EngineOps {
       ...(announcedTags.length > 0 ? { cardTags: announcedTags } : {}),
       ...(announcedDisciplines.length > 0 ? { cardDisciplines: announcedDisciplines } : {}),
       ...this.announcedSects(play.card.name),
+      ...(cardHandler.putsVampireInPlay?.(play.mode, play.params, this.state)
+        ? { putsVampireInPlay: true }
+        : {}),
     });
     // Reached only once the card has survived its as-played window, which
     // is Tainted Vitae's "(if it is not canceled as played)".

@@ -42033,7 +42033,9 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(200703, "Jibade el-Bahrawi (G4)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
       flatCrypt(200704, "Jibade el-Bahrawi (G4 ADV)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200705, "Jimmy Dunn (G2)", {}), // fala 47 wierna (300) vanilla
-    cryptPerm(200707, "João Bilé (G4)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
+    // "Camarilla: While João has no title, he cannot block titled vampires. He gets +1 stealth during actions to put vampires in play."
+    condCrypt(200707, "João Bilé (G4)", [{ stealth: 1, actionPutsVampireInPlay: true }],
+      { cannotBlockActors: { titled: true, whileUntitled: true } }),
       flatCrypt(200708, "Joaquin Murietta (G3)", { combatGrants: [{ gain: "additionalStrike", firstRoundOnly: true }], weaponDamageBonus: [{ amount: 1, gun: true, longOnly: true }] }),
     cryptPerm(200709, "Joaquina Amaya (G2)", { statics: { conditional: [{stealth: 1, actionCardTypes: ["equipment"]}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
   flatCrypt(200710, "Joe \"Boot\" Hill (G4)", { strength: 1 }), // fala 34 wierna (28) — ostatnie crypt vanilla
@@ -42079,7 +42081,8 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(200761, "Katarina (G2)", { statics: { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Ravnos"]}}}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(200762, "Katarina Kornfeld (G3)", { stealth: 1 }), // fala 47 wierna (300) statics
     cryptPerm(200763, "Kateline Nadasdy (G4)", { pollingAbility: { blood: 1, do: { kind: "abstain", who: "nonActing" }, politicalOnly: true, anyState: true } }),
-    cryptPerm(200764, "Katherine Stoddard (G3)", { requiresReady: true }), // fala 47 wierna (300) cryptPerm
+    // "Once during your turn, if Katherine is ready, you may discard a card that requires Auspex [aus] from your hand. Draw back up to your hand size afterward."
+    cryptPerm(200764, "Katherine Stoddard (G3)", { requiresReady: true, discardFor: { requiresDiscipline: "aus", when: "ownTurn", grant: "redraw", amount: 0, oncePerTurn: true } }),
     flatCrypt(200766, "Kazimir Savostin (G3)", { combatGrants: [{ gain: "press", onBlock: true }] }),
     cryptPerm(200767, "Keith Moody (G4)", {}), // fala 47 wierna (300) cryptPerm
     cryptPerm(200768, "Keller Thiel (G5)", { bleedPunisher: 1 }),
@@ -42118,7 +42121,8 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200814, "Larry (G2)", { intercept: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+) // fala 27 wierna (500)
     cryptPerm(200815, "Laszlo Mirac (G4)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(200818, "Layla bint-Nadr (G4)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500)
-    flatCrypt(200819, "Lázár Dobrescu (G2)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500)
+    // "Lázár can move 1 blood from a crypt card in your prey's uncontrolled region to a vampire in your uncontrolled region as a Ⓓ action."
+    cryptPerm(200819, "Lázár Dobrescu (G2)", { siphonUncontrolled: 1 }),
     cryptPerm(200820, "Lazarus (G1)", { abilityStrikes: [{ kind: "rangedDamage", amount: 1 }] }),
     flatCrypt(200821, "Lazarus (G1 ADV)", { maneuverPerCombat: 1 }), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500)
     flatCrypt(200822, "Lazarus James (G4)", { bleed: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+) // fala 27 wierna (500)
@@ -45931,6 +45935,7 @@ const dualForm: CardHandler = {
 
 const abomination: CardHandler = {
   ...compileSpec(specByName("Abomination")),
+  putsVampireInPlay: () => true,
   actionOptions(entry, owner, ctx) {
     if (ctx.window !== "turn.minion" || owner.minion === null || ctx.seat !== owner.seat ||
         entry.grantedActionUses?.some((use) => use.minion === owner.minion && use.key === "enterCombat")) return [];

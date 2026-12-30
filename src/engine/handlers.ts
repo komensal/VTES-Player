@@ -2475,6 +2475,13 @@ export interface CardHandler {
      *  Servitor) — the one exemption from p. 22 in the pool. */
     actsWhenRecruited?: boolean;
   };
+  /** Whether this action card, as announced, is "an action to put
+   *  vampires in play" (João Bilé) — fixed on the announcement. */
+  putsVampireInPlay?(
+    mode: DisciplineLevel | null,
+    params: Record<string, string>,
+    state: GameState,
+  ): boolean;
   /** "Put this card in play. It becomes a 1-capacity (non-unique) vampire"
    *  (Waters of Duat, Childe of the Revolution). Returns what the token
    *  should be; the ACTING minion is passed because one of the two reads

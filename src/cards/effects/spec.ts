@@ -5500,6 +5500,11 @@ export interface CardSpec {
     /** "Any minion you control may burn N blood on an uncontrolled minion in
      *  your prey's uncontrolled region as a Ⓓ action" (Cairo Airport). */
     raidUncontrolled?: number;
+    /** "<This vampire> can move N blood from a crypt card in your prey's
+     *  uncontrolled region to a vampire in your uncontrolled region as a Ⓓ
+     *  action" (Lázár Dobrescu). The bearer acts.
+     *  docs/uncontrolled-siphon-design.md */
+    siphonUncontrolled?: number;
     /** "This vampire does not unlock as normal; in their controller's unlock
      *  phase they burn N blood to unlock or are burned" (Obsession). */
     unlockForBloodOrBurn?: number;
@@ -7025,8 +7030,11 @@ export interface CardSpec {
        *  - `chooseStrike` — the bearer's strike choice (Phaibun).
        *  - `ownMinionCombat` — a combat involving a minion the bearer's
        *    controller controls, the bearer NOT needing to be in it
-       *    (Roger). */
+       *    (Roger).
+       *  - `ownTurn` — any window of the bearer's controller's own turn
+       *    (Katherine Stoddard). */
       when:
+        | "ownTurn"
         | "polling"
         | "bleedAction"
         | "anyAction"
@@ -7043,7 +7051,10 @@ export interface CardSpec {
         | "stealth"
         | "combatStrength"
         | "dodge"
-        | "maneuverToCombatant";
+        | "maneuverToCombatant"
+        /** "…Draw back up to your hand size afterward" — the discard is the
+         *  whole point; no bonus (`amount` 0). */
+        | "redraw";
       amount: number;
       oncePerCombat?: boolean;
       oncePerTurn?: boolean;
