@@ -71,6 +71,7 @@ const EFFECTS = [
   "CardLeftZone", "CardTakenFromAshHeap", "CardSearchedToHand", "CardReturnedToHand",
   "VampireAbstained", "VotesChanged", "ReferendumCancelled", "MinionExpelled",
   "UncontrolledBloodAdded", "UncontrolledBloodRemoved", "UncontrolledChosen", "EquipmentMoved",
+  "HandSizeUntilUnlock",
   "DisciplineGained", "VampireTransformed", "ClanChanged", "AllyEnteredPlay",
   "VampireTokenEnteredPlay", "MinionBurned", "MinionRemovedFromGame", "RetainerLifeBurned",
   "TreatedAsAlly", "AsAllyEnded",

@@ -718,7 +718,7 @@ export function cardsTowardHandSize(state: GameState, seatId: SeatId): number {
 
 /** Hand size = 7 + statics from cards in play (p. 7). */
 export function handSizeOf(state: GameState, seatId: SeatId): number {
-  let size = 7;
+  let size = 7 - (getSeat(state, seatId).handSizeUntilUnlock ?? 0);
   for (const p of getSeat(state, seatId).permanents) {
     size += p.statics.handSize ?? 0;
     // "+1 hand size for each counter on this card" (Visit from the

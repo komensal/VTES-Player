@@ -1017,6 +1017,10 @@ function costOf(
       poolCost: spec.poolCostPerAshCopy ? ashCopies(ctx.state, ctx.seat, spec.name) : spec.poolCost ?? 0,
       types,
       requires: mode ? modeDisciplines(mode) : [],
+      // "Cards requiring 1 or more Disciplines at the superior level cost +1
+      // blood" (The Slow Withering): the gate must price it too, not only the
+      // payment.
+      ...(mode && mode.level === "superior" && modeDisciplines(mode).length > 0 ? { requiresSuperior: true } : {}),
       requiresClans: spec.requiresClan ?? [],
       tags: spec.permanent?.tags ?? [],
       ...(mode && modeProvidesManeuverOrPress(mode) ? { providesManeuverOrPress: true } : {}),
@@ -6870,6 +6874,8 @@ function combatWindowFor(mode: CardMode): WindowId | null {
       !mode.usable.includes("afterResolutionByActor")) return "combat.endOfRound";
   for (const e of mode.effects) {
     switch (e.kind) {
+      case "lookOpposingHand":
+        return "combat.afterDamageTaken";
       case "strikeHandBonus":
       case "strikeCombatEnds":
         if (mode.usable?.includes("onlyBeforeRange")) {
@@ -8673,6 +8679,10 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             options.push(makeOption(spec, card, m, mode, {}));
             break;
           }
+          case "combat.afterDamageTaken": {
+            if (cf.afterDamageTaken?.minion === m.id) options.push(makeOption(spec, card, m, mode, {}));
+            break;
+          }
           case "combat.afterStrikeDamage": {
             const resolved = cf.afterStrikeDamage;
             if (mode.effects.some((e) => e.kind === "followUpDamage")) {
@@ -8764,6 +8774,19 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             if (!foe) break;
             if (foe.kind !== "vampire" || foe.blood < 1) ops.barFoeStrikeThisRound(foe.id);
             else ops.raiseChoice({ seat: foe.controller, cardName: spec.name, cardId: play.card.id, key: "strikeUnlessBurn", params: { minion: foe.id } });
+            break;
+          }
+          case "lookOpposingHand": {
+            const cf = ops.state.frames.filter((f) => f.kind === "combat").at(-1);
+            if (cf?.kind !== "combat") break;
+            const target = cf.acting === play.minion ? cf.opposingSeat : cf.actingSeat;
+            const hand = getSeat(ops.state, target).hand;
+            if (hand.length === 0) break;
+            ops.emit({ type: "CardsRevealed", to: play.seat, cards: hand.map((c) => c.id) });
+            if (e.discardOne) {
+              ops.raiseChoice({ seat: play.seat, cardName: spec.name, cardId: play.card.id, key: "handLesson",
+                params: { target }, optional: false });
+            }
             break;
           }
           case "foeDamageTakenBonus":
@@ -10174,6 +10197,8 @@ function effectsLegal(
         // reduces the bleed by nothing, and the card costs a blood. A
         // futile option is not a choice (docs/futile-options-design.md).
         if (e.perActingStealth && currentStealth(ctx.state, af.actionId) <= 0) return false;
+        if (e.removeTargetAsh !== undefined &&
+            (!af.target || (getSeat(ctx.state, af.target).ashHeap ?? []).length < e.removeTargetAsh)) return false;
         if (e.perReadyUnlockedClan !== undefined &&
             !getSeat(ctx.state, ctx.seat).minions.some((x) =>
               x.clan === e.perReadyUnlockedClan && isReady(x) && !x.locked)) return false;
@@ -12297,6 +12322,10 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
                 ? { conditional: { amount: e.bonus.extra, when: { kind: "targetPoolAtMost" as const, value: lingeringTargetPool } } }
                 : {}),
             });
+            if (e.removeTargetAsh !== undefined && af.target) {
+              ops.raiseChoice({ seat: play.seat, cardName: spec.name, cardId: play.card.id, key: "ashPurge",
+                params: { target: af.target, left: String(e.removeTargetAsh) }, optional: false });
+            }
             break;
           }
           case "unlockSelf": {
@@ -13863,6 +13892,36 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
     handler.applyChoice = (frame, choice, ops) => {
       if (frame.key !== "coterieBlocker") { priorApply?.(frame, choice, ops); return; }
       ops.chooseJointBlocker(choice.params["blocker"]!);
+    };
+  }
+  if (spec.modes.some((m) => m.effects.some((e) => e.kind === "modifyBleed" && e.removeTargetAsh !== undefined))) {
+    // Trochomancy: one card at a time out of the target's ash heap; copies of
+    // the same name are one option.
+    const priorChoices = handler.choiceOptions?.bind(handler);
+    handler.choiceOptions = (frame, state, registry) => {
+      if (frame.key !== "ashPurge") return priorChoices?.(frame, state, registry) ?? [];
+      const seen = new Set<string>();
+      return (getSeat(state, frame.params["target"] as SeatId).ashHeap ?? [])
+        .filter((c) => !seen.has(c.name) && !!seen.add(c.name))
+        .map((c) => ({
+          id: `choice:${spec.name}:${frame.cardId}:ashPurge:${c.id}`,
+          kind: "answerChoice" as const,
+          label: `Remove ${c.name} from the game`,
+          params: { card: c.id },
+        }));
+    };
+    const priorApply = handler.applyChoice?.bind(handler);
+    handler.applyChoice = (frame, choice, ops) => {
+      if (frame.key !== "ashPurge") { priorApply?.(frame, choice, ops); return; }
+      const target = frame.params["target"] as SeatId;
+      const card = (getSeat(ops.state, target).ashHeap ?? []).find((c) => c.id === choice.params["card"]);
+      if (!card) return;
+      ops.emit({ type: "CardRemovedFromGame", seat: target, cardId: card.id, name: card.name });
+      const left = Number(frame.params["left"]) - 1;
+      if (left > 0 && (getSeat(ops.state, target).ashHeap ?? []).length > 0) {
+        ops.raiseChoice({ seat: frame.seat, cardName: spec.name, cardId: frame.cardId!, key: "ashPurge",
+          params: { target, left: String(left) }, optional: false });
+      }
     };
   }
   if (spec.modes.some((m) => m.effects.some((e) => e.kind === "gestalt"))) {
@@ -20248,6 +20307,19 @@ export function compileSpec(printed: CardSpec): CardHandler {
     };
   }
 
+  if (spec.modes.some((mode) => mode.effects.some((e) => e.kind === "lookOpposingHand" && e.discardOne))) {
+    choiceByKey["handLesson"] = {
+      options: (frame, state) => getSeat(state, frame.params["target"] as SeatId).hand.map((c) => ({
+        id: `choice:${spec.name}:${frame.cardId}:handLesson:${c.id}`,
+        kind: "answerChoice" as const,
+        label: `Make them discard ${c.name}`,
+        params: { card: c.id },
+      })),
+      apply: (frame, choice, ops) => {
+        ops.discardFromHand(frame.params["target"] as SeatId, choice.params["card"]!, true);
+      },
+    };
+  }
   if (spec.modes.some((mode) => mode.effects.some((e) => e.kind === "strikeUnlessBurn"))) {
     choiceByKey["strikeUnlessBurn"] = {
       options: (frame) => ["burn", "refuse"].map((answer) => ({
@@ -33078,7 +33150,7 @@ function addPhaseActs(
   };
 
   /** Every way this clause can be carried out right now. */
-  const ways = (state: GameState, act: PhaseAct, controller: SeatId, bearer: MinionState):
+  const ways = (state: GameState, act: PhaseAct, controller: SeatId, bearer: MinionState, registry: HandlerRegistry):
     Array<{ key: string; label: string; params: Record<string, string> }> => {
     const d = act.do;
     const seat = getSeat(state, controller);
@@ -33144,8 +33216,22 @@ function addPhaseActs(
       case "burnHandCard":
         return seat.hand.map((c) => ({ key: c.id, label: `burn ${c.name} from your hand`, params: { card: c.id } }));
       case "burnOwnCard":
-        return bearer.attached.filter((p) => p.card.id !== bearer.id)
+        return bearer.attached.filter((p) => p.card.id !== bearer.id &&
+            (!d.retainer || registry[p.card.name]?.isRetainer === true))
           .map((p) => ({ key: p.card.id, label: `burn ${p.card.name}`, params: { card: p.card.id } }));
+      case "preyUncontrolledToPool":
+        // Face-down cards: never named in the label.
+        return (state.frames[0]?.kind === "turn" && state.frames[0].transfersLeft >= d.transfers)
+          ? getSeat(state, preyOf(state, controller)).uncontrolled
+            .filter((u) => u.card.kind === "vampire" && u.counters > 0)
+            .map((u, i) => ({ key: u.card.id, label: `move 1 blood from your prey's uncontrolled vampire ${i + 1} (${u.counters} blood) to their pool`, params: { to: u.card.id } }))
+          : [];
+      case "shuffleHand":
+        return seat.hand.length > 0 ? [{ key: "shuffle", label: "shuffle your hand into your library", params: {} }] : [];
+      case "discardPair":
+        return seat.hand.length >= 2
+          ? seat.hand.map((c) => ({ key: c.id, label: `discard ${c.name} and one more card`, params: { card: c.id } }))
+          : [];
       case "removeSelfForPool":
         return [{ key: "remove", label: `remove from the game to gain ${d.pool} pool`, params: {} }];
     }
@@ -33162,7 +33248,7 @@ function addPhaseActs(
       if (!bearer || tf?.kind !== "turn") return out;
       const seat = getSeat(ctx.state, controller);
       acts.forEach((act, i) => {
-        if (ctx.window !== `turn.${act.window}`) return;
+        if (act.window !== "turn" && ctx.window !== `turn.${act.window}`) return;
         if (entry.actLatch?.[i] === `${tf.turnNumber}:${act.window}`) return;
         if (act.torpor ? !bearer.inTorpor : act.inTorporToo ? !(isReady(bearer) || bearer.inTorpor) : !isReady(bearer)) return;
         if (bearer.blood < (act.bloodCost ?? 0)) return;
@@ -33171,7 +33257,7 @@ function addPhaseActs(
         if (act.needs === "gehenna" && !gehennaInPlay(ctx.state)) return;
         if (act.lockSelf && bearer.locked) return;
         if (act.discardAction && (tf.discardActionsLeft ?? 1) <= 0) return;
-        for (const w of ways(ctx.state, act, controller, bearer)) {
+        for (const w of ways(ctx.state, act, controller, bearer, ctx.registry)) {
           out.push({
             id: `ability:${spec.name}:${entry.card.id}:phase:${i}:${w.key}`,
             kind: "useAbility",
@@ -33195,7 +33281,7 @@ function addPhaseActs(
       const tf = ops.state.frames[0];
       if (!act || !bearer || tf?.kind !== "turn") return;
       const controller = entry.controller ?? owner.seat;
-      entry.actLatch = { ...entry.actLatch, [i]: `${tf.turnNumber}:${act.window}` };
+      if (!act.repeatable) entry.actLatch = { ...entry.actLatch, [i]: `${tf.turnNumber}:${act.window}` };
       if (act.bloodCost) ops.emit({ type: "BloodBurned", minion: bearer.id, amount: act.bloodCost });
       if (act.poolCost) ops.emit({ type: "PoolBurned", seat: controller, amount: act.poolCost });
       if (act.burnEdge) ops.burnEdge(controller);
@@ -33271,7 +33357,29 @@ function addPhaseActs(
         }
         case "burnOwnCard": {
           const card = choice.params["card"];
-          if (card && bearer.attached.some((p) => p.card.id === card)) ops.burnPermanent(card);
+          if (!card || !bearer.attached.some((p) => p.card.id === card)) return;
+          ops.burnPermanent(card);
+          if (d.gain) ops.emit({ type: "BloodGained", minion: bearer.id, amount: d.gain });
+          return;
+        }
+        case "preyUncontrolledToPool": {
+          const prey = preyOf(ops.state, controller);
+          if (!to || !getSeat(ops.state, prey).uncontrolled.some((u) => u.card.id === to && u.counters > 0)) return;
+          ops.spendTransfers(d.transfers);
+          ops.emit({ type: "UncontrolledBloodRemoved", seat: prey, minion: to, amount: 1 });
+          ops.emit({ type: "PoolGained", seat: prey, amount: 1 });
+          return;
+        }
+        case "shuffleHand":
+          for (const c of [...getSeat(ops.state, controller).hand]) ops.moveHandCardToLibraryTop(controller, c.id);
+          ops.shuffleLibrary(controller);
+          ops.drawUpToHandSize(controller);
+          return;
+        case "discardPair": {
+          const first = getSeat(ops.state, controller).hand.find((c) => c.id === choice.params["card"]);
+          if (!first) return;
+          ops.raiseChoice({ seat: controller, cardName: spec.name, cardId: entry.card.id,
+            key: "discardSecond", params: { card: first.id }, optional: false });
           return;
         }
         case "removeSelfForPool":
@@ -33280,6 +33388,29 @@ function addPhaseActs(
           return;
       }
     };
+    if (acts.some((a) => a.do.kind === "discardPair")) {
+      choiceByKey["discardSecond"] = {
+        options: (frame, state) => getSeat(state, frame.seat).hand
+          .filter((c) => c.id !== frame.params["card"])
+          .map((c) => pick(c.id, `discard ${c.name} as the second card`, { card: c.id }, frame)),
+        apply: (frame, choice, ops) => {
+          const hand = getSeat(ops.state, frame.seat).hand;
+          const a = hand.find((c) => c.id === frame.params["card"]);
+          const b = hand.find((c) => c.id === choice.params["card"]);
+          if (!a || !b) return;
+          const same = a.name === b.name;
+          // Both go before either is replaced ("draw afterward").
+          ops.discardFromHand(frame.seat, a.id, false);
+          ops.discardFromHand(frame.seat, b.id, false);
+          if (same) {
+            for (const s of ops.state.seats) {
+              if (!s.ousted && s.id !== frame.seat) ops.reduceHandSizeUntilUnlock(s.id, 1, spec.name, frame.cardId!);
+            }
+          }
+          ops.drawUpToHandSize(frame.seat);
+        },
+      };
+    }
     if (acts.some((a) => a.do.kind === "peekHand" && a.do.discardPolitical)) {
       choiceByKey["phasePolitical"] = {
         options: (frame, state, registry) => {
@@ -33294,6 +33425,57 @@ function addPhaseActs(
         },
       };
     }
+  }
+
+  const spread = perm?.entryBloodSpread;
+  if (spread) {
+    const room = (state: GameState, seat: SeatId, self: MinionId) =>
+      getSeat(state, seat).uncontrolled.filter((u) => u.card.id !== self && u.card.kind === "vampire" &&
+        u.card.clan === spread.clan && u.counters < u.card.capacity);
+    const prior = handler.onVampireEnteredPlay?.bind(handler);
+    handler.onVampireEnteredPlay = (entry, owner, vampire, ops) => {
+      prior?.(entry, owner, vampire, ops);
+      if (vampire.id !== owner.minion || vampire.blood <= 0) return;
+      if (room(ops.state, vampire.controller, vampire.id).length === 0) return;
+      ops.raiseChoice({ seat: vampire.controller, cardName: spec.name, cardId: entry.card.id,
+        key: "entryBlood", params: { minion: vampire.id, left: String(spread.max) }, optional: false });
+    };
+    choiceByKey["entryBlood"] = {
+      options: (frame, state) => {
+        const self = findMinion(state, frame.params["minion"] ?? "");
+        const targets = self && self.blood > 0 ? room(state, frame.seat, self.id) : [];
+        return [
+          ...targets.map((u) => pick(u.card.id, `move 1 blood to ${u.card.name} (${u.counters} now)`, { to: u.card.id }, frame)),
+          pick("done", "move no more blood", { done: "yes" }, frame),
+        ];
+      },
+      apply: (frame, choice, ops) => {
+        const self = findMinion(ops.state, frame.params["minion"] ?? "");
+        const to = choice.params["to"];
+        if (!self || !to || self.blood <= 0 || !room(ops.state, frame.seat, self.id).some((u) => u.card.id === to)) return;
+        ops.emit({ type: "BloodBurned", minion: self.id, amount: 1 });
+        ops.emit({ type: "UncontrolledBloodAdded", seat: frame.seat, minion: to, amount: 1 });
+        const left = Number(frame.params["left"]) - 1;
+        if (left > 0 && self.blood > 0 && room(ops.state, frame.seat, self.id).length > 0) {
+          ops.raiseChoice({ seat: frame.seat, cardName: spec.name, cardId: frame.cardId!, key: "entryBlood",
+            params: { minion: self.id, left: String(left) }, optional: false });
+        }
+      },
+    };
+  }
+
+  const vultures = perm?.gainOnNeighbourVampireBurned;
+  if (vultures) {
+    const prior = handler.onMinionBurned?.bind(handler);
+    handler.onMinionBurned = (entry, owner, info, ops) => {
+      prior?.(entry, owner, info, ops);
+      const bearer = bearerOf(ops.state, owner);
+      // Never your own: you are not your own predator or prey.
+      if (!bearer || !info.vampire) return;
+      if (info.controller !== preyOf(ops.state, bearer.controller) &&
+          info.controller !== predatorOf(ops.state, bearer.controller)) return;
+      ops.emit({ type: "BloodGained", minion: bearer.id, amount: vultures });
+    };
   }
 
   if (forced.length > 0) {

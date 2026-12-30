@@ -155,10 +155,6 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 
 ## Decided — do next
 
-### 3.1096 101096 | Lessons in the Steel — stub, rebuild whole (found v0.18.03)
-Decision: do it — no owner decision needed (needs a new combat window for the minion that was damaged, which the engine lacks).
-Printed: "[aus][for] Only usable when damage is successfully inflicted on this vampire. Look at the opposing minion's controller's hand, and this vampire gets an optional press this round. A vampire can play only one Lessons in the Steel each round. [AUS][FOR] As above, and that Methuselah discards a card of your choice." Spec (cards.ts, "Lessons in the Steel") is two plain maneuvers on single Disciplines. Use `discipline: { all: ["aus","for"] }`. `combat.afterStrikeDamage` is offered to the striker only. No rulings.
-
 ### Found by the 2026-12-25 (07:40) section 3 batch (3.825, 3.892-3.927) — rebuild / finish each whole
 Decision: do it — no owner decision needed (specs print less than the card; separate builds).
 - 3.892 Hatchling — DONE v0.17.92 (wave-523, 7679.100892 ticked).

@@ -20602,15 +20602,21 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Lessons in the Steel [101096] — fala 48 wierna (300) weryfikacja bez wydmuszek — poprawiono cardType/discipliny do zgodności z registry (fala 7)
+    // Lessons in the Steel [101096]: "[aus][for] Only usable when damage is
+    // successfully inflicted on this vampire. Look at the opposing minion's
+    // controller's hand, and this vampire gets an optional press this round.
+    // A vampire can play only one Lessons in the Steel each round. [AUS][FOR]
+    // As above, and that Methuselah discards a card of your choice."
+    // docs/damage-taken-window-design.md
     krcgId: 101096,
     name: "Lessons in the Steel",
     cardType: "combat",
     bloodCost: 0,
+    combatLimit: "round",
     usable: [],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "maneuver" }] },
-      { level: "basic", discipline: "for", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: { all: ["aus", "for"] }, effects: [{ kind: "lookOpposingHand" }, { kind: "grantPress" }] },
+      { level: "superior", discipline: { all: ["aus", "for"] }, effects: [{ kind: "lookOpposingHand", discardOne: true }, { kind: "grantPress" }] },
     ],
   },
   {
@@ -39094,15 +39100,20 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Trochomancy [102026] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Trochomancy [102026]: "Only usable during a bleed action. [nec] Remove
+    // thirteen cards in the target Methuselah's ash heap from the game to get
+    // +1 bleed (limited). [aus][nec] …only seven cards. [AUS][NEC] …+2 bleed."
+    // The cards are picked by the player, one at a time, at once
+    // [LSJ 20090710, PIB 20120525].
     krcgId: 102026,
     name: "Trochomancy",
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "modifyBleed", amount: 1, limited: true }] },
-      { level: "basic", discipline: "nec", effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
+      { level: "basic", variant: "nec", discipline: "nec", effects: [{ kind: "modifyBleed", amount: 1, limited: true, removeTargetAsh: 13 }] },
+      { level: "basic", variant: "ausnec", discipline: { all: ["aus", "nec"] }, effects: [{ kind: "modifyBleed", amount: 1, limited: true, removeTargetAsh: 7 }] },
+      { level: "superior", variant: "ausnec", discipline: { all: ["aus", "nec"] }, effects: [{ kind: "modifyBleed", amount: 2, limited: true, removeTargetAsh: 7 }] }
     ],
   },
   {
@@ -41600,7 +41611,8 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(200155, "Aziz, Dammar of Istanbul (G2)", { statics: { strength: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
       flatCrypt(200156, "Azrael (G6)", {}), // fala 47 wierna (300) vanilla
     cryptPerm(200157, "Baba Yaga, the Iron Hag (G5)", { statics: { strength: 1, bleed: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
-      cryptPerm(200158, "Babalawo Alafin (G4)", {}), // fala 46 wierna (300) cryptPerm
+      // "Laibon: During your unlock phase, if Alafin is ready, you may discard two cards (draw afterward). If the two cards are the same, each other Methuselah's hand size is one card smaller until his or her next unlock phase."
+      cryptPerm(200158, "Babalawo Alafin (G4)", { phaseActs: [{ window: "unlock", do: { kind: "discardPair" } }] }),
       flatCrypt(200160, "Badr, Shadow of Granada (G5)", { playCostMod: { amount: -1, pays: "blood", requiresDiscipline: ["obt"], minions: "bearer" } }),
       flatCrypt(200161, "Badr al-Budur (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
       cryptPerm(200162, "Bajazet al-Nasir (G2)", { aggravatedForBlood: { blood: 1, perCombat: true } }),
@@ -41665,7 +41677,8 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200245, "Carlotta Giovanni (G2)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200246, "Carmen (G5)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200247, "Carmine Giovanni (G4)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-    cryptPerm(200248, "Carna, The Princess Witch (G3)", { statics: { intercept: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
+    // "Camarilla primogen: During your unlock phase, Carna can burn one of her retainers to gain 2 blood. +1 intercept."
+    cryptPerm(200248, "Carna, The Princess Witch (G3)", { statics: { intercept: 1 }, phaseActs: [{ window: "unlock", do: { kind: "burnOwnCard", retainer: true, gain: 2 } }] }),
       flatCrypt(200249, "Carolina Vález (G5)", { immuneDamageFrom: ["ally", "retainer"] }),
       flatCrypt(200250, "Caroline Bishops (G4)", { cannotBlockActors: { notSect: "camarilla" } }),
       cryptPerm(200252, "Casino Reeds (G3)", { statics: { rangedDamageBonus: 1 }, grantedAction: { do: "selfToUncontrolled", amount: 3, targetClans: ["Nosferatu"], younger: true } }),
@@ -41790,7 +41803,8 @@ export const cryptSpecs: CardSpec[] = [
       cryptPerm(200429, "Eric Kressida (G4)", {}), // fala 46 wierna (300) cryptPerm
       flatCrypt(200431, "Erichtho (G3)", { playCostMod: { amount: -1, pays: "bloodOrPool", cardTypes: ["ally", "retainer"], tags: ["mage"], actionOnly: true, minions: "bearer" } }),
       flatCrypt(200433, "Erinyi (G2)", { conditional: [{strength: -1, inCombatWith: {kind: "vampire", clan: "Gangrel antitribu"}}] }), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-    flatCrypt(200434, "Erlik (G3)", { bleed: 1, handSize: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+    // "Sabbat: As Erlik enters play, you can distribute up to 5 blood from him to any of your uncontrolled Harbingers of Skulls. +1 bleed. +1 hand size."
+    cryptPerm(200434, "Erlik (G3)", { statics: { bleed: 1, handSize: 1 }, entryBloodSpread: { max: 5, clan: "Harbinger of Skulls" } }),
       flatCrypt(200435, "Ermenegildo, The Rake (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200436, "Esau (G3)", { statics: { bleed: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
       flatCrypt(200438, "Ethan Locke (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
@@ -42222,7 +42236,8 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200988, "Mikael Birkholm (G6)", {}), // fala 47 wierna (300) vanilla
     flatCrypt(200989, "Miller Delmardigan, Teacher of Bahari (G2)", { strength: 1 }), // wierna fala 31 (500)
     flatCrypt(200991, "Mimir (G5)", { bleed: 1, mastersCannotTargetByOthers: true }), // "Other Methuselahs cannot play master cards targeting Mimir" — barred centrally in engine hand enumeration
-    cryptPerm(200992, "Mina Grotius (G3)", { bleedForBlood: { blood: 1, amount: 1 } }), // wierna fala 31 (500)
+    // "Laibon: Whenever a vampire controlled by your predator or prey is burned, Mina gains 3 blood. Once each action, she can burn 1 blood to get +1 bleed."
+    cryptPerm(200992, "Mina Grotius (G3)", { bleedForBlood: { blood: 1, amount: 1 }, gainOnNeighbourVampireBurned: 3 }),
     flatCrypt(200993, "Miranda Sanova (G1)", { blockerInterceptMods: [{ amount: -1, clans: ["Brujah"] }] }),
     cryptPerm(200995, "Miriam Benyona (G2)", { phaseActs: [{ window: "unlock", do: { kind: "moveBlood", from: "self", to: { of: "any", vampire: true } } }], statics: { rescueDiscount: { amount: 1 } } }),
     cryptPerm(200999, "Mistress Fanchon (G4)", { statics: { bleed: 2 }, searchToHand: { cardTypes: ["action", "actionModifier", "reaction", "combat", "equipment", "retainer", "ally", "politicalAction"], stealth: 1 } }), // wierna fala 31 (500)
@@ -42281,7 +42296,8 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201053, "Ngozi Ekwensu (G5)", {}), // fala 32 wierna (421): przejrzane
 
     flatCrypt(201056, "Nickolai, The Survivor (G4)", { stealth: 1 }), // fala 32 wierna (421)
-    cryptPerm(201057, "Nicomedes (G4)", {}), // fala 47 wierna (300) cryptPerm
+    // "Sabbat: During your turn, Nicomedes can burn 1 blood to shuffle your hand into your library (draw up afterward). Black Hand."
+    cryptPerm(201057, "Nicomedes (G4)", { phaseActs: [{ window: "turn", repeatable: true, bloodCost: 1, do: { kind: "shuffleHand" } }] }),
     flatCrypt(201059, "Nik (G1)", { blockerInterceptMods: [{ amount: 1, clans: ["Brujah"] }] }),
     cryptPerm(201060, "Nikolaus Vermeulen (G2)", { phaseActs: [{ window: "unlock", do: { kind: "toUncontrolled", from: "self", clans: ["Nosferatu"] } }] }),
     flatCrypt(201061, "Nitidas (G6)", { handSize: 1 }), // fala 32 wierna (421)
@@ -42429,7 +42445,8 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201258, "Sébastien Goulet (G3 ADV)", { conditional: [{stealth: 1, actionCardTypes: ["ally", "retainer"]}] }), // fala 47 wierna (300) statics
     flatCrypt(201259, "Sela (G2)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201260, "Sela (G2 ADV)", { conditional: [{stealth: 1, actionDirected: true, targetReady: {exists: true, minion: {kind: "vampire", titles: ["bishop"]}}}] }), // fala 47 wierna (300) statics
-    flatCrypt(201261, "Selena (G3)", {}), // fala 32 wierna (421): przejrzane
+    // "Sabbat. Black Hand: Damage inflicted on Selena by a werewolf is aggravated."
+    flatCrypt(201261, "Selena (G3)", { aggravatedFromWerewolf: true }),
     cryptPerm(201262, "Selma the Repugnant (G1)", { statics: { conditional: [{intercept: 1, actingMinion: {kind: "vampire", clan: "Nosferatu"}}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(201263, "Sennadurek (G4)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(201265, "Seren Sukardi (G4)", {}), // fala 32 wierna (421): przejrzane
@@ -42458,7 +42475,8 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(201299, "Smallpox Griet (G3)", {}), // fala 47 wierna (300) cryptPerm
     cryptPerm(201301, "Smudge the Ignored (G1)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(201304, "Soldat (G3)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201305, "Solomon Batanea (G4)", {}), // fala 32 wierna (421): przejrzane
+    // "Laibon: If Solomon is ready, you may spend transfers to move blood from your prey's uncontrolled vampires to your prey's pool at a cost of two transfers for each blood moved."
+    cryptPerm(201305, "Solomon Batanea (G4)", { phaseActs: [{ window: "influence", repeatable: true, do: { kind: "preyUncontrolledToPool", transfers: 2 } }] }),
     cryptPerm(201306, "Sonja Blue (G4)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(201308, "Spider (G4)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201309, "Spider-Killer (G2)", { stealth: 1 }), // fala 32 wierna (421)

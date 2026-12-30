@@ -1131,7 +1131,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1093 101093 Legwork (Reaction)
 - [x] 3.1094 101094 Leonardo, Mortician (Ally)
 - [ ] 3.1095 101095 Lesser Boon (Master)
-- [ ] 3.1096 101096 Lessons in the Steel (Combat)
+- [x] 3.1096 101096 Lessons in the Steel (Combat)
 - [ ] 3.1097 101097 Letter from Vienna (Master)
 - [ ] 3.1098 101098 Leverage (Action Modifier)
 - [ ] 3.1099 101099 Lextalionis (Political Action)
@@ -1842,7 +1842,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1804 101804 Sleep Unseen (Action Modifier)
 - [x] 3.1805 101805 The Sleeping Mind (Action Modifier)
 - [ ] 3.1806 101806 Sleight of Hand (Action)
-- [ ] 3.1807 101807 The Slow Withering (Event)
+- [x] 3.1807 101807 The Slow Withering (Event)
 - [x] 3.1808 101808 Slum Hunting Ground (Master)
 - [ ] 3.1809 101809 Smash and Grab (Action)
 - [x] 3.1810 101810 Smear Campaign (Master)
@@ -2058,7 +2058,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2020 102023 Tribute to the Master (Master)
 - [ ] 3.2021 102024 The Trick of the Danya (Action)
 - [ ] 3.2022 102025 Triole's Revenge (Action)
-- [ ] 3.2023 102026 Trochomancy (Action Modifier)
+- [x] 3.2023 102026 Trochomancy (Action Modifier)
 - [x] 3.2024 102027 Trophy: Chosen (Master)
 - [x] 3.2025 102028 Trophy: Clan Respect (Master)
 - [x] 3.2026 102029 Trophy: Diablerie (Master)
@@ -2812,7 +2812,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6184.200155 Aziz, Dammar of Istanbul (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6185.200156 Azrael (G6) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6186.200157 Baba Yaga, the Iron Hag (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6187.200158 Babalawo Alafin (G4) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6187.200158 Babalawo Alafin (G4) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6188.200159 Badger (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6189.200160 Badr, Shadow of Granada (G5) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6190.200161 Badr al-Budur (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2904,7 +2904,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6276.200245 Carlotta Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6277.200246 Carmen (G5) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6278.200247 Carmine Giovanni (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6279.200248 Carna, The Princess Witch (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6279.200248 Carna, The Princess Witch (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6280.200249 Carolina Vález (G5) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6281.200250 Caroline Bishops (G4) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6282.200251 Carter (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3094,7 +3094,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6466.200430 Eric Milliner (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6467.200431 Erichtho (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6468.200433 Erinyi (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6469.200434 Erlik (G3) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6469.200434 Erlik (G3) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6470.200435 Ermenegildo, The Rake (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6471.200436 Esau (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6472.200437 Esoara (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3470,7 +3470,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6842.200800 L'Épuisette (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6843.200801 La Viuda Blanca (G6) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6844.200802 Lachlan, Noddist (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6845.200803 Ladislas Toth, The Torch (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6845.200803 Ladislas Toth, The Torch (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6846.200804 Lady Constancia (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6847.201643 Lady Scarlett Churchill (G6) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6848.201516 Lady Vadislava (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3662,7 +3662,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7034.200989 Miller Delmardigan, Teacher of Bahari (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7035.200990 Milo, The Invisible Horror (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7036.200991 Mimir (G5) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7037.200992 Mina Grotius (G3) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7037.200992 Mina Grotius (G3) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7038.200993 Miranda Sanova (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7039.200994 Mirembe Kabbada (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7040.200995 Miriam Benyona (G2) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3731,7 +3731,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7103.201054 Nichodemus (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7104.201055 Nicholas Chang (G3) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7105.201056 Nickolai, The Survivor (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7106.201057 Nicomedes (G4) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7106.201057 Nicomedes (G4) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7107.201058 Nigel the Shunned (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7108.201059 Nik (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7109.201060 Nikolaus Vermeulen (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3942,7 +3942,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7314.201258 Sébastien Goulet (G3) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7315.201259 Sela (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7316.201260 Sela (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7317.201261 Selena (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7317.201261 Selena (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7318.201262 Selma the Repugnant (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7319.201263 Sennadurek (G4) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7320.201264 Sennuwy, The Promoter (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3987,7 +3987,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7359.201302 Sobayifa (G3) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7360.201303 Socrate Cidibe (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7361.201304 Soldat (G3) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7362.201305 Solomon Batanea (G4) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7362.201305 Solomon Batanea (G4) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7363.201306 Sonja Blue (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7364.201307 Sophia Watson (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7365.201308 Spider (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -5538,7 +5538,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8333.101803|Sleep of Reason — verify ruling against engine: "If the action is not blocked and the target has 2 or more blood, the action "fizzles" (cost, if any, is paid, and it is"
 - [x] 8334.101805|The Sleeping Mind — verify ruling against engine: ""[DOM] Does not prevent wake effects to be played (eg. {102137|Wake with Evening's Freshness}), but does prevent unlock\" ([DOM])
 - [ ] 8335.101806|Sleight of Hand — verify ruling against engine: "This is an "equip action" [TOM 19960130]" ([TOM 19960130])
-- [ ] 8336.101807|The Slow Withering — verify ruling against engine: "The additional cost is paid at the same time the normal cost is paid. [ANK 20190625]" ([ANK 20190625])
+- [x] 8336.101807|The Slow Withering — verify ruling against engine: "The additional cost is paid at the same time the normal cost is paid. [ANK 20190625]" ([ANK 20190625])
 - [ ] 8337.101809|Smash and Grab — verify ruling against engine: ""[ani] If used on an ally and it burns as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's\" ([ani])
 - [x] 8338.101811|Smiling Jack, The Anarch — verify ruling against engine: "Each other player must burn a pool or a vampire blood for each counter on Jack. Failing to burn a blood from an empty"
 - [x] 8339.101811|Smiling Jack, The Anarch — verify ruling against engine: "Other Methuselah can pay with any combination of pool and different vampires to meet the total number of counters. [ANK"
@@ -5708,12 +5708,12 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8503.102018|Treaty of Laibach — verify ruling against engine: "A Minister who has a higher level of [tha] Blood Sorcery than [ser] Serpentis (eg {201615|Vivian VI}) has their level" ([tha], [ser])
 - [x] 8504.102023|Tribute to the Master — verify ruling against engine: "Can be played with no ready vampire. [ANK 20210717]" ([ANK 20210717])
 - [ ] 8505.102025|Triole's Revenge — verify ruling against engine: "The Ventrue is burned only if the hunt isn't blocked, he still burns if the benefit of the hunt is reduced to zero. [TOM"
-- [ ] 8506.102026|Trochomancy — verify ruling against engine: "The cards to remove are chosen by the player playing it. There is no order to the ash heap. [LSJ 20090710]" ([LSJ 20090710])
-- [ ] 8507.102026|Trochomancy — verify ruling against engine: "The cards are removed immediately. [PIB 20120525]" ([PIB 20120525])
-- [ ] 8508.102026|Trochomancy — verify ruling against engine: "If the recipient of the Trophy chooses to burn it, there is no other effect. He does not unlock and does not gain the"
+- [x] 8506.102026|Trochomancy — verify ruling against engine: "The cards to remove are chosen by the player playing it. There is no order to the ash heap. [LSJ 20090710]" ([LSJ 20090710])
+- [x] 8507.102026|Trochomancy — verify ruling against engine: "The cards are removed immediately. [PIB 20120525]" ([PIB 20120525])
+- [x] 8508.102026|Trochomancy — verify ruling against engine: "If the recipient of the Trophy chooses to burn it, there is no other effect. He does not unlock and does not gain the" — not a Trochomancy ruling (rules:lookup 102026 prints only LSJ 20090710 and PIB 20120525): nothing to verify
 - [ ] 8509.102029|Trophy: Diablerie — verify ruling against engine: "'May be retrieved when diablerizing a Red List vampire prior to the blood hunt referendum: it protects the vampire in"
-- [ ] 8510.102026|Trochomancy — verify ruling against engine: "Is a non-derivative hunting ground (ie. taken into account by {101404|Poacher's Hunting Ground}), even if not active yet."
-- [ ] 8511.102026|Trochomancy — verify ruling against engine: "When recruiting an ally or retainer whose effect depend on Discipline level, the chosen vampire decides in respect to"
+- [x] 8510.102026|Trochomancy — verify ruling against engine: "Is a non-derivative hunting ground (ie. taken into account by {101404|Poacher's Hunting Ground}), even if not active yet." — not a Trochomancy ruling (rules:lookup 102026 prints only LSJ 20090710 and PIB 20120525): nothing to verify
+- [x] 8511.102026|Trochomancy — verify ruling against engine: "When recruiting an ally or retainer whose effect depend on Discipline level, the chosen vampire decides in respect to" — not a Trochomancy ruling (rules:lookup 102026 prints only LSJ 20090710 and PIB 20120525): nothing to verify
 - [ ] 8512.102044|Truth of a Thousand Lies — verify ruling against engine: "'[SER] Cards and effects that can be played "after resolution" (and only them) can be played after it. [ANK 20190425]'" ([SER], [ANK 20190425])
 - [ ] 8513.102047|Tunnel Runner — verify ruling against engine: "Damage done from stealing blood to the Runner is environmental. [RTR 19970630]" ([RTR 19970630])
 - [ ] 8514.102047|Tunnel Runner — verify ruling against engine: "'Damage done from stealing blood is done at the same time strike damage is done: a single instantaneous prevention card"
@@ -5975,7 +5975,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8770.200424|Enkidu, The Noah — verify ruling against engine: "He can equip with an equipment that is a location when in play. [LSJ 20050315]" ([LSJ 20050315])
 - [ ] 8771.200427|Epikasta Rigatos — verify ruling against engine: "Can only retrieve a card played during that same action. [ANK 20180628]" ([ANK 20180628])
 - [ ] 8772.200427|Epikasta Rigatos — verify ruling against engine: "Can only retrieve cards played the normal way, ie. not put into play as a result of another card (eg. {100392|Concealed"
-- [ ] 8773.200434|Erlik — verify ruling against engine: "His "as he enters play" ability can be used before he enters contest (not after) if there is another one in play. [LSJ"
+- [x] 8773.200434|Erlik — verify ruling against engine: "His "as he enters play" ability can be used before he enters contest (not after) if there is another one in play. [LSJ"
 - [ ] 8774.200438|Ethan Locke — verify ruling against engine: "Ethan's action is directed at the controller of the skill card, not the controller of the vampire. [LSJ 19970224]" ([LSJ 19970224])
 - [ ] 8775.200438|Ethan Locke — verify ruling against engine: "When he steals a master Discipline card, his controller becomes the controller of the Discipline card. [LSJ 19990709]" ([LSJ 19990709])
 - [ ] 8776.200439|Étienne Fauberge — verify ruling against engine: "Allies have no blood, they cannot take directed actions against him, except if they are acting as a vampire. [LSJ 20030815]" ([LSJ 20030815])

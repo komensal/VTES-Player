@@ -89,6 +89,10 @@ export type EffectPrimitive =
       /** "Burn 1 of your corruption counters from a minion controlled by the
        *  target Methuselah to get this bleed". */
       spendCorruption?: boolean;
+      /** "Remove N cards in the target Methuselah's ash heap from the game
+       *  to get +X bleed" (Trochomancy): not playable with fewer; the player
+       *  picks them one at a time as the card resolves. */
+      removeTargetAsh?: number;
       /** "+X bleed (limited), where X is the number of ready unlocked
        *  <clan> you control. Lock all ready <clan> you control." (Ensemble) */
       perReadyUnlockedClan?: string;
@@ -3415,6 +3419,11 @@ export type EffectPrimitive =
   /** Grant a press credit: per-round by default, or the whole combat
    *  (Form of the Wolf's "1 optional press this combat"). */
   | { kind: "grantPress"; combat?: boolean }
+  /** "Only usable when damage is successfully inflicted on this vampire.
+   *  Look at the opposing minion's controller's hand" — with `discardOne`,
+   *  "and that Methuselah discards a card of your choice" (Lessons in the
+   *  Steel). Must be the mode's first effect: it names the window. */
+  | { kind: "lookOpposingHand"; discardOne?: boolean }
   /** "This round, this vampire gets +1 strength and 1 optional maneuver,
    *  and can prevent 1 damage" (Obedient Flesh) — one combat card handing
    *  its player several credits to spend later in the round. Lives in the
@@ -4388,8 +4397,18 @@ export type PhaseDo =
   | { kind: "moveBlood"; from: "self" | "bank" | PhaseSel; to: "self" | PhaseSel; amount?: number;
       /** "between <this> and …": either direction. */
       either?: boolean }
-  /** "burn one card on <this>". */
-  | { kind: "burnOwnCard" }
+  /** "burn one card on <this>"; with `retainer`, "burn one of her
+   *  retainers"; `gain` is the blood that buys (Carna). */
+  | { kind: "burnOwnCard"; retainer?: boolean; gain?: number }
+  /** "spend transfers to move blood from your prey's uncontrolled vampires to
+   *  your prey's pool at a cost of N transfers for each blood" (Solomon). */
+  | { kind: "preyUncontrolledToPool"; transfers: number }
+  /** "shuffle your hand into your library (draw up afterward)" (Nicomedes). */
+  | { kind: "shuffleHand" }
+  /** "discard two cards (draw afterward). If the two cards are the same, each
+   *  other Methuselah's hand size is one card smaller until his or her next
+   *  unlock phase" (Babalawo Alafin). */
+  | { kind: "discardPair" }
   /** Onto a vampire in the controller's uncontrolled region. */
   | { kind: "toUncontrolled"; from: "self" | "bank"; clans?: string[]; amount?: number }
   | { kind: "unlock"; who: "self" | PhaseSel }
@@ -4408,7 +4427,10 @@ export type PhaseDo =
   | { kind: "removeSelfForPool"; pool: number };
 
 export interface PhaseAct {
-  window: "unlock" | "master" | "influence" | "discard";
+  /** "turn": "during your turn", any window of the controller's turn. */
+  window: "unlock" | "master" | "influence" | "discard" | "turn";
+  /** Not limited to once per phase ("you may spend transfers to …"). */
+  repeatable?: boolean;
   /** The bearer must be ready unless this says it must be in torpor. */
   torpor?: boolean;
   /** Ready OR in torpor: "The ability can be used when in torpor"
@@ -7440,6 +7462,12 @@ export interface CardSpec {
     /** "If <this> performs a successful <kind> action, they can unlock
      *  during the next discard phase." */
     unlockAfterSuccess?: Array<"equip" | "employ" | "recruit" | "referendum">;
+    /** "As <this> enters play, you can distribute up to N blood from him to
+     *  any of your uncontrolled <clan>" (Erlik). */
+    entryBloodSpread?: { max: number; clan: string };
+    /** "Whenever a vampire controlled by your predator or prey is burned,
+     *  <this> gains N blood" (Mina Grotius). */
+    gainOnNeighbourVampireBurned?: number;
     /** "During an action, \<this vampire\> can burn N blood to give an
      *  ally or younger vampire you control +M stealth" (Abderrahim). The
      *  bonus goes to the ACTING minion, so it is offered only when that

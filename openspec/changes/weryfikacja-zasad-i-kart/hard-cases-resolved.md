@@ -779,3 +779,7 @@ Resolved v0.17.96: built (docs/play-as-though-design.md, tests/cards/library-ver
 ### 4.x 6234.200204 | Blackhorse Tanner (G3) — draw replacement ability not implemented
 Text: "Sabbat. Black Hand: Once each turn, when you draw a card from your library, you may place that card on the bottom of your library and draw a new card."
 Resolved v0.17.98 (wave-529, docs/redraw-once-design.md).
+
+### 3.1096 101096 | Lessons in the Steel — stub, rebuild whole (found v0.18.03)
+Decision: do it — no owner decision needed (needs a new combat window for the minion that was damaged).
+Resolved v0.18.05 (wave-535, docs/damage-taken-window-design.md).

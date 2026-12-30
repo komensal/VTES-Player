@@ -536,7 +536,8 @@ export class VtesEngine implements EngineOps {
     // ambiguous and must not be guessed to be strikes.
     for (const frame of state.frames) {
       if (frame.kind !== "combat") continue;
-      const packets = [...(frame.pendingDamage ?? []), ...(frame.afterStrikeDamage ? [frame.afterStrikeDamage] : [])];
+      const packets = [...(frame.pendingDamage ?? []), ...(frame.afterStrikeDamage ? [frame.afterStrikeDamage] : []),
+        ...(frame.afterDamageTaken ? [frame.afterDamageTaken] : [])];
       for (const pd of packets) {
         if (pd.fromStrike === undefined && pd.strikePhase !== undefined &&
             ((pd.source === frame.acting && pd.minion === frame.opposing) ||
@@ -2384,6 +2385,13 @@ export class VtesEngine implements EngineOps {
       case "UncontrolledBloodRemoved":
         findUncontrolled(this.state, ev.seat, ev.minion).counters -= ev.amount;
         break;
+      case "HandSizeUntilUnlock": {
+        const seat = getSeat(this.state, ev.seat);
+        const next = (seat.handSizeUntilUnlock ?? 0) + ev.delta;
+        if (next > 0) seat.handSizeUntilUnlock = next;
+        else delete seat.handSizeUntilUnlock;
+        break;
+      }
       case "UncontrolledBloodAdded":
         // From the blood bank — no pool change (Govern/Enchant superior).
         findUncontrolled(this.state, ev.seat, ev.minion).counters += ev.amount;
@@ -3091,7 +3099,10 @@ export class VtesEngine implements EngineOps {
       // out of play" (p. 17), and the same for a unique title (p. 18).
       // A sweep for the same reason as the two above: it holds whenever
       // it becomes false, however the card got there.
-      if (this.settleContests()) continue;
+      // An "as <this> enters play" distribution is made before the contest
+      // turns the card face down (Erlik) [LSJ 20080526, ANK 20180626-1].
+      if (!this.state.frames.some((f) => f.kind === "choice" && f.key === "entryBlood") &&
+          this.settleContests()) continue;
 
       // "Burn this card … when this minion's controller has less than 6
       // pool" (Lesser Boon) — a sweep for the same reason as the three
@@ -5434,6 +5445,11 @@ export class VtesEngine implements EngineOps {
             if (p.skipNextUnlock) delete p.skipNextUnlock;
             else if (p.locked && !p.statics.cardStaysLocked) this.emit({ type: "PermanentUnlocked", cardId: p.card.id });
           }
+        }
+        // "…until his or her next unlock phase" (Babalawo Alafin) ends here.
+        if (seat.handSizeUntilUnlock) {
+          this.emit({ type: "HandSizeUntilUnlock", seat: seat.id, delta: -seat.handSizeUntilUnlock });
+          this.reconcileHandSize(seat.id);
         }
         // "Unlock all of your cards" includes permanents (p. 17). "If Club
         // Zombie is unlocked AT THE START OF YOUR TURN" asks about the card
@@ -12333,6 +12349,7 @@ export class VtesEngine implements EngineOps {
     const striker = findMinion(this.state, from === "acting" ? cf.acting : cf.opposing);
     const victim = findMinion(this.state, from === "acting" ? cf.opposing : cf.acting);
     const hand = strike.source === "hand" || strike.handStrike === true;
+    if (this.werewolfAggravates(victim?.id, striker?.id)) return true;
     // "In combat with a <clan>, any damage he inflicts is aggravated"
     // (Akhenaten) — any damage, weapon strikes included.
     // docs/mummies-design.md §4
@@ -13528,6 +13545,11 @@ export class VtesEngine implements EngineOps {
     const af = this.action();
     if (!af) throw new Error("cannot suspend success outside an action");
     af.pendingSuccessChoices = {};
+  }
+
+  reduceHandSizeUntilUnlock(seat: SeatId, amount: number, cardName: string, cardId: CardInstanceId): void {
+    this.emit({ type: "HandSizeUntilUnlock", seat, delta: amount });
+    this.reconcileHandSizeDown(seat, cardName, cardId);
   }
 
   moveHandCardToLibraryTop(seat: SeatId, cardId: CardInstanceId): void {
@@ -22001,6 +22023,15 @@ export class VtesEngine implements EngineOps {
           ...this.abilityOptionsFor(striker.controller, "combat.afterStrikeDamage"),
         ]);
       }
+      case "afterDamageTaken": {
+        const hurt = cf.afterDamageTaken ? findMinion(this.state, cf.afterDamageTaken.minion) : null;
+        if (!hurt) throw new Error("afterDamageTaken without a live vampire");
+        return this.dp(hurt.controller, "combat.afterDamageTaken", [
+          passOption(),
+          ...this.handlerOptions(hurt.controller, "combat.afterDamageTaken"),
+          ...this.abilityOptionsFor(hurt.controller, "combat.afterDamageTaken"),
+        ]);
+      }
       case "grantAdditionalStrikes": {
         const seat = cf.awaiting === "acting" ? cf.actingSeat : cf.opposingSeat;
         return this.dp(seat, "combat.grantAdditionalStrikes", [
@@ -23196,6 +23227,15 @@ export class VtesEngine implements EngineOps {
       if (!from || !isReady(from)) return;
     }
     this.resolveCombatDamage(cf, pd);
+    // "Only usable when damage is successfully inflicted on this vampire":
+    // the damaged vampire's own window, after the striker's rider window.
+    const hurt = findMinion(this.state, pd.minion);
+    if (!pd.retainer && pd.amount > 0 && hurt?.kind === "vampire" && isReady(hurt)) {
+      cf.afterDamageTaken = { ...pd };
+      if (this.handlerOptions(hurt.controller, "combat.afterDamageTaken").length === 0) {
+        delete cf.afterDamageTaken;
+      }
+    }
     if (
       !pd.retainer &&
       !pd.fromTwistingTheKnife &&
@@ -23217,6 +23257,19 @@ export class VtesEngine implements EngineOps {
         delete cf.afterStrikeDamage;
       }
     }
+    if (cf.step !== "afterStrikeDamage") this.openDamageTakenWindow(cf);
+  }
+
+  private openDamageTakenWindow(cf: CombatFrame): void {
+    const packet = cf.afterDamageTaken;
+    if (!packet) return;
+    const hurt = findMinion(this.state, packet.minion);
+    if (!hurt || !isReady(hurt)) {
+      delete cf.afterDamageTaken;
+      return;
+    }
+    cf.step = "afterDamageTaken";
+    cf.cycle = newCycle([hurt.controller]);
   }
 
   private applyCombatPass(cf: CombatFrame): void {
@@ -23280,6 +23333,14 @@ export class VtesEngine implements EngineOps {
         cyclePass(cf.cycle);
         if (cycleQuiescent(cf.cycle)) {
           delete cf.afterStrikeDamage;
+          cf.step = "damageResolution";
+          this.openDamageTakenWindow(cf);
+        }
+        return;
+      case "afterDamageTaken":
+        cyclePass(cf.cycle);
+        if (cycleQuiescent(cf.cycle)) {
+          delete cf.afterDamageTaken;
           cf.step = "damageResolution";
         }
         return;
@@ -23464,7 +23525,16 @@ export class VtesEngine implements EngineOps {
     moved.statics = { shackled: true, bearerDoesNotUnlock: true };
   }
 
+  /** "Damage inflicted on Selena by a werewolf is aggravated." */
+  private werewolfAggravates(victim: MinionId | undefined, source: MinionId | null | undefined): boolean {
+    if (!victim || !source) return false;
+    const by = findMinion(this.state, source);
+    return !!by && minionHasTag(by, "werewolf") &&
+      findMinion(this.state, victim)?.attached.some((p) => p.statics.aggravatedFromWerewolf) === true;
+  }
+
   private pushPendingDamage(cf: CombatFrame, pd: PendingDamage): void {
+    if (this.werewolfAggravates(pd.minion, pd.source)) pd = { ...pd, aggravated: true };
     // Effects that apply even if the packet is prevented run first. Registry
     // keys are card names, not minion IDs.
     const minionName = findMinion(this.state, pd.minion)?.name;

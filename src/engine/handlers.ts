@@ -1251,6 +1251,9 @@ export interface EngineOps {
   /** "You must shuffle it afterwards" (p. 14) — after every search,
    *  including one that found nothing. */
   shuffleLibrary(seat: SeatId): void;
+  /** "…hand size is one card smaller until his or her next unlock phase"
+   *  (Babalawo Alafin); the discard down happens at once (p. 7). */
+  reduceHandSizeUntilUnlock(seat: SeatId, amount: number, cardName: string, cardId: CardInstanceId): void;
   /** "Move a card from your hand to the BOTTOM of your library" (Heart of
    *  Nizchetus) — not a discard: it never reaches the ash heap and draws
    *  no replacement. docs/cheap-tail-design.md §5 */

@@ -46,6 +46,9 @@ export type WindowId =
   | "combat.wouldGoTorpor"
   /** Immediately after a hand/melee strike has inflicted damage, for strike-triggered riders such as Twisting the Knife. */
   | "combat.afterStrikeDamage"
+  /** After damage (from any source) was successfully inflicted on a
+   *  vampire, for that vampire's own cards (Lessons in the Steel). */
+  | "combat.afterDamageTaken"
   /** After the first strike pair resolves, before additional strikes —
    *  only cards granting additional strikes may be played here (p. 32). */
   | "combat.grantAdditionalStrikes"

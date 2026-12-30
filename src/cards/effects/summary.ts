@@ -306,6 +306,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   grantCloseManeuver: "combat",
   grantManeuver: "combat",
   grantPress: "combat",
+  lookOpposingHand: "combat",
   takeEdge: "poolGain",
   burnEdgeForBleed: "bleed",
   preyMayTakeEdge: "poolGain",

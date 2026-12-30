@@ -441,11 +441,16 @@ describe("Ossian (101333)", () => {
 
   /** Alice's V1 bleeds, optionally with an Auspex modifier; Bob's Ossian blocks. */
   const blockedBleed = (auspex: boolean) => {
-    const t = board(["Trochomancy"], { disciplines: { aus: "basic" } });
+    // Trochomancy's [aus][nec] mode: it removes seven cards of the target's.
+    const t = board(["Trochomancy"], { disciplines: { aus: "basic", nec: "basic" } });
     t.state.seats[0]!.ashHeap = [{ id: "ash1", name: "Sermon of Caine" }, { id: "ash2", name: "Sermon of Caine" }];
+    t.state.seats[1]!.ashHeap = Array.from({ length: 7 }, (_, i) => ({ id: `junk${i}`, name: `Junk ${i}` }));
     ossian(t, "Bob");
     take(t, (o) => o === "bleed:V1");
-    if (auspex) take(t, card("Trochomancy"));
+    if (auspex) {
+      take(t, card("Trochomancy"));
+      for (let i = 0; i < 7; i++) take(t, (o) => o.includes("ashPurge"));
+    }
     take(t, (o) => o === "block:oss");
     return t;
   };

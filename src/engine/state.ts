@@ -1134,6 +1134,8 @@ export interface ConditionalStatic {
 }
 
 export interface PermanentStatics {
+  /** "Damage inflicted on <this> by a werewolf is aggravated" (Selena). */
+  aggravatedFromWerewolf?: boolean;
   /** "The striking vampire gets +N bleed against this minion's controller"
    *  (Unholy Penance): the vampire recorded in the entry's `playedBy` gets
    *  +N bleed when bleeding the Methuselah who controls the bearer. */
@@ -3070,6 +3072,9 @@ export interface SeatState {
   threatCounters?: number;
   /** Replacements held until the running minion phase ends (Semsith). */
   heldMinionDraws?: number;
+  /** "…hand size is one card smaller until his or her next unlock phase"
+   *  (Babalawo Alafin). Cleared as this seat's unlock phase begins. */
+  handSizeUntilUnlock?: number;
   /** Which of those held replacements may instead take the played card back
    *  from the ash heap (Steely Tenacity) [LSJ 20100527]. */
   heldSelfRedraws?: { cardId: CardInstanceId; name: string }[];
@@ -3646,6 +3651,7 @@ export type GameEvent =
   | { type: "MinionExpelled"; minion: MinionId }
   | { type: "UncontrolledBloodAdded"; seat: SeatId; minion: MinionId; amount: number }
   | { type: "UncontrolledBloodRemoved"; seat: SeatId; minion: MinionId; amount: number }
+  | { type: "HandSizeUntilUnlock"; seat: SeatId; delta: number }
   /** "Choose a vampire in your uncontrolled region" — the card in play now
    *  names that vampire, and the choice is recorded rather than re-derived
    *  (docs/uncontrolled-graduation-design.md §2). */
@@ -4930,6 +4936,7 @@ export type CombatStep =
   | "damageResolution"
   | "wouldGoTorpor"
   | "afterStrikeDamage"
+  | "afterDamageTaken"
   | "grantAdditionalStrikes"
   | "press"
   | "endOfRound";
@@ -5592,6 +5599,10 @@ export interface CombatFrame {
   strikePhaseId: number;
   /** The just-resolved qualifying strike damage, awaiting any post-damage rider. */
   afterStrikeDamage?: PendingDamage;
+  /** Damage just successfully inflicted on a vampire, awaiting that
+   *  vampire's own "only usable when damage is inflicted on this vampire"
+   *  cards (Lessons in the Steel). docs/damage-taken-window-design.md */
+  afterDamageTaken?: PendingDamage;
   /** Vampires to be locked and sent to torpor when this combat is really over
    *  — dropped if it continues instead (Rötschreck [RTR 20020501]). */
   frightened?: MinionId[];
