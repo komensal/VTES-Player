@@ -46469,10 +46469,17 @@ function outOfTurnCancel(d: OutOfTurnCancel): CardHandler {
       ];
     },
     resolve(play, ops) {
-      // This card's own frame is popped: the play it cancels is on top.
-      const top = ops.state.frames[ops.state.frames.length - 1];
-      if (top?.kind !== "cardPlay") throw new Error(`${d.name}: nothing to cancel`);
-      ops.cancelPendingCard(d.refund);
+      // This card's own frame is popped: the play it cancels is the nearest card play below — usually the top,
+      // but paying for the cancel can push a question above it (Direct Intervention's pool burn raised a
+      // Conniver choice; self-play gen-11, 2026-12-30), so it is searched for and named, never assumed.
+      let top: CardPlayFrame | null = null;
+      for (let i = ops.state.frames.length - 1; i >= 0; i--) {
+        const f = ops.state.frames[i]!;
+        if (f.kind === "cardPlay") { top = f; break; }
+        if (f.kind !== "choice") break;
+      }
+      if (!top) throw new Error(`${d.name}: nothing to cancel`);
+      ops.cancelPendingCard(d.refund, top);
       if (d.burnPool) ops.emit({ type: "PoolBurned", seat: play.seat, amount: d.burnPool });
       d.after?.(play, top, ops);
     },

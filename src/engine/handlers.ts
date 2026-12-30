@@ -732,7 +732,7 @@ export interface EngineOps {
   grantPressToStrikerIfDamaged(play: CardPlayFrame): void;
   /** Cancel the card whose as-played window we are in (p. 7). With
    *  refund, its already-paid cost is returned (Sudden Reversal). */
-  cancelPendingCard(refundCost: boolean): void;
+  cancelPendingCard(refundCost: boolean, frame?: CardPlayFrame): void;
   /** "(Cost is still paid)" (Meditative Grove) when the pending card is an
    *  ACTION card, whose cost is otherwise deferred to resolution (p. 27)
    *  and never paid once it is cancelled (p. 16). Card text wins (p. 16).

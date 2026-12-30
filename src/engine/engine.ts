@@ -25161,8 +25161,12 @@ export class VtesEngine implements EngineOps {
       ? sequencingOrder(this.state, af.actingSeat, defendersFor(this.state, af))
       : sequencingOrder(this.state, baseSeat, []);
     // The play this card is played INTO, if it is being played in another
-    // card's as-played window — what a cancel cancels.
-    const beneath = this.top();
+    // card's as-played window — what a cancel cancels. Paying for this card
+    // can already have pushed a question above that play (Direct
+    // Intervention's pool burn raised a Conniver choice; self-play gen-11,
+    // 2026-12-30), so choice frames are looked through.
+    let beneath = this.top();
+    for (let i = this.state.frames.length - 1; i >= 0 && beneath?.kind === "choice"; i--) beneath = this.state.frames[i - 1] ?? null;
     const frame: CardPlayFrame = {
       kind: "cardPlay",
       card,

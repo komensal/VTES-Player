@@ -48,6 +48,32 @@ function phase(state: GameState, p: "master" | "discard"): void {
 }
 
 describe("Direct Intervention (100545)", () => {
+  it("still cancels when paying for it raises a question above the card (Conniver; self-play gen-11, 2026-12-30)", () => {
+    const state = threeSeatGame();
+    state.seats[2]!.hand.push({ id: "di1", name: "Direct Intervention" });
+    // Bob's Conniver: "If your prey loses pool when it is neither your turn nor your prey's turn…" — Carol is
+    // Bob's prey, and paying for Direct Intervention on Alice's turn costs her pool.
+    const bobs = state.seats[1]!.minions[0]!;
+    bobs.attached.push({ ...inPlay("con1", "Conniver"), tags: ["archetype"] });
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [
+      ...BLEED_TO_MODIFIER,
+      ["Alice", "play:Conditioning"],
+      ["Alice", "pass"],
+      ["Bob", "pass"],
+      ["Carol", "play:Direct Intervention"],
+    ]);
+    // The Conniver question really is on the stack between the two plays, or this tests nothing.
+    const kinds = state.frames.map((f) => f.kind);
+    expect(kinds.slice(-3)).toEqual(["cardPlay", "choice", "cardPlay"]);
+    for (let i = 0; i < 20 && state.frames.some((f) => f.kind === "cardPlay"); i++) {
+      const dp = engine.decision()!;
+      engine.choose((dp.options.find((o) => o.id === "pass") ?? dp.options[0]!).id);
+    }
+    expect(state.eventLog.some((e) => e.type === "CardCanceled" && e.name === "Conditioning")).toBe(true);
+    expect(ash(state, 0)).toContain("Conditioning");
+  });
+
   it("cancels a minion card as it is played, refunding nothing it does not owe", () => {
     const state = threeSeatGame();
     state.seats[2]!.hand.push({ id: "di1", name: "Direct Intervention" });
