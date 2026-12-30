@@ -66,7 +66,7 @@ def set_encoding(version):
     if version == 1:
         FEATS, SLOT_SCALARS, GLOBAL_SCALARS, S_KEY, E_KEY = 6, 12, 3, "s", "e"
     elif version == 2:
-        FEATS, SLOT_SCALARS, GLOBAL_SCALARS, S_KEY, E_KEY = 8, 16, 3 + 17, "s2", "e2"
+        FEATS, SLOT_SCALARS, GLOBAL_SCALARS, S_KEY, E_KEY = 8, 18, 3 + 5 + 2, "s2", "e2"
     else:
         raise SystemExit(f"unknown encoding version {version}; this trainer reads 1 and 2")
     ENCODING = version

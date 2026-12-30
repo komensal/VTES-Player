@@ -62,12 +62,13 @@ export const SLOT_SCALARS = 12;
 export const GLOBAL_SCALARS = 3;
 export const SCALARS = SLOTS * SLOT_SCALARS + GLOBAL_SCALARS;
 
-/** Version 2 (docs/value-encoding-v2-design.md §2): two more per-entity features (stun and corruption counters
- *  on a minion; the attached count moves to a fixed place), four more per-slot scalars (titled vampires, their
- *  printed votes, ready vampires that are locked, stunned minions) and the live frame as global scalars. */
+/** Version 2 (docs/value-encoding-v2-design.md §2, revised 2026-12-30 §2.5): two more per-entity features (stun
+ *  and corruption counters on a minion), six more per-slot scalars (titled vampires, their votes, ready vampires
+ *  that are locked, stunned minions, the bleed of ready unlocked minions, ready unlocked minions) and as global
+ *  scalars the phase one-hot and two threat ratios. */
 export const FEATS_V2 = 8;
-export const SLOT_SCALARS_V2 = 16;
-export const GLOBAL_SCALARS_V2 = 3 + 17;
+export const SLOT_SCALARS_V2 = 18;
+export const GLOBAL_SCALARS_V2 = 3 + 5 + 2;
 
 /** The sizes a version's network reads. Version 1's are the constants above, unchanged. */
 export interface EncodingLayout {
@@ -301,66 +302,48 @@ function slotScalars(state: GameState, s: SeatState | null, turn: { seat: SeatId
       titled++;
       titleVotes += TITLE_VOTES[m.title] ?? 0;
     }
+    // Votes from cards on the minion (a Baron's, an aura's): public, and what a referendum counts.
+    if (!m.inTorpor) for (const p of m.attached) titleVotes += p.statics.votes ?? 0;
     if (!m.inTorpor && m.kind === "vampire" && m.locked) lockedReady++;
     if ((m.counters?.["stun"] ?? 0) > 0) stunned++;
   }
-  return [...v1, titled, titleVotes, lockedReady, stunned];
+  const t = threatOf(s);
+  return [...v1, titled, clampInt(titleVotes, 99), lockedReady, stunned, t.bleed, t.ready];
+}
+
+/** The bleed this seat can still send, and the minions it can still act or block with: ready and unlocked. */
+function threatOf(s: SeatState | null): { bleed: number; ready: number } {
+  let bleed = 0;
+  let ready = 0;
+  if (!s || s.ousted) return { bleed, ready };
+  for (const m of s.minions) {
+    if (m.inTorpor || m.locked) continue;
+    ready++;
+    bleed += clampInt(m.bleedAmount, 20);
+  }
+  return { bleed: clampInt(bleed, 99), ready };
 }
 
 const PHASES = ["unlock", "master", "minion", "influence", "discard"];
-const ACTION_KINDS = ["bleed", "hunt", "leaveTorpor", "diablerize", "rescue", "cardEffect"];
-const ACTION_STEPS = ["announce", "A", "B", "C", "blocked", "afterResolution"];
-const COMBAT_STEPS = ["beforeRange", "range", "beforeStrikes", "chooseStrike", "beforeResolution", "damageResolution",
-  "wouldGoTorpor", "afterStrikeDamage", "grantAdditionalStrikes", "press", "endOfRound"];
-const REF_STEPS = ["terms", "polling", "afterResolution", "afterEffects"];
-/** 1-based place in a list, 0 for absent or unknown (a new engine value never throws). */
-const place = (list: readonly string[], v: unknown): number => list.indexOf(String(v)) + 1;
 
 /**
- * The live frame, as public facts only (version 2): the turn's phase, the innermost action (kind, step, who acts
- * and who is targeted as slots, political), combat (round, range, step, who is in it as slots) and referendum
- * (variant, step, the caller as a slot). Slots are seat-relative, 0 = none, 1..5 = self..predator.
+ * Version 2's global scalars past the three of version 1: the turn's phase one-hot, then two threat ratios —
+ * the predator's ready unlocked bleed against this seat's pool, and this seat's against its prey's (each capped
+ * at 5). Training samples are quiet positions only (a lone turn frame), so nothing about an action, a combat or
+ * a referendum in flight is encoded: it would be 0 on every training row (review 2026-12-30). The Edge is a slot
+ * scalar already. Ratios rather than raw sums, so that "3 bleed into 2 pool" and "3 into 20" differ.
  */
 function frameScalars(state: GameState, slots: Array<SeatState | null>): number[] {
-  const slotOf = (seat: SeatId | null | undefined): number => {
-    if (!seat) return 0;
-    const i = slots.findIndex((s) => s?.id === seat);
-    return i < 0 ? 0 : i + 1;
-  };
-  const ownerOf = (minion: string | null | undefined): SeatId | null => {
-    if (!minion) return null;
-    for (const s of state.seats) if (s.minions.some((m) => m.id === minion)) return s.id;
-    return null;
-  };
-  let phase = 0;
-  let action: Record<string, unknown> | null = null;
-  let combat: Record<string, unknown> | null = null;
-  let ref: Record<string, unknown> | null = null;
-  for (const f of state.frames as unknown as Array<Record<string, unknown>>) {
-    if (f["kind"] === "turn") phase = place(PHASES, f["phase"]);
-    else if (f["kind"] === "action") action = f;
-    else if (f["kind"] === "combat") combat = f;
-    else if (f["kind"] === "referendum") ref = f;
-  }
-  const edge = slotOf(state.edge ?? null);
+  const turn = (state.frames as unknown as Array<Record<string, unknown>>).find((f) => f["kind"] === "turn");
+  const phase = turn ? PHASES.indexOf(String(turn["phase"])) : -1;
+  const self = slots[0] ?? null;
+  const prey = slots[1] ?? null;
+  const predator = slots[SLOTS - 1] ?? null;
+  const ratio = (bleed: number, pool: number): number => Math.min(5, bleed / Math.max(1, pool));
   return [
-    phase,
-    edge,
-    action ? 1 : 0,
-    action ? place(ACTION_KINDS, action["actionKind"]) : 0,
-    action ? place(ACTION_STEPS, action["step"]) : 0,
-    action ? slotOf(action["actingSeat"] as SeatId) : 0,
-    action ? slotOf(action["target"] as SeatId | null) : 0,
-    action?.["political"] === true ? 1 : 0,
-    action?.["directed"] === true ? 1 : 0,
-    combat ? 1 : 0,
-    combat ? clampInt(Number(combat["round"] ?? 0), 20) : 0,
-    combat ? (combat["range"] === "long" ? 2 : 1) : 0,
-    combat ? place(COMBAT_STEPS, combat["step"]) : 0,
-    combat ? slotOf(ownerOf(combat["opposing"] as string)) : 0,
-    ref ? 1 : 0,
-    ref ? place(REF_STEPS, ref["step"]) * (ref["variant"] === "bloodHunt" ? -1 : 1) : 0,
-    ref ? slotOf(ref["caller"] as SeatId) : 0,
+    ...PHASES.map((_, i) => (i === phase ? 1 : 0)),
+    self && predator && predator.id !== self.id ? ratio(threatOf(predator).bleed, self.pool) : 0,
+    self && prey && prey.id !== self.id ? ratio(threatOf(self).bleed, prey.pool) : 0,
   ];
 }
 

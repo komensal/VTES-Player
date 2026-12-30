@@ -372,7 +372,7 @@ describe("encoding version 2", () => {
   it("has its own documented shape, and version 1 keeps the old one (and stays the default)", () => {
     expect(encodingLayout(1)).toMatchObject({ entityWidth: ENTITY_WIDTH, scalars: SCALARS });
     expect(L2.entityWidth).toBe(ENTITY_WIDTH + 2);
-    expect(L2.scalars).toBe(5 * 16 + 20);
+    expect(L2.scalars).toBe(5 * 18 + 10);
     for (const state of POSITIONS.slice(0, 4)) {
       for (const seat of SEATS5) {
         const e = v2(state, seat);
@@ -410,23 +410,53 @@ describe("encoding version 2", () => {
     expect(bytes(v2(changed, seat))).not.toBe(before2);
   });
 
-  it("reads the live frame: an action in progress moves the global scalars", () => {
+  it("reads the phase one-hot, the predator's ready bleed against our pool, and votes from attached cards", () => {
+    const W = L2.slotScalars;
+    const G = 5 * W + 3; // after the slot blocks and the three version-1 globals
+    const state = POSITIONS.find((s) => {
+      const seat = s.seats[0]!.id;
+      const pred = slotSeats(s, seat)[4];
+      return pred && pred.id !== seat && pred.minions.some((m) => !m.inTorpor);
+    })!;
+    expect(state, "a recorded position with a predator who has a minion in play").toBeDefined();
+    const seat = state.seats[0]!.id;
+    const g = v2(state, seat).scalars;
+    // Exactly one phase.
+    expect(g.slice(G, G + 5).reduce((a, b) => a + b, 0)).toBe(1);
+    // The predator's minion, ready and unlocked with 3 bleed, against 4 pool: 0.75; locked: it threatens nothing.
+    const threatened = structuredClone(state);
+    const pred = threatened.seats.find((x) => x.id === slotSeats(threatened, seat)[4]!.id)!;
+    for (const m of pred.minions) Object.assign(m, { locked: true });
+    const m0 = pred.minions.find((m) => !m.inTorpor)!;
+    Object.assign(m0, { locked: false, bleedAmount: 3 });
+    threatened.seats.find((x) => x.id === seat)!.pool = 4;
+    const t = v2(threatened, seat).scalars;
+    expect(t[G + 5]).toBeCloseTo(0.75);
+    expect(t[4 * W + 16]).toBe(3); // the predator slot's ready bleed
+    expect(t[4 * W + 17]).toBe(1); // and its ready unlocked minions
+    m0.locked = true;
+    const locked = v2(threatened, seat).scalars;
+    expect(locked[G + 5]).toBe(0);
+    expect(locked[4 * W + 16]).toBe(0);
+    // A vote from a card on a minion (a Baron's, an aura's) counts; v1 does not see it.
+    const voting = structuredClone(state);
+    const mine = voting.seats.find((x) => x.id === seat)!;
+    const before = v2(voting, seat).scalars[13]!;
+    const host = mine.minions.find((m) => !m.inTorpor);
+    if (!host) throw new Error("fixture: no minion of ours in play");
+    host.attached.push({ card: { id: "vt-1", name: "Villein" }, locked: false, usedThisPhase: false, statics: { votes: 2 }, tags: [] } as never);
+    expect(v2(voting, seat).scalars[13]).toBe(before + 2);
+    // Version 1 sees the attached card (as an entity) but not as votes: its scalars do not move.
+    expect(real(voting, seat).scalars).toEqual(real(state, seat).scalars);
+  });
+
+  it("encodes nothing about an action in flight (training samples are quiet positions only)", () => {
     const quiet = POSITIONS.find((s) => !s.frames.some((f) => f.kind === "action") && s.seats[1]!.minions.length > 0)!;
     const seat = quiet.seats[0]!.id;
-    const G = 5 * 16 + 3; // the frame block starts after the three version-1 globals
-    expect(v2(quiet, seat).scalars[G + 2]).toBe(0); // no action
-    // Build the fixture rather than hoping a recorded position has one: the prey's minion bleeds us.
     const acting = structuredClone(quiet);
     const actor = acting.seats[1]!.minions[0]!;
     acting.frames.push({ kind: "action", actionKind: "bleed", step: "B", acting: actor.id, actingSeat: acting.seats[1]!.id,
       target: seat, directed: true } as never);
-    const g = v2(acting, seat).scalars;
-    expect(g[G + 2]).toBe(1); // an action
-    expect(g[G + 3]).toBe(1); // bleed
-    expect(g[G + 4]).toBe(3); // step B
-    expect(g[G + 5]).toBe(2); // acted by the prey (slot 2)
-    expect(g[G + 6]).toBe(1); // aimed at us (slot 1)
-    expect(g[G + 8]).toBe(1); // directed
-    expect(bytes(real(acting, seat))).toBe(bytes(real(quiet, seat))); // version 1 does not see frames
+    expect(v2(acting, seat).scalars).toEqual(v2(quiet, seat).scalars);
   });
 });

@@ -70,6 +70,25 @@ v2. Consequences, and the plan:
 - The trainer reads `encoding` from the shard meta and picks `s`/`e` or `s2`/`e2`; mixing versions in one run is
   refused.
 
+### 2.2 Revised before any real v2 data (2026-12-30, after an outside review)
+
+Three faults found in the first layout, fixed before generation 12 recorded anything (only smoke runs had v2 rows):
+
+- **Dead inputs.** Training samples are quiet positions only (`isQuiet`: a lone turn frame), so the 14 scalars
+  describing an action, a combat or a referendum in flight were 0 on every training row: their weights never
+  train, and an in-flight evaluation would read noise. Removed.
+- **Categories as one number.** Phase and Edge were a single ordinal (prey 2, grand-prey 3…), which a linear
+  layer reads as an order. Phase is now a one-hot (5); the Edge was already a per-slot scalar, so its global copy
+  went.
+- **Missing threat inputs** (deep-search §3, stage C: a rival's pool barely moved the answer). Per slot: the bleed
+  of ready unlocked minions and their count (what can still act or block); votes now include `statics.votes` on
+  the minion's cards, not only the printed title. Global: the predator's ready bleed / our pool, and ours / our
+  prey's pool, each capped at 5.
+
+Layout now: slot scalars 18 (v1's 12 + titled, votes, locked ready vampires, stunned minions, ready bleed, ready
+minions), global 10 (v1's 3 + phase one-hot 5 + 2 ratios), scalars 100; entity features unchanged (8). The
+parity fixture was regenerated; `ENCODING_VERSION` stays 1 and version 1 is untouched.
+
 ## 3. The deck mix (self-play)
 
 New `generation0.decks` sources with shares (config, not code):
