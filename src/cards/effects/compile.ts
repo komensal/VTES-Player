@@ -6647,6 +6647,58 @@ function addCombatAftermath(
     };
   }
 
+  const coercion = perm?.voteCoercion;
+  if (coercion) {
+    // Used by OTHER Methuselahs' Toreador.
+    handler.abilityAnySeat = true;
+    const priorOptions = handler.abilityOptions?.bind(handler);
+    handler.abilityOptions = (entry, owner, ctx) => {
+      const out: LegalOption[] = [...(priorOptions?.(entry, owner, ctx) ?? [])];
+      const bearer = owner.minion ? findMinion(ctx.state, owner.minion) : null;
+      const rf = ctx.referendum;
+      if (!bearer || bearer.controller === ctx.seat || !rf || ctx.window !== "referendum.polling" ||
+          !referendumOpenToPlay(rf) || rf.variant !== "political" || !isReady(bearer) ||
+          !vampireMayVote(rf, bearer) || rf.abstaining?.includes(bearer.id) ||
+          !hasVoice(ctx.state, rf, bearer)) return out;
+      const cast = rf.votes.find((v) => v.minion === bearer.id);
+      for (const m of getSeat(ctx.state, ctx.seat).minions) {
+        if (m.kind !== "vampire" || m.clan !== coercion.clan || !isReady(m) || m.blood < coercion.blood ||
+            capacityOf(m) <= capacityOf(bearer)) continue;
+        for (const inFavor of [true, false]) {
+          // Forcing the way they have already voted buys nothing.
+          if (cast && cast.inFavor === inFavor) continue;
+          const dir = inFavor ? "for" : "against";
+          out.push({ id: `ability:${spec.name}:${entry.card.id}:coerce:${m.id}:${dir}`, kind: "useAbility",
+            label: `${spec.name}: ${m.name} moves ${coercion.blood} blood — vote ${dir}`,
+            source: entry.card.id, params: { act: "coerce", from: m.id, dir } });
+        }
+      }
+      return out;
+    };
+    const priorUse = handler.useAbility?.bind(handler);
+    handler.useAbility = (entry, owner, choice, ops) => {
+      if (choice.params["act"] !== "coerce" || !owner.minion) return priorUse?.(entry, owner, choice, ops);
+      const from = choice.params["from"]!;
+      ops.emit({ type: "BloodBurned", minion: from, amount: coercion.blood });
+      ops.emit({ type: "BloodGained", minion: owner.minion, amount: coercion.blood });
+      ops.changeVotes(owner.minion, choice.params["dir"] === "for", true);
+    };
+  }
+
+  const recover = perm?.statics.recoverCanceledCard;
+  if (recover) {
+    choiceByKey["recoverCanceled"] = {
+      options: (frame) => [{ id: `choice:${spec.name}:${frame.cardId}:recoverCanceled:yes`, kind: "answerChoice" as const,
+        label: `${spec.name}: shuffle ${recover} back into your library`, params: {} }],
+      apply: (frame, _choice, ops) => {
+        const card = frame.params!["card"]!;
+        if (!(getSeat(ops.state, frame.seat).ashHeap ?? []).some((c) => c.id === card)) return;
+        ops.ashHeapToLibraryBottom(frame.seat, card);
+        ops.shuffleLibrary(frame.seat);
+      },
+    };
+  }
+
   const passed = perm?.referendumPassedPool;
   if (passed !== undefined) {
     const prior = handler.onReferendumPassed?.bind(handler);
@@ -32090,7 +32142,7 @@ function addWave47(spec: CardSpec, handler: CardHandler): void {
 /** Chanjelin Ward, Secret Passage, Talons of the Dead and Storm Sewers. */
 function addActionAnswers(spec: CardSpec, handler: CardHandler): void {
   const p = spec.permanent;
-  if (!p || (!p.burnToFail && !p.controllerMasterBurn && !p.lockForCloseCombat)) return;
+  if (!p || (!p.burnToFail && !p.failByBurning && !p.controllerMasterBurn && !p.lockForCloseCombat)) return;
   const priorOptions = handler.abilityOptions?.bind(handler);
   handler.abilityOptions = (entry, owner, ctx) => {
     const out: LegalOption[] = [...(priorOptions?.(entry, owner, ctx) ?? [])];
@@ -32106,6 +32158,19 @@ function addActionAnswers(spec: CardSpec, handler: CardHandler): void {
         ctx.window === "action.effects" && !ctx.blockAttempt && (af.step === "A" || af.step === "C") &&
         (!f.directedWhileReady || (af.directed && isReady(bearer)))) {
       add("failAction", "burn to make the action fail");
+    }
+    // "An action directed at <this>": not while a block is being attempted
+    // or after one succeeded [G00156, ANK 20260316, LSJ 20041022].
+    const fb = p.failByBurning;
+    if (fb && bearer && isReady(bearer) && ctx.seat === bearer.controller && af && af.directed &&
+        af.targetMinion === bearer.id && ctx.window === "action.effects" && !ctx.blockAttempt &&
+        (af.step === "A" || af.step === "C")) {
+      for (const c of getSeat(ctx.state, bearer.controller).hand) {
+        if (!cardRequiresDiscipline(ctx.registry, c.name, [fb.discipline])) continue;
+        out.push({ id: `ability:${spec.name}:${entry.card.id}:burnToFail:${c.id}`, kind: "useAbility",
+          label: `${spec.name}: burn ${c.name} to make the action fail`, source: entry.card.id,
+          params: { act: "burnToFail", card: c.id } });
+      }
     }
     if (ctx.seat !== controller || ctx.turnSeat !== controller) return out;
     const tf = ctx.state.frames[0];
@@ -32125,6 +32190,12 @@ function addActionAnswers(spec: CardSpec, handler: CardHandler): void {
     if (act === "failAction") {
       ops.burnPermanent(entry.card.id);
       ops.endAction();
+    } else if (act === "burnToFail") {
+      const bearer = owner.minion === null ? null : findMinion(ops.state, owner.minion);
+      const card = choice.params["card"];
+      if (!bearer || !card) return;
+      ops.discardFromHand(bearer.controller, card, true);
+      ops.failAction();
     } else if (act === "masterBurn") {
       ops.spendMasterAction();
       ops.burnPermanent(entry.card.id);

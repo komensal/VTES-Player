@@ -41769,7 +41769,7 @@ export const cryptSpecs: CardSpec[] = [
       cryptPerm(200400, "Eddie Gaines (G3)", { skipUnlockAfterHunt: true }),
       flatCrypt(200401, "Edith Blount (G3)", { combatGrants: [{ gain: "maneuver", readyNamed: "Enid Blount" }, { gain: "press", readyNamed: "Enid Blount" }] }),
     cryptPerm(200402, "Edward Neally (G3)", { masterActionHandSize: 1, grantedAction: { do: "lookAtPreyHand", stealth: 1, bloodCost: 1, directed: true } }),
-      cryptPerm(200403, "Edward Vignes (G3)", { requiresReady: true }), // fala 46 wierna (300) cryptPerm
+      cryptPerm(200403, "Edward Vignes (G3)", { requiresReady: true, failByBurning: { discipline: "dom" } }),
       flatCrypt(200404, "Effie Lowery (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       cryptPerm(200405, "Egothha (G2)", { unlockForced: [{ kind: "preyMill" }] }),
       flatCrypt(200409, "Elihu (G4)", { weaponDamageBonus: [{ amount: 2, melee: true }], meleeStrikesUndodgeable: true }),
@@ -41901,7 +41901,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200572, "Harold Zettler, Pentex Director (G4)", { bleed: 1, stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200573, "Harrod (G2)", { statics: { bleed: 2 } }), // fala 46 wierna (300) cryptPerm Gehenna
       flatCrypt(200574, "Harry Reese (G3)", { strikeBonus: [{ amount: 1, vsNonMortalAlly: true }] }),
-      cryptPerm(200575, "Hartmut Stover (G3)", {}), // fala 46 wierna (300) cryptPerm
+      cryptPerm(200575, "Hartmut Stover (G3)", { statics: { againstVotersBurn: 1 }, phaseActs: [{ window: "discard", burnEdge: true, do: { kind: "gainPool", amount: 1 } }] }),
       flatCrypt(200577, "Hasina Kesi (G1)", { torporPool: { self: 1 } }),
     flatCrypt(200578, "Hazimel (G4)", { bleed: 1 }), // fala 46 wierna (300) statics
       flatCrypt(200579, "Heather Florent, The Opportunist (G1)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
@@ -42249,7 +42249,7 @@ export const cryptSpecs: CardSpec[] = [
     }),
     flatCrypt(201024, "Muriel Foucade (G2)", { strength: 1 }), // fala 32 wierna (421)
     flatCrypt(201025, "Muse (G2)", { intercept: -1 }), // fala 32 wierna (421): przejrzane
-    cryptPerm(201026, "Mustafa, The Heir (G4)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(201026, "Mustafa, The Heir (G4)", { voteCoercion: { clan: "Toreador", blood: 1 } }),
     cryptPerm(201028, "Myrna Goldman (G6)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(201029, "Nadima (G3)", { intercept: 1 }), // fala 32 wierna (421)
     flatCrypt(201030, "Nahir (G3)", { bleed: 1, handSize: 1 }), // fala 32 wierna (421)
@@ -42566,7 +42566,7 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(201435, "Venere Carboni (G3)", { phaseActs: [{ window: "unlock", torpor: true, bloodCost: 1, do: { kind: "leaveTorpor" } }] }),
     flatCrypt(201436, "Verbruch (G5)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201437, "Vestgeir (G6)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    flatCrypt(201438, "Victor Donaldson (G5)", {}), // fala 32 wierna (421): przejrzane
+    flatCrypt(201438, "Victor Donaldson (G5)", { recoverCanceledCard: "Golconda: Inner Peace" }),
     flatCrypt(201439, "Victor Gerard (G2)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201440, "Victor Pelletier (G4)", {}), // fala 47 wierna (300) cryptPerm
     cryptPerm(201443, "Victoria (G2)", { phaseActs: [{ window: "master", burnEdge: true, do: { kind: "gainPool", amount: 2 } }] }),

@@ -6338,6 +6338,14 @@ export interface CardSpec {
       /** Usable while in torpor [ANK 20180307-2]. */
       anyState?: boolean;
     };
+    /** "During the polling step of a political action, each older <clan>
+     *  controlled by another Methuselah can move N blood from themselves to
+     *  <this> to force him to cast his votes and ballots as that <clan>'s
+     *  controller chooses" (Mustafa, The Heir). */
+    voteCoercion?: { clan: string; blood: number };
+    /** "You may burn a card that requires <discipline> from your hand to
+     *  cause an action directed at <this> to fail" (Edward Vignes). */
+    failByBurning?: { discipline: string };
     /** "Once each turn after combat ends, <this> can burn N blood to begin
      *  another combat / unlock". */
     afterCombatAct?: { blood: number; do: "rematch" | "unlock" };

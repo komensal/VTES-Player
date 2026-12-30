@@ -2551,6 +2551,12 @@ export interface PermanentStatics {
   handSizePerLocation?: number;
   /** "<Clan> cannot cast votes or ballots in referendums called by X". */
   callerBansVoters?: { clans: string[]; otherMethuselahsOnly?: boolean };
+  /** "Any vampire casting votes or ballots against a referendum called by
+   *  X burns N blood once results are tallied" (Hartmut Stover). */
+  againstVotersBurn?: number;
+  /** "If a card named X you play is canceled, you can move that card from
+   *  your ash heap to your library" (Victor Donaldson). */
+  recoverCanceledCard?: string;
   /** "When you burn the Edge for a vote, you gain N additional votes". */
   ownerEdgeVoteBonus?: number;
   /** "If you burn a political action card for a vote, you get +N vote". */

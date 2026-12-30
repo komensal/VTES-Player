@@ -6520,6 +6520,21 @@ export class VtesEngine implements EngineOps {
           if (pay > 0) this.emit({ type: "BloodBurned", minion: voter.id, amount: pay });
         }
       }
+      // "Any vampire casting votes or ballots against a referendum called
+      // by Hartmut burns 1 blood once results are tallied." Per vampire,
+      // not per casting. A blood hunt is not called by a vampire.
+      const caller = rf.variant === "bloodHunt" || !rf.callingMinion ? null : findMinion(this.state, rf.callingMinion);
+      const callerBurn = Math.max(0, ...(caller?.attached.map((p) => p.statics.againstVotersBurn ?? 0) ?? []));
+      if (callerBurn > 0) {
+        const against = new Set(rf.votes.flatMap((v) =>
+          !v.inFavor && v.minion !== undefined && !getSeat(this.state, v.seat).ousted ? [v.minion] : []));
+        for (const id of against) {
+          const voter = findMinion(this.state, id);
+          if (!voter || voter.kind !== "vampire") continue;
+          const pay = Math.min(callerBurn, voter.blood);
+          if (pay > 0) this.emit({ type: "BloodBurned", minion: voter.id, amount: pay });
+        }
+      }
       rf.votesFor = f;
       rf.votesAgainst = a;
       rf.margin = f - a;
@@ -7536,6 +7551,7 @@ export class VtesEngine implements EngineOps {
     if (handler.isMasterCard && parent?.kind === "turn" && parent.phase === "master" && parent.seat === cp.seat) {
       (parent.pendingMasterPlays ??= []).push({ seat: cp.seat, cardId: cp.card.id, name: cp.card.name, canceled: cp.canceled });
     }
+    if (cp.canceled) this.offerCanceledRecovery(cp);
     // Playing an effect hands the impulse back to the acting Methuselah in
     // the enclosing window (p. 8). During damage resolution the live cycle
     // is the per-damage-item one, not the combat's round cycle — rewinding
@@ -7545,6 +7561,21 @@ export class VtesEngine implements EngineOps {
       cycleRewind(parent.damageCycle);
     } else if (parent && "cycle" in parent) {
       cycleRewind(parent.cycle);
+    }
+  }
+
+  /** "If a card named /X/ you play is canceled, you can move that card
+   *  from your ash heap to your library" (Victor Donaldson). */
+  private offerCanceledRecovery(cp: CardPlayFrame): void {
+    const seat = getSeat(this.state, cp.seat);
+    if (!(seat.ashHeap ?? []).some((c) => c.id === cp.card.id)) return;
+    for (const m of seat.minions) {
+      if (!isReady(m)) continue;
+      const entry = m.attached.find((p) => p.statics.recoverCanceledCard === cp.card.name);
+      if (!entry) continue;
+      this.raiseChoice({ seat: cp.seat, cardName: entry.card.name, cardId: entry.card.id,
+        key: "recoverCanceled", params: { card: cp.card.id }, optional: true });
+      return;
     }
   }
 
