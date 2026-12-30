@@ -1468,7 +1468,10 @@ export interface EngineOps {
   discardOnSuccess(args: { seat: SeatId; count: number; cardName: string; cardId: CardInstanceId }): void;
   /** Destilaria: a hand-size bonus that starts with the combat this action's
    *  block produces (recorded on the action frame). */
-  addActionCombatHandBonus(args: { seat: SeatId; amount: number; cardName: string; cardId: CardInstanceId }): void;
+  addActionCombatHandBonus(args: { seat: SeatId; amount: number; cardName: string; cardId: CardInstanceId; onlyIfBlocked?: boolean }): void;
+  /** Gift of Bellona [VAL]: the blocked equip card goes on the acting minion
+   *  (cost paid as normal) instead of to the ash heap. */
+  equipBlockedWeapon(): void;
   /** Iara: if the current action is blocked, this minion fights the blocker. */
   setBlockRedirect(minion: MinionId): void;
   /** Bar Último Trago: the combat this block produces bars equipment and

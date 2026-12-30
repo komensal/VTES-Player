@@ -30928,15 +30928,20 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Gift of Bellona [100825] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // "[aus] If this action is blocked, your hand size is one card larger
+    //  during the resulting combat. [val] Only usable when an action to equip
+    //  with a weapon is successful. Unlock this acting vampire. [VAL] Only
+    //  usable when an action to equip with a weapon from your hand is
+    //  blocked. …" docs/gift-of-bellona-design.md
     krcgId: 100825,
     name: "Gift of Bellona",
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "val", effects: [{ kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "aus", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "aus", effects: [{ kind: "handSizeIfBlocked", amount: 1 }] },
+      { level: "basic", discipline: "val", usable: ["afterResolutionByActor", "afterWeaponEquip"], effects: [{ kind: "unlockSelf" }] },
+      { level: "superior", discipline: "val", usable: ["atBlockedEquip"], effects: [{ kind: "equipBlockedWeapon" }] }
     ],
   },
   {

@@ -157,12 +157,10 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 
 ### Found by the 2026-12-25 (07:40) section 3 batch (3.825, 3.892-3.927) — rebuild / finish each whole
 Decision: do it — no owner decision needed (specs print less than the card; separate builds).
-- 3.825 Gift of Bellona — still STUB (see the entry below): needs a weapon-equip-success window, hand size carried into the block combat, and for [VAL] a pre-combat equip from a blocked action with a first-round weapon ban (G00131 x5).
 - 3.892 Hatchling — DONE v0.17.92 (wave-523, 7679.100892 ticked).
 - 3.893 Haunt — DONE v0.17.57 (wave-520).
 - 3.894 The Haunting — DONE v0.17.90 (wave-521).
 - 3.896 Haven Hunting — DONE v0.17.90 (wave-522).
-- Note on 3.825 Gift of Bellona (v0.17.90 batch, not built): [aus] can use `addActionCombatHandBonus` (engine, no card calls it yet; needs an only-if-blocked gate); [val] needs a post-equip window for any weapon equip (hand or `af.equipMove`, ANK 20170326); [VAL] needs a new block-success-before-combat card window plus a first-round weapon ban.
 - 3.910 Hell-for-Leather — DONE v0.17.41, decided v0.17.44 (owner). Was: PARTIAL: [obt] is a plain maneuver (print: ready anarch, opposing not ready, controller burns 2 pool); [cel]/[obt] are basic in the raw text, spec marks them superior; one per Discipline per combat.
 - 3.916 Hidden Lurker — BUILT v0.17.57, moved to Waiting (acting side of the new combat).
 - 3.917 Hidden Pathways — DONE v0.17.57 (wave-520).
@@ -201,7 +199,6 @@ Decision: do it — no owner decision needed (specs print far less than the card
 - 3.816 Ghost-Eater — DONE v0.17.25 (wave-500: retainer starting life of the played version recorded on the ash-heap card; clan requirement break-checked).
 - 3.819 Ghoul Retainer — DONE v0.17.93 (wave-524).
 - 3.820 Ghouled — DONE v0.17.56 (wave-518, docs/ghouled-design.md; 7627/7628 ticked).
-- 3.825 Gift of Bellona — STUB (cards.ts ~30847: +1 stealth in [val] and [aus]; none printed). Text: [aus] hand size +1 in the resulting combat if blocked; [val] only when a weapon-equip action succeeds, unlock the acting vampire; [VAL] when an equip-from-hand is blocked, equip before combat anyway (pay cost), weapon unusable in round 1. Rulings ANK 20170326, LSJ 20100725, LSJ 20100303, ANK 20180817, LSJ 20080815, LSJ 20090115-1, ANK 20170309, ANK 20201229, ANK 20230824, RTR 20070707.
 - 3.812 Gather — DONE v0.17.29 (graduateChosen.anyPhase; non-turn seats asked at the end of an influence phase; 7618/7619 ticked). Was: NEEDS ENGINE: ANK 20240118 "Can be used (if unlocked) during any Methuselah's influence phase". The graduate ability is offered only when `ctx.turnSeat === controller` in window turn.influence (compile.ts ~31868) and the influence phase gives other seats no decision, so Gather cannot be used in another Methuselah's influence phase. Build an out-of-turn influence-phase window (or offer the ability to non-turn seats there), then add named tests for LSJ 20030520-1 (no rescue from torpor: only the uncontrolled region is a source) and ANK 20240118; tick 3.812, 7618.100812, 7619.100812. Rest of the spec matches print (uncontrolled-graduation.test.ts:85-150).
 - 3.817 Ghoul Escort — DONE v0.17.23 (wave-499: ANK 20181122-1 named test with a block offered on leave-torpor and no escort; ANK 20200203-2/LSJ 20060515 ghoul tag).
 

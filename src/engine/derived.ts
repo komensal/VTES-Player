@@ -1931,6 +1931,7 @@ export function cannotBeEquipped(m: MinionState, kind: "equipment" | "retainer")
 
 /** Restrictions on using equipment are not restrictions on possessing it. */
 export function cannotUseEquipmentEntry(m: MinionState, entry: PermanentInPlay, isEquipment: boolean): boolean {
+  if (m.barredWeapon === entry.card.id) return true;
   // Erosion: a card ON the minion bars melee weapons (any weapon tagged melee).
   if (entry.tags.includes("weapon") && entry.tags.includes("melee") &&
       !m.attachmentsOutOfPlay && m.attached.some((p) => p.statics.cannotUseMeleeWeapons)) return true;

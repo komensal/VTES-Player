@@ -658,6 +658,9 @@ export interface MinionState {
   /** Card names this minion "cannot play again this action" (Shape
    *  Mastery); cleared when the action resolves. */
   barredNamesThisAction?: string[];
+  /** "During the first round of this combat, that weapon cannot be used"
+   *  (Gift of Bellona [VAL]). Lifted at the round boundary or combat end. */
+  barredWeapon?: CardInstanceId;
   /** Ids of attached EQUIPMENT entries this minion may not use right now
    *  (its combat side is barred from equipment — Drawing Out the Beast).
    *  DERIVED from the combat frame by `syncEquipmentBars` on every settle;
@@ -4132,7 +4135,13 @@ export interface ActionFrame {
   /** "…if that Nosferatu blocks, you get +1 hand size during the resulting
    *  combat" (Destilaria Estrela da Paraíba): granted when the block turns
    *  into combat, lapsing with the combat frame. */
-  combatHandBonus?: Array<{ seat: SeatId; amount: number; cardName: string; cardId: CardInstanceId }>;
+  combatHandBonus?: Array<{ seat: SeatId; amount: number; cardName: string; cardId: CardInstanceId; onlyIfBlocked?: boolean }>;
+  /** A weapon arrived on the acting minion during this equip action's
+   *  success (Gift of Bellona [val]). */
+  equippedWeapon?: boolean;
+  /** Gift of Bellona [VAL]: the blocked equip card is on the minion, so it
+   *  is not filed in the ash heap and not equipped a second time. */
+  cardEquippedOnBlock?: boolean;
   /** "If that action is blocked, instead of resolving the block, <this
    *  minion> enters combat with and locks the blocking minion" (Iara): the
    *  block still succeeds and locks the blocker, but the combat is between
@@ -6819,6 +6828,16 @@ export interface TorporBlockWindowFrame {
   victim: MinionId;
 }
 
+/** A blocked equip-a-weapon-from-hand action: before the block takes
+ *  effect, the acting seat may play Gift of Bellona [VAL]. */
+export interface EquipBlockWindowFrame {
+  kind: "equipBlockWindow";
+  seat: SeatId;
+  /** Passed, or the card resolved: the block now carries on. */
+  done: boolean;
+  attempt: BlockAttemptFrame;
+}
+
 /** "Only usable when this vampire is being diablerized" (Crimson Fury,
  *  [ani]/[ANI]) — a reactive window opened BEFORE the diablerie commits,
  *  addressed to the victim's controller. The card costs 1 blood and is
@@ -7080,6 +7099,7 @@ export type Frame =
   | ReferendumFrame
   | DiablerieOfferFrame
   | TorporBlockWindowFrame
+  | EquipBlockWindowFrame
   | DiablerieInterruptFrame
   | DiablerieSuccessFrame
   | MinionBurnFrame

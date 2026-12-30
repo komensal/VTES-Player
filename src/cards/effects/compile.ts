@@ -11199,6 +11199,17 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
       // Wakes may answer a card as it is played during an action, but not
       // during combat [ANK 20210817]. Cancel-specific paths returned above.
       if (ctx.window === "card.asPlayed" && ctx.combat) return [];
+      // "Only usable when an action to equip with a weapon from your hand is
+      // blocked" (Gift of Bellona [VAL]) — the acting minion only.
+      if (ctx.window === "action.blockedEquip") {
+        const actor = findMinion(ctx.state, af.acting);
+        if (!actor || actor.controller !== ctx.seat || actor.kind !== "vampire" || !meetsRequirements(actor, spec)) return [];
+        if (af.played.some((p) => p.minion === actor.id && p.card === spec.name)) return [];
+        return spec.modes
+          .filter((mo) => mo.usable?.includes("atBlockedEquip") && canPlayMode(actor, mo, spec) &&
+            actor.blood >= costOf(spec, ctx, actor, mo).blood)
+          .map((mo) => makeOption(spec, card, actor, mo, {}));
+      }
       // Modifiers and reactions live in the action's effect windows; wake
       // effects are additionally legal inside the as-played window (p. 44).
       // "Only usable after action resolution" (Freak Drive) lives in its
@@ -11374,6 +11385,9 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
           if (ctx.window === "action.afterResolution") {
             if (!modeAfter && !modeWakes) continue;
           } else if (modeAfter) continue;
+          if (mode.usable?.includes("atBlockedEquip")) continue;
+          if (mode.usable?.includes("afterWeaponEquip") &&
+              !(af.resolvedSuccess === true && af.equippedWeapon === true)) continue;
           if (mode.level === "superior" && (mode.usable?.includes("oncePerTurnPerVampireAtSuperior") ?? false)) {
             const log = ctx.state.eventLog;
             const turnStart = log.map((e) => e.type).lastIndexOf("TurnBegan");
@@ -12137,6 +12151,14 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             ops.emit({ type: "MinionUnlocked", minion: me.id });
             break;
           }
+          case "handSizeIfBlocked":
+            ops.addActionCombatHandBonus({
+              seat: play.seat, amount: e.amount, cardName: spec.name, cardId: play.card.id, onlyIfBlocked: true,
+            });
+            break;
+          case "equipBlockedWeapon":
+            ops.equipBlockedWeapon();
+            break;
           case "onlyAgainstMeUnsighted":
             break;
           case "mirrorOnActor":

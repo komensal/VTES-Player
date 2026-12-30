@@ -62,6 +62,9 @@ export type WindowId =
   /** A leave-torpor action was blocked by a vampire: before the blocker's
    *  diablerie offer, Blood Brother Ambush may be played (ruling 7162). */
   | "action.blockedTorpor"
+  /** An action to equip a weapon from hand was blocked: before combat, Gift
+   *  of Bellona [VAL] may be played. */
+  | "action.blockedEquip"
   /** A Methuselah has no pool and is about to be ousted (Life Boon) —
    *  docs/victory-points-design.md §1. */
   | "oust"

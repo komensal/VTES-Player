@@ -4105,6 +4105,12 @@ export type EffectPrimitive =
   /** "This vampire unlocks" (Ensconced, Fantasy World, Field Training,
    *  Gear Up, Go Anarch) — unlocks the ACTING minion, no target needed. §3 */
   | { kind: "unlockSelf"; bloodCost?: number }
+  /** "If this action is blocked, your hand size is one card larger during
+   *  the resulting combat" (Gift of Bellona [aus]). */
+  | { kind: "handSizeIfBlocked"; amount: number }
+  /** "Before combat begins, equip this vampire with the weapon" (Gift of
+   *  Bellona [VAL]) — with `atBlockedEquip`. */
+  | { kind: "equipBlockedWeapon" }
   /** "Ⓓ Lock a minion controlled by your predator or prey" (Distraction
    *  superior) — the mirror, with a RELATION filter rather than an age one. §3 */
   | { kind: "actionLockMinion"; scope: "predatorOrPrey" | "youngerOrAlly"; directed: boolean }
@@ -4803,6 +4809,12 @@ export type UsabilityRule =
   /** "Only usable when an action to equip a non-unique melee weapon from your
    *  hand is successful" (Forger's Hammer) — with afterResolutionByActor. */
   | "afterEquipNonUniqueMelee"
+  /** "Only usable when an action to equip with a weapon is successful" —
+   *  a MODE rule, with afterResolutionByActor. */
+  | "afterWeaponEquip"
+  /** "Only usable when an action to equip with a weapon from your hand is
+   *  blocked" — a MODE rule; offered in `action.blockedEquip` only. */
+  | "atBlockedEquip"
   /** "…of a successful DIRECTED action" (Shadow Cast). */
   | "ifActionDirected"
   /** "Only usable at the end of a successful action DIRECTED AT THE

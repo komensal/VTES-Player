@@ -2946,6 +2946,12 @@ export class VtesEngine implements EngineOps {
           continue;
         }
       }
+      if (top.kind === "equipBlockWindow" && top.done) {
+        this.pop();
+        const af = this.action();
+        if (af) this.finishSuccessfulBlock(af, top.attempt);
+        continue;
+      }
       if (this.settleAnathema()) continue;
       if (this.settleCommandGroups()) continue;
 
@@ -6092,6 +6098,7 @@ export class VtesEngine implements EngineOps {
           this.feedOnFoeHealing(cf);
           if (cf.willContinue && !cf.endedPrematurely) {
             cf.round += 1;
+            this.liftWeaponBar(cf, true);
             delete cf.firstRoundCredits;
             // First-round-only mandatory presses expire with the round.
             cf.mandatoryFirstRoundPresses = { acting: 0, opposing: 0 };
@@ -6319,6 +6326,7 @@ export class VtesEngine implements EngineOps {
                 }
               }
             }
+            this.liftWeaponBar(cf, false);
             this.emit({ type: "CombatEnded", rounds: cf.round });
             this.pop();
             {
@@ -9145,6 +9153,34 @@ export class VtesEngine implements EngineOps {
       this.markNotBlockPenaltiesAfterBlock(af, ba.blocker);
       af.blockedBy = ba.blocker;
       af.step = "blocked";
+      // Gift of Bellona [VAL]: a blocked weapon equip from hand has one
+      // window before anything else the block does.
+      const equipper = this.blockedHandWeapon(af) ? findMinion(this.state, af.acting) : null;
+      if (equipper && !cannotBeEquipped(equipper, "equipment")) {
+        const price = this.equipBlockPrice(af, equipper);
+        if (price.blood <= equipper.blood && price.pool <= getSeat(this.state, af.actingSeat).pool &&
+            this.handlerOptions(af.actingSeat, "action.blockedEquip").length > 0) {
+          this.state.frames.push({ kind: "equipBlockWindow", seat: af.actingSeat, done: false, attempt: ba });
+          return;
+        }
+      }
+      this.finishSuccessfulBlock(af, ba);
+    } else {
+      // A failed attempt does not lock the blocker; back to state A. The
+      // same minion may retry as often as its Methuselah wishes (p. 25),
+      // including after raising intercept. Only forceFail (Enchanting
+      // Gaze) adds the blocker to cannotBlock.
+      this.emit({ type: "BlockFailed", actionId: ba.actionId, blocker: ba.blocker });
+      this.chargeFailedBlock(af, ba.blocker);
+      af.step = "A";
+      cycleRewind(af.cycle);
+      this.askFamilialBondFail(af, ba.blocker);
+    }
+  }
+
+  /** Everything a successful block does once the blocker is locked. */
+  private finishSuccessfulBlock(af: ActionFrame, ba: BlockAttemptFrame): void {
+      const pseudo = findMinion(this.state, ba.blocker);
       if (af.card) {
         const h = this.handler(af.card.instance.name);
         const self = findMinion(this.state, af.acting);
@@ -9366,17 +9402,6 @@ export class VtesEngine implements EngineOps {
           else if (rider.minion === cf.opposing) cf.strengthBonus.opposing += rider.amount;
         }
       }
-    } else {
-      // A failed attempt does not lock the blocker; back to state A. The
-      // same minion may retry as often as its Methuselah wishes (p. 25),
-      // including after raising intercept. Only forceFail (Enchanting
-      // Gaze) adds the blocker to cannotBlock.
-      this.emit({ type: "BlockFailed", actionId: ba.actionId, blocker: ba.blocker });
-      this.chargeFailedBlock(af, ba.blocker);
-      af.step = "A";
-      cycleRewind(af.cycle);
-      this.askFamilialBondFail(af, ba.blocker);
-    }
   }
 
   /** Familial Bond: "If this block fails, the acting minion may choose to
@@ -10084,7 +10109,59 @@ export class VtesEngine implements EngineOps {
     if (af) af.blockRedirectTo = minion;
   }
 
-  addActionCombatHandBonus(args: { seat: SeatId; amount: number; cardName: string; cardId: CardInstanceId }): void {
+  /** The equip card of the current action, when it is a weapon played from
+   *  hand (an equip from a minion or a library search has no `af.card`). */
+  private blockedHandWeapon(af: ActionFrame): boolean {
+    if (!af.card || af.cardEquippedOnBlock) return false;
+    const h = this.registry[af.card.instance.name];
+    return h?.isEquipment === true && (h.weaponProfile !== undefined || (h.permanentTags ?? []).includes("weapon"));
+  }
+
+  private equipBlockPrice(af: ActionFrame, actor: MinionState): { blood: number; pool: number } {
+    // Outside an action: reductions that speak of an equip ACTION do not
+    // apply to this equip (G00131 LSJ 20090115-1, ANK 20170309).
+    return this.priceOf(this.handler(af.card!.instance.name), af.card!.mode, af.card!.params["variant"], actor, actor.id, af.actingSeat, true);
+  }
+
+  /** "Before combat begins, equip this vampire with the weapon instead of
+   *  placing it in your ash heap (pay cost as normal). During the first
+   *  round of this combat, that weapon cannot be used."
+   *  docs/gift-of-bellona-design.md §3 */
+  equipBlockedWeapon(): void {
+    const af = this.action();
+    if (!af?.card || !this.blockedHandWeapon(af)) return;
+    const actor = findMinion(this.state, af.acting);
+    if (!actor) return;
+    const handler = this.handler(af.card.instance.name);
+    const price = this.equipBlockPrice(af, actor);
+    if (price.blood > actor.blood || price.pool > getSeat(this.state, af.actingSeat).pool) return;
+    this.consumeOncePlayCostMods(handler, af.card.mode, af.card.params["variant"], actor);
+    if (price.blood > 0) this.emit({ type: "BloodBurned", minion: actor.id, amount: price.blood });
+    if (price.pool > 0) this.emit({ type: "PoolBurned", seat: af.actingSeat, amount: price.pool });
+    const card = af.card.instance;
+    if (!this.enterPermanent({ card, handler, mode: af.card.mode, seat: af.actingSeat, bearer: actor.id, cost: price.pool })) return;
+    af.cardEquippedOnBlock = true;
+    actor.barredWeapon = card.id;
+  }
+
+  /** The barred weapon's first round is over: hand back the per-combat
+   *  credits it was not counted for when the combat was built. */
+  private liftWeaponBar(cf: CombatFrame, restoreCredits: boolean): void {
+    for (const side of ["acting", "opposing"] as const) {
+      const m = findMinion(this.state, cf[side]);
+      if (!m?.barredWeapon) continue;
+      const entry = m.attached.find((p) => p.card.id === m.barredWeapon);
+      delete m.barredWeapon;
+      if (!restoreCredits || !entry) continue;
+      cf.maneuverCredits[side] += entry.statics.maneuverPerCombat ?? 0;
+      if (cf.equipmentManeuvers) cf.equipmentManeuvers[side] += entry.statics.maneuverPerCombat ?? 0;
+      cf.pressesCombat[side] += entry.statics.pressPerCombat ?? 0;
+      if (cf.pressesContinueOnly) cf.pressesContinueOnly[side] += entry.statics.continuePressPerCombat ?? 0;
+      if (cf.pressesEndOnly) cf.pressesEndOnly[side] += entry.statics.endPressPerCombat ?? 0;
+    }
+  }
+
+  addActionCombatHandBonus(args: { seat: SeatId; amount: number; cardName: string; cardId: CardInstanceId; onlyIfBlocked?: boolean }): void {
     const af = this.action();
     if (af) af.combatHandBonus = [...(af.combatHandBonus ?? []), args];
   }
@@ -10093,7 +10170,10 @@ export class VtesEngine implements EngineOps {
 
     const bonuses = this.action()?.combatHandBonus;
     if (bonuses) {
-      for (const b of bonuses) this.addHandSizeBonus({ ...b, scope: "combat" });
+      const blocked = this.action()!.blockedBy != null;
+      for (const { onlyIfBlocked, ...b } of bonuses) {
+        if (!onlyIfBlocked || blocked) this.addHandSizeBonus({ ...b, scope: "combat" });
+      }
       delete this.action()!.combatHandBonus;
     }
     const effects = this.action()?.combatEffects;
@@ -18345,7 +18425,22 @@ export class VtesEngine implements EngineOps {
     }
   }
 
+  /** A continued equip action whose weapon already arrived on the block has
+   *  nothing left to do; a successful equip notes a weapon that arrived. */
   private applySuccessEffects(af: ActionFrame): boolean {
+    if (af.cardEquippedOnBlock) return false;
+    const weapons = (): string[] => (findMinion(this.state, af.acting)?.attached ?? [])
+      .filter((p) => p.tags.includes("weapon")).map((p) => p.card.id);
+    const before = new Set(weapons());
+    const h = af.card ? this.registry[af.card.instance.name] : undefined;
+    const equipping = af.equipAction === true || !!af.equipMove?.length ||
+      h?.isEquipment === true || (!!h && !!af.card && isEquipActionCard(h, af.card.params["variant"]));
+    const entered = this.applySuccessEffectsInner(af);
+    if (equipping && !af.grantedEdgeCostUnpaid && weapons().some((id) => !before.has(id))) af.equippedWeapon = true;
+    return entered;
+  }
+
+  private applySuccessEffectsInner(af: ActionFrame): boolean {
     let entered = false;
     {
       // The action's cost is paid at resolution, only on success (p. 27).
@@ -18733,7 +18828,7 @@ export class VtesEngine implements EngineOps {
     ) {
       entered = true;
     }
-    if (af.card && !entered && af.returnActionCard) {
+    if (af.card && !entered && af.returnActionCard && !af.cardEquippedOnBlock) {
       this.returnCardToHand(af.actingSeat, af.card.instance.id, af.card.instance.name);
       if (cardsTowardHandSize(this.state, af.actingSeat) > this.handSizeOf(af.actingSeat)) {
         this.discardDownToHandSize(af.actingSeat, "Red Herring", af.card.instance.id);
@@ -18749,6 +18844,7 @@ export class VtesEngine implements EngineOps {
       for (const m of seat.minions) {
         delete m.asIfDisciplinesThisAction;
         delete m.barredNamesThisAction;
+        delete m.barredWeapon;
       }
     }
     // Enkil Cog: the one action the lock paid for has been taken. An action
@@ -18957,7 +19053,8 @@ export class VtesEngine implements EngineOps {
    *  wrong heap to boot). One helper for every site that burns the card,
    *  so the routing cannot drift between them. */
   private burnActionCard(af: ActionFrame): void {
-    if (!af.card) return;
+    // On the minion already (Gift of Bellona [VAL]), not in limbo.
+    if (!af.card || af.cardEquippedOnBlock) return;
     const { id, name, owner } = af.card.instance;
     if (af.removeCardFromGame) {
       this.emit({ type: "CardRemovedFromGame", seat: owner ?? af.actingSeat, cardId: id, name });
@@ -19369,6 +19466,11 @@ export class VtesEngine implements EngineOps {
           ...this.handlerOptions(seat, "torpor"),
         ]);
       }
+      case "equipBlockWindow":
+        return this.dp(top.seat, "action.blockedEquip", [
+          passOption("Decline"),
+          ...this.handlerOptions(top.seat, "action.blockedEquip"),
+        ]);
       case "torporBlockWindow":
         return this.dp(top.seat, "action.blockedTorpor", [
           passOption("Decline"),
@@ -22609,6 +22711,9 @@ export class VtesEngine implements EngineOps {
         // (settle resolves the underlying af.step "blocked").
         this.pop();
         return;
+      case "equipBlockWindow":
+        top.done = true;
+        return;
       case "torporBlockWindow": {
         // No Ambush: on to the blocker's diablerie opportunity (p. 24).
         const { blocker: bid, blockerSeat, victim } = top;
@@ -25212,6 +25317,7 @@ export class VtesEngine implements EngineOps {
         return this.combatDecision(top).seat;
       case "diablerieOffer":
         return top.offerSeat;
+      case "equipBlockWindow":
       case "torporBlockWindow":
         return top.seat;
       case "diablerieInterrupt":

@@ -860,7 +860,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.822 100822 The Ghouls of Plaza Morería (Ally)
 - [x] 3.823 100823 Gianna di Canneto (Ally)
 - [x] 3.824 100824 Giant's Blood (Master)
-- [ ] 3.825 100825 Gift of Bellona (Action Modifier)
+- [x] 3.825 100825 Gift of Bellona (Action Modifier)
 - [x] 3.826 100826 Gift of Experience (Master)
 - [x] 3.827 100827 Gift of Proteus (Action)
 - [x] 3.828 100828 Gift of Sleep (Action Modifier/Reaction)
@@ -4306,7 +4306,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7101.100134|Barrenness — verify ruling against engine: "The burn option can be used if all your vampires with [mal] are in torpor. [LSJ 20091203]" ([mal], [LSJ 20091203])
 - [x] 7102.100135|The Barrens — verify ruling against engine: "Cannot be used when a card is played to draw a card that would cancel it "as it is played". [RTR 20040501]" ([RTR 20040501])
 - [ ] 7103.100137|Baseball Bat — verify ruling against engine: "If put into play in a special way (eg. using {100392|Concealed Weapon}), it is replaced immediately. [LSJ 20080702-2]" ([LSJ 20080702-2])
-- [ ] 7104.100137|Baseball Bat — verify ruling against engine: "If played normally, it is not replaced if {100825|Gift of Bellona} is played after being blocked. [ANK 20200517-3]" ([ANK 20200517-3])
+- [x] 7104.100137|Baseball Bat — verify ruling against engine: "If played normally, it is not replaced if {100825|Gift of Bellona} is played after being blocked. [ANK 20200517-3]" ([ANK 20200517-3])
 - [x] 7105.100142|Bauble — verify ruling against engine: "If it is burned by another mean than its effect, the weapon is not burned. [LSJ 20090113-1]" ([LSJ 20090113-1])
 - [x] 7106.100142|Bauble — verify ruling against engine: "It cannot be burned if the target equipment is not in play. [RTR 20080808]" ([RTR 20080808])
 - [x] 7107.100142|Bauble — verify ruling against engine: "Still cannot be burned if the target equipment was burned and somehow returned to play. [LSJ 20040726] [ANK 20191031]" ([LSJ 20040726], [ANK 20191031])
@@ -4574,7 +4574,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7369.100483|Curse of Nitocris — verify ruling against engine: "Only moves when a Methuselah gets the Edge who does not already have the Edge. [LSJ 19971006]" ([LSJ 19971006])
 - [x] 7370.100485|Dabbler — verify ruling against engine: "Cannot be used if the action is canceled. [ANK 20220411]" ([ANK 20220411])
 - [x] 7371.100485|Dabbler — verify ruling against engine: "Takes into account all the cards played, even if they are canceled. [ANK 20220411]" ([ANK 20220411])
-- [ ] 7372.100487|Dagger — verify ruling against engine: "Still allows to fetch a second Dagger if equipped in a non-standard way (eg. {100825|Gift of Bellona}). [LSJ 20100421]" ([LSJ 20100421])
+- [x] 7372.100487|Dagger — verify ruling against engine: "Still allows to fetch a second Dagger if equipped in a non-standard way (eg. {100825|Gift of Bellona}). [LSJ 20100421]" ([LSJ 20100421])
 - [ ] 7373.100488|Dagon's Call — verify ruling against engine: "Both the strike and the environmental damage would get boosted by {100489|Dam the Heart's River}. [PIB 20150520]" ([PIB 20150520])
 - [ ] 7374.100488|Dagon's Call — verify ruling against engine: "'[QUI] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([QUI], [TOM 19960225])
 - [ ] 7375.100489|Dam the Heart's River — verify ruling against engine: "The opponent is the one affected by frenzy (eg. for {100176|Blade of Enoch}). [ANK 20220409]" ([ANK 20220409])
@@ -4834,7 +4834,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7629.100823|Gianna di Canneto — verify ruling against engine: "She can use her ability to burn an equipment an opponent has commited to use as a strike (eg. by using the maneuver of"
 - [ ] 7630.100823|Gianna di Canneto — verify ruling against engine: "'She cannot use her ability to inflict damage if a "Strike: combat ends" was used, or if combat ends due to first strike"
 - [x] 7631.100824|Giant's Blood — verify ruling against engine: "Cannot target an uncontrolled vampire. [LSJ 20061109]" ([LSJ 20061109])
-- [ ] 7632.100825|Gift of Bellona — verify ruling against engine: "'[val] Can be used when fetching a weapon from another minion, even if other equipments are also retrieved. [ANK 20170326]'" ([val], [ANK 20170326])
+- [x] 7632.100825|Gift of Bellona — verify ruling against engine: "'[val] Can be used when fetching a weapon from another minion, even if other equipments are also retrieved. [ANK 20170326]'" ([val], [ANK 20170326])
 - [x] 7633.100827|Gift of Proteus — verify ruling against engine: "The number of cards to put on it is announced when the action is declared, they must be in hand before drawing the replacement"
 - [x] 7634.100827|Gift of Proteus — verify ruling against engine: "At action resolution, the number of cards declared must be put on the card. If there are less cards available (eg. {100771|Form"
 - [x] 7635.100836|Glaser Rounds — verify ruling against engine: "Must wait until the second time a given gun is used in a given combat to play it. [RTR 19941109]" ([RTR 19941109])

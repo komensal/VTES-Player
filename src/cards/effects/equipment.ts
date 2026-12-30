@@ -162,7 +162,11 @@ function dagger(spec: CardSpec): CardHandler {
     onEnterPlay(entry, owner, ops) {
       base.onEnterPlay?.(entry, owner, ops);
       const equipping = ops.action();
-      if (!owner.minion || equipping?.card?.instance.id !== entry.card.id) return;
+      // An equip from hand with no action of the Dagger's own (Concealed
+      // Weapon, a card that equips): equipped, and it just left the hand.
+      const left = [...ops.state.eventLog].reverse().find((e) => e.type === "CardLeftZone" && e.cardId === entry.card.id);
+      const fromHand = ops.enterPlayEquipped === true && left?.type === "CardLeftZone" && left.zone === "hand";
+      if (!owner.minion || (equipping?.card?.instance.id !== entry.card.id && !fromHand)) return;
       const seat = getSeat(ops.state, controllerOf(entry, owner));
       if (![...seat.hand, ...(seat.ashHeap ?? [])].some((c) => c.name === spec.name && c.id !== entry.card.id)) return;
       ops.raiseChoice({ seat: seat.id, cardName: spec.name, cardId: entry.card.id, key: "second", optional: true });

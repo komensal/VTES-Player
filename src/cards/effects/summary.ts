@@ -488,6 +488,8 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   lockYoungerOfClan: "deny",
   commandVampires: "board",
   unlockSelf: "unlock",
+  handSizeIfBlocked: "combat",
+  equipBlockedWeapon: "board",
   unlockViaCorruption: "unlock",
   unlockForBlood: "unlock",
   moveBloodBankToVampire: "bloodGain",
