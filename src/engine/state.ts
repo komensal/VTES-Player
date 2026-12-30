@@ -1157,6 +1157,17 @@ export interface PermanentStatics {
    *  Offered from the bearer's attached card, once per combat per card.
    *  docs/contagion-design.md §3 */
   corruptionStrike?: boolean;
+  /** "Goratrix can steal 2 blood as a ranged strike" (Anastasz steals 1): a
+   *  strike printed on the vampire, offered every strike, never spent. */
+  rangedStealStrike?: number;
+  /** "Ian may play cards that require a Discipline as though he has the basic
+   *  level of that Discipline. Each Master: Discipline card placed on him gives
+   *  him the superior level." He does not HAVE the Discipline [LSJ 19980303].
+   *  docs/play-as-though-design.md */
+  playsMissingDisciplines?: boolean;
+  /** "If there are any other justicars ready, Anastasz gets 1 fewer vote from
+   *  his justicar title." */
+  fewerVoteIfOtherReadyJusticar?: boolean;
   /** "The attached minion burns N blood or life each time they announce an
    *  action" (Art's Traumatic Essence): a vampire burns blood, an ally
    *  loses life (an emptied ally burns at the next settle). */

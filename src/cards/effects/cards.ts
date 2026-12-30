@@ -7,7 +7,7 @@
  */
 
 import type { ActionFrame, CardHandler, CardInstance, CardInstanceId, DisciplineLevel, CardPlayFrame, ChoiceFrame, ConditionalStatic, MinionId, EngineOps, GameState, HandlerRegistry, LegalOption, MinionState, PermanentInPlay, PermanentStatics, PlayContext, PlayCostCardType, ReferendumFrame, SeatId, VampireTitle } from "../../engine/index.ts";
-import { TITLE_VOTES, isInfernal, BLOOD_BROTHER_CIRCLES, actionCardContinuable, actionTargetSeats, ashCombatOptions, locquipmentTargets,vampireCircle, auraBlocksPolitical, canRepeatAction, blockEligibleSeats, blockWouldSucceed, bleedAnnounceTax, bleedBarred, bleedSpent, cannotAttemptBleed, canReact, mayAttemptBlock, canAct, canUseCombatManeuver, canManeuverNow, committedDiablerieSinceLastTurn, isMinionCardPlay, playCostFor, canGainBlood, capacityOf, isSterile, CITY_TITLES, CLANS, disciplinesOf, DISCIPLINES, handSizeOf, cardsTowardHandSize, minionHasTag, cannotBeEquipped, currentBleed, currentIntercept, currentStealth, findMinion, getMinion, getSeat, hasVoice, isBlackHand, isReady, isSeraph, playOptionId, predatorOf, preyOf, referendumOpenToPlay, titleContestKey, untargetableBy, vampireMayVote, vampireVotes } from "../../engine/index.ts";
+import { TITLE_VOTES, isInfernal, BLOOD_BROTHER_CIRCLES, actionCardContinuable, actionTargetSeats, ashCombatOptions, locquipmentTargets,vampireCircle, auraBlocksPolitical, canRepeatAction, blockEligibleSeats, blockWouldSucceed, bleedAnnounceTax, bleedBarred, bleedSpent, cannotAttemptBleed, canReact, mayAttemptBlock, canAct, canUseCombatManeuver, canManeuverNow, committedDiablerieSinceLastTurn, isMinionCardPlay, playCostFor, canGainBlood, capacityOf, isSterile, CITY_TITLES, CLANS, disciplinesOf, DISCIPLINES, handSizeOf, cardsTowardHandSize, minionHasTag, cannotBeEquipped, currentBleed, currentIntercept, currentStealth, findMinion, getMinion, getSeat, hasVoice, playLevelOf, playsMissingDisciplines, isBlackHand, isReady, isSeraph, playOptionId, predatorOf, preyOf, referendumOpenToPlay, titleContestKey, untargetableBy, vampireMayVote, vampireVotes } from "../../engine/index.ts";
 import {
   allocToParams,
   applyReferendumRiders,
@@ -41535,7 +41535,7 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(200073, "Amenophobis (G4)", {}), // fala 46 wierna (300) cryptPerm Gehenna
         cryptPerm(200074, "Amisa (G2)", { grantedAction: { do: "lockMinion", minCapacity: 8, directed: true } }),
         flatCrypt(200076, "Anarch Convert (ANY)", {}), // fala 46 wierna (300) dobrane vanilla
-        flatCrypt(200078, "Anastasz di Zagreb (G3)", {}), // fala 46 wierna (300) dobrane vanilla
+        flatCrypt(200078, "Anastasz di Zagreb (G3)", { fewerVoteIfOtherReadyJusticar: true, rangedStealStrike: 1 }),
     cryptPerm(200079, "Anatole, Prophet of Gehenna (G2)", { statics: { intercept: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
     flatCrypt(200080, "Andre LeRoux (G5)", {}),
         condCrypt(200081, "André the Manipulator (G5)", [{ handSize: 2 }]), // printed text is only "+2 hand size while ready"; the draw/discard clause was invented
@@ -41864,7 +41864,7 @@ export const cryptSpecs: CardSpec[] = [
       rushCrypt(200526, "Glycon (G3)", { targets: "minion", lockedOnly: true }),
       cryptPerm(200527, "Gold Pan Dan (G5)", { afterCombatAct: { blood: 1, do: "unlock" } }),
 
-    flatCrypt(200528, "Goratrix (G2)", { bleed: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+    flatCrypt(200528, "Goratrix (G2)", { bleed: 1, rangedStealStrike: 2 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200529, "Goratrix (G2 ADV)", { bleed: 1 }), // fala 46 wierna (300) statics
       flatCrypt(200530, "Gotsdam, The Tired Warrior (G4)", {}), // fala 47 wierna (300) vanilla
     flatCrypt(200531, "Gracetius (G5)", { strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
@@ -41933,7 +41933,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200613, "Humo (G4)", { stealth: 1 }), // fala 46 wierna (300) statics
       cryptPerm(200614, "Husamettin (G2)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200615, "Iago Castille (G6)", { intercept: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200616, "Ian Forestal (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      flatCrypt(200616, "Ian Forestal (G2)", { playsMissingDisciplines: true }), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       cryptPerm(200618, "Ibn Khaldun, Scholar (G4)", {}), // fala 46 wierna (300) cryptPerm
       cryptPerm(200619, "Icarus, The Manchurian (G4)", { bleedRiders: { lookAtHand: true } }),
       cryptPerm(200620, "Idalia, Prophet of Guadalajara (G2)", { unlockAfterSuccess: ["equip"] }),
@@ -46008,7 +46008,7 @@ const abandoningTheFlesh: CardHandler = {
     const frame = ctx.state.frames.find((f) => f.kind === "minionBurn");
     if (frame?.kind !== "minionBurn" || frame.reformOnly) return [];
     const vampire = findMinion(ctx.state, frame.minion);
-    if (!vampire || vampire.controller !== ctx.seat || disciplinesOf(vampire)["dem"] === undefined) return [];
+    if (!vampire || vampire.controller !== ctx.seat || playLevelOf(vampire, "dem") === undefined) return [];
     if (getSeat(ctx.state, ctx.seat).permanents.some((entry) => entry.card.name === this.name)) return [];
     return [{
       id: playOptionId(this.name, "basic", vampire.id, card.id),
@@ -46029,7 +46029,7 @@ const abandoningTheFlesh: CardHandler = {
     if (entry.locked || ctx.seat !== (entry.controller ?? owner.seat) || !af ||
         (af.step !== "A" && af.step !== "C") || af.actionKind !== "bleed") return [];
     const actor = findMinion(ctx.state, af.acting);
-    if (!actor || disciplinesOf(actor)["dem"] === undefined) return [];
+    if (!actor || playLevelOf(actor, "dem") === undefined) return [];
     return [{
       id: `ability:Abandoning the Flesh:${entry.card.id}:bleed`,
       kind: "useAbility",
@@ -46042,7 +46042,7 @@ const abandoningTheFlesh: CardHandler = {
     const af = ops.action();
     if (entry.locked || !af || (af.step !== "A" && af.step !== "C") || af.actionKind !== "bleed") return;
     const actor = findMinion(ops.state, af.acting);
-    if (!actor || disciplinesOf(actor)["dem"] === undefined) return;
+    if (!actor || playLevelOf(actor, "dem") === undefined) return;
     ops.emit({ type: "PermanentLocked", cardId: entry.card.id });
     ops.emit({ type: "BleedAmountModified", actionId: af.actionId, delta: 1, source: entry.card.id, limited: true });
   },
@@ -46063,7 +46063,7 @@ const reformBody: CardHandler = {
     if (frame?.kind !== "minionBurn" || !frame.reformOnly) return [];
     const m = findMinion(ctx.state, frame.minion);
     if (!m || m.controller !== ctx.seat) return [];
-    const level = disciplinesOf(m)["vic"];
+    const level = playLevelOf(m, "vic");
     if (!level) return [];
     const modes: ("basic" | "superior")[] = level === "superior" ? ["basic", "superior"] : ["basic"];
     return modes.map((mode) => ({
@@ -46143,7 +46143,7 @@ const heavensGate: CardHandler = {
     const out: LegalOption[] = [];
     for (const v of getSeat(ctx.state, ctx.seat).minions) {
       if (v.kind !== "vampire" || !isReady(v) || v.locked || v.blood < 1 || v.id === cf.acting || v.id === cf.opposing) continue;
-      const has = disciplinesOf(v);
+      const has = { obe: playLevelOf(v, "obe"), nec: playLevelOf(v, "nec") };
       const modes: ("basic" | "superior")[] = burning
         ? has["obe"] === "superior" ? ["basic", "superior"] : has["obe"] ? ["basic"] : []
         : has["nec"] ? ["basic"] : [];
@@ -48974,7 +48974,7 @@ const hideTheMind: CardHandler = {
     const seat = getSeat(ctx.state, ctx.seat);
     for (const m of seat.minions) {
       if (m.kind !== "vampire" || !isReady(m)) continue;
-      const obf = disciplinesOf(m)["obf"];
+      const obf = playLevelOf(m, "obf");
       if (!obf) continue;
       // Basic [obf]: a combat card, cancelled by a vampire in the combat.
       const cf = ctx.combat;
@@ -54025,19 +54025,26 @@ const platinumProtocol: CardHandler = {
       if (m.kind !== "vampire" || !canAct(m) || bleedSpent(m) || cannotAttemptBleed(ctx.state, m) || m.sect !== "anarch") continue;
       // A multi-Discipline card still needs ONE of its printed Disciplines [LSJ 20011204-3] — the bespoke twin of
       // the check `modesFor` makes for spec cards (2026-12-28).
-      if (!(["obf", "pre", "pro"] as const).some((d) => disciplinesOf(m)[d] !== undefined)) continue;
+      if (!(["obf", "pre", "pro"] as const).some((d) => playLevelOf(m, d) !== undefined)) continue;
       // Tainted Vitae's announcement tax (docs/hunt-success-design.md §3).
       if (m.blood < bleedAnnounceTax(m, prey.id)) continue;
-      opts.push({
-        id: playOptionId("The Platinum Protocol", "basic", m.id, card.id),
-        kind: "playCard",
-        label: `The Platinum Protocol — ${m.name}`,
-        card: card.id,
-        name: "The Platinum Protocol",
-        minion: m.id,
-        mode: "basic",
-        params: {},
-      });
+      // Ian Forestal may meet ONE missing clause "as though": his choice.
+      const missing = playsMissingDisciplines(m)
+        ? (["obf", "pre", "pro"] as const).filter((d) => disciplinesOf(m)[d] === undefined) : [];
+      for (const borrow of missing.length > 0 ? missing : [null]) {
+        opts.push({
+          id: borrow
+            ? playOptionId("The Platinum Protocol", "basic", m.id, borrow, card.id)
+            : playOptionId("The Platinum Protocol", "basic", m.id, card.id),
+          kind: "playCard",
+          label: `The Platinum Protocol${borrow ? ` (${borrow})` : ""} — ${m.name}`,
+          card: card.id,
+          name: "The Platinum Protocol",
+          minion: m.id,
+          mode: "basic",
+          params: borrow ? { variant: borrow } : {},
+        });
+      }
     }
     return opts;
   },
@@ -54045,14 +54052,14 @@ const platinumProtocol: CardHandler = {
     if (!play.minion) return;
     const m = getMinion(ops.state, play.minion);
     const params: { actionKind: "bleed"; bleedBonus?: number; inherentStealth?: number } = { actionKind: "bleed" };
-    if (m.disciplines["obf"]) params.inherentStealth = 1;
-    if (m.disciplines["pre"]) params.bleedBonus = 1;
+    if (m.disciplines["obf"] || play.params["variant"] === "obf") params.inherentStealth = 1;
+    if (m.disciplines["pre"] || play.params["variant"] === "pre") params.bleedBonus = 1;
     ops.announceCardAction(play, params);
   },
   resolveCardAction(af, ops) {
     const m = findMinion(ops.state, af.acting);
     const cardId = af.card?.instance.id;
-    if (!m || !cardId || !m.disciplines["pro"] || currentBleed(ops.state, af) < 1) return;
+    if (!m || !cardId || !(m.disciplines["pro"] || af.card?.params["variant"] === "pro") || currentBleed(ops.state, af) < 1) return;
     if (af.target === null || getSeat(ops.state, af.target).minions.length === 0) return;
     ops.raiseChoice({
       seat: af.actingSeat,
@@ -54386,14 +54393,20 @@ function disciplinesUsedBy(
   variant: string | undefined,
 ): string[] {
   const spec = cardSpecs.find((s) => s.name === cardName);
-  const has = (d: string): boolean => disciplinesOf(actor)[d] !== undefined;
+  const has = (d: string): boolean => playLevelOf(actor, d) !== undefined;
   if (!spec) {
     // A BESPOKE card has no spec to read modes from, so read what it prints (owner report 2026-12-29: The
     // Platinum Protocol played with obf, pre and pro counted NO Disciplines, and Dabbler never offered). A
     // multi-Discipline card used every printed Discipline the vampire has; any other card used one.
     const printed = printedDisciplines(cardName).filter(has);
     if (printed.length === 0) return [];
-    if (multiDisciplineText(cardName)) return printed;
+    if (multiDisciplineText(cardName)) {
+      // Only one clause may be met "as though" (Ian Forestal).
+      const own = printed.filter((d) => disciplinesOf(actor)[d] !== undefined);
+      const borrow = variant !== undefined && printed.includes(variant) && !own.includes(variant)
+        ? variant : printed.find((d) => !own.includes(d));
+      return borrow !== undefined ? [...own, borrow] : own;
+    }
     return [printed.find((d) => !already.has(d)) ?? printed[0]!];
   }
   if (spec.modes.length === 0) return [];
@@ -54414,6 +54427,7 @@ function disciplinesUsedBy(
     // "More than one Discipline can be used to play this card": every rider
     // mode this vampire meets is part of the play.
     const out: string[] = [];
+    let borrowedOne = false;
     for (const m of spec.modes) {
       if (m.discipline === null) continue;
       const req = m.discipline;
@@ -54423,7 +54437,13 @@ function disciplinesUsedBy(
           : Array.isArray(req)
             ? req.some(has)
             : req.all.every(has);
-      if (met) out.push(...contribute(req));
+      if (!met) continue;
+      // Only one clause may be met "as though" (Ian Forestal).
+      if (typeof req === "string" && disciplinesOf(actor)[req] === undefined) {
+        if (borrowedOne || (variant !== undefined && variant !== req)) continue;
+        borrowedOne = true;
+      }
+      out.push(...contribute(req));
     }
     return out;
   }
@@ -55346,7 +55366,7 @@ const disarmingPresence: CardHandler = {
   ...compileSpec(specByName("Disarming Presence")),
   options(card, ctx) {
     const caller = beforeVotesCaller(ctx);
-    const pre = caller ? disciplinesOf(caller)["pre"] : undefined;
+    const pre = caller ? playLevelOf(caller, "pre") : undefined;
     if (!caller || !pre) return [];
     const levels: Array<NonNullable<CardPlayFrame["mode"]>> =
       pre === "superior" ? ["basic", "superior"] : ["basic"];

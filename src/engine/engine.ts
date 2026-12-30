@@ -6954,7 +6954,7 @@ export class VtesEngine implements EngineOps {
     // reaches however the minion is armed.
     if (cf.handStrikesOnly) return false;
     for (const p of m.attached) {
-      if (this.handler(p.card.name)?.weaponProfile?.ranged) return true;
+      if (this.handler(p.card.name)?.weaponProfile?.ranged || p.statics.rangedStealStrike) return true;
     }
     return (cf.grantedStrikes?.[side] ?? []).some((g) => g.kind === "stealBlood");
   }
@@ -21559,6 +21559,20 @@ export class VtesEngine implements EngineOps {
               params: { card: p.card.id },
             });
           }
+          // "Goratrix can steal 2 blood as a ranged strike": printed on the
+          // vampire, offered at any range, never spent. `card` keeps it from
+          // spending a granted blood-steal of the same size.
+          for (const p of striker?.attached ?? []) {
+            const n = p.statics.rangedStealStrike;
+            if (!n || options.some((o) => o.id === `strike:stealBlood:${n}`)) continue;
+            options.push({
+              id: `strike:stealBlood:${n}`,
+              kind: "chooseStrike",
+              label: `Strike: steal ${n} blood (ranged)`,
+              strike: "stealBlood",
+              params: { amount: String(n), card: p.card.id },
+            });
+          }
         }
         if (cf.range === "close" && !cf.handStrikesOnly) {
           const me = findMinion(this.state, cf[side]);
@@ -22334,7 +22348,8 @@ export class VtesEngine implements EngineOps {
         if (!side) throw new Error("no striker awaiting a strike");
         // A granted strike is SPENT when taken, whichever kind it is.
         const granted = top.grantedStrikes?.[side];
-        const takenGrant = option.params?.["cost"] ? undefined : granted?.find((g) => g.kind === option.strike);
+        const takenGrant = option.params?.["cost"] || (option.strike === "stealBlood" && option.params?.["card"])
+          ? undefined : granted?.find((g) => g.kind === option.strike);
         if (granted && takenGrant && !takenGrant.reusable) granted.splice(granted.indexOf(takenGrant), 1);
         if (option.strike === "burnEquipment") {
           const equipment = option.params?.["equipment"];

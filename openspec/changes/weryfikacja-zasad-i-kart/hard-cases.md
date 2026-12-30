@@ -365,10 +365,6 @@ Decision: do it — no owner decision needed (specs in `src/cards/effects/cards.
 - 3.608 Echo of Harmonies — DONE v0.16.49 (wave-430, docs/echo-of-harmonies-design.md).
 - 3.613 Edge of the World — DONE v0.16.48 (wave-429; ousts now settle before the after-resolution window when no Life Boon window is needed). "Usable by a ready Guruhi you control, acting or not. Only usable if you have gained a victory point during this action. You gain 4 pool. If this Guruhi is acting, he or she unlocks and gains enough blood from the bank to reach full capacity. Only one Edge of the World can be played each action." No rulings.
 
-### 6659.200616 | Ian Forestal — printed ability is not implemented
-Decision: do it — no owner decision needed (a new "as though basic level" requirement mechanism touching every card requirement).
-- Printed: "Sabbat: Ian may play cards that require a Discipline as though he has the basic level of that Discipline. Each Master: Discipline card placed on him gives him the superior level of that Discipline." The spec is `flatCrypt(200616, …, {})`. Rulings LSJ 20011217 / 20090508 (one requirement of a multi-Discipline card only), LSJ 19980303, LSJ 20020218, LSJ 20080205-2, LSJ 20060417. Must keep working while he is treated as an ally (The Grandest Trick, LSJ 20070301: build it on a path `ownDisciplines`'s `asAlly` branch keeps).
-
 ## Resolved
 
 Moved to `hard-cases-resolved.md` — append finished entries there.

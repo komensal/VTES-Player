@@ -1161,7 +1161,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1123 101123 Lord of Serenity (Action)
 - [ ] 3.1124 101124 Loss (Action)
 - [x] 3.1125 101125 Lost in Crowds (Action Modifier)
-- [ ] 3.1126 101126 Lost in Translation (Reaction)
+- [x] 3.1126 101126 Lost in Translation (Reaction)
 - [ ] 3.1127 101127 The Louvre, Paris (Master)
 - [ ] 3.1128 101128 Loving Agony (Combat)
 - [ ] 3.1129 101129 Loyal Street Gang (Ally)
@@ -2731,7 +2731,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6103.200075 Ana Rita Montaña (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6104.200076 Anarch Convert (GANY) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6105.200077 Anastasia Grey (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6106.200078 Anastasz di Zagreb (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6106.200078 Anastasz di Zagreb (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6107.200079 Anatole, Prophet of Gehenna (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6108.200080 Andre LeRoux (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6109.200081 André the Manipulator (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2766,7 +2766,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6138.200110 Antoinette, She Who Watches (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6139.200111 Antoinette Dubois (G4) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6140.200112 Antoinette DuChamp (G2) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6141.200113 Anton (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6141.200113 Anton (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6142.200114 Antón de Concepción (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6143.200115 Antonino (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6144.200116 Antonio d'Erlette (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2984,7 +2984,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6356.200321 Dark Selina (G5) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6357.200322 Darlene Killian (G5) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6358.200323 Darrell Boyce, Consul (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6359.200324 Darva Felispa (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6359.200324 Darva Felispa (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6360.200325 Darvag, The Butcher of Rus (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6361.200326 David Morgan, The Scourge (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6362.200327 De Sade (G5) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3191,7 +3191,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6563.200525 Gloria Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6564.200526 Glycon (G3) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6565.200527 Gold Pan Dan (G5) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6566.200528 Goratrix (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6566.200528 Goratrix (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6567.200529 Goratrix (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6568.200530 Gotsdam, The Tired Warrior (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6569.200531 Gracetius (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3284,7 +3284,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6656.200614 Husamettin (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6657.200615 Iago Castille (G6) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6658.201697 Ian Carfax (G7) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6659.200616 Ian Forestal (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6659.200616 Ian Forestal (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6660.200617 Ian Wallingford (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6661.200618 Ibn Khaldun, Scholar (G4) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6662.200619 Icarus, The Manchurian (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3687,7 +3687,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7059.201011 Morlock (G4) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7060.201012 Morrow the Sage (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7061.201013 Mosfair (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7062.201014 Mouse (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7062.201014 Mouse (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7063.201015 Mowgli (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7064.201016 Mr. Noir (G4) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7065.201017 Muaziz, Archon of Ulugh Beg (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4713,9 +4713,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7508.100650|Enticement — verify ruling against engine: "If the edge is lost during the action (eg. {200597|High Priest Angra Mainyu}), the prey takes no damage but you still"
 - [x] 7509.100651|Entombment — verify ruling against engine: "Only effective at close range. [RBK resolve-strike] [LSJ 20000110]" ([RBK resolve-strike], [LSJ 20000110])
 - [ ] 7510.100651|Entombment — verify ruling against engine: "'[OBT] The opponent is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]'" ([OBT], [LSJ 20090622-2])
-- [ ] 7511.100656|The Erciyes Fragments — verify ruling against engine: "Cannot be used when a card is played to draw a card that would cancel it "as it is played". [RTR 20040501]" ([RTR 20040501])
-- [ ] 7512.100656|The Erciyes Fragments — verify ruling against engine: "If used to play a political action and {100519|Delaying Tactics} is played, the political action card goes to its owner's"
-- [ ] 7513.100656|The Erciyes Fragments — verify ruling against engine: "All other players can see which card is selected from the ash heap. [ANK 20200523]" ([ANK 20200523])
+- [x] 7511.100656|The Erciyes Fragments — verify ruling against engine: "Cannot be used when a card is played to draw a card that would cancel it "as it is played". [RTR 20040501]" ([RTR 20040501])
+- [x] 7512.100656|The Erciyes Fragments — verify ruling against engine: "If used to play a political action and {100519|Delaying Tactics} is played, the political action card goes to its owner's"
+- [x] 7513.100656|The Erciyes Fragments — verify ruling against engine: "All other players can see which card is selected from the ash heap. [ANK 20200523]" ([ANK 20200523])
 - [ ] 7514.100658|Erosion — verify ruling against engine: "Erosion resets a minion's base strength. Any modifiers, including inherent modifiers, are applied to the new base. If"
 - [ ] 7515.100661|Escaped Mental Patient — verify ruling against engine: "Must choose when declaring strike between a normal hand strike or the aggravated hand strike his ability gives him. [ANK"
 - [ ] 7516.100661|Escaped Mental Patient — verify ruling against engine: "Does not burn at the end of combat if another effect let him make a hand strike at +1 damage. "If he does so" only applies"
@@ -5070,8 +5070,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7865.101121|Loner — verify ruling against engine: "Only considers the minions controlled during the influence phase. It does not care if minions you no longer control acted"
 - [ ] 7866.101123|Lord of Serenity — verify ruling against engine: "'[for] Is not the default action, no blood is paid for the rescue. [ANK 20181017]'" ([for], [ANK 20181017])
 - [ ] 7867.101124|Loss — verify ruling against engine: ""[qui] Is directed against the Methuselah controlling the equipment or location, not the minion it's on. [LSJ 20090324]"" ([qui], [LSJ 20090324])
-- [ ] 7868.101126|Lost in Translation — verify ruling against engine: "Must be played before action resolution, ie. before any modifier or reaction played "as the action/bleed would be successful""
-- [ ] 7869.101126|Lost in Translation — verify ruling against engine: "'Can be played when failing to block because of stealth: it is still declining to block. [ANK 20211003]'" ([ANK 20211003])
+- [x] 7868.101126|Lost in Translation — verify ruling against engine: "Must be played before action resolution, ie. before any modifier or reaction played "as the action/bleed would be successful""
+- [x] 7869.101126|Lost in Translation — verify ruling against engine: "'Can be played when failing to block because of stealth: it is still declining to block. [ANK 20211003]'" ([ANK 20211003])
 - [ ] 7870.101127|The Louvre, Paris — verify ruling against engine: "Can be used at any time, even between two actions, during another Methuselah's turn. [ANK 20210608]" ([ANK 20210608])
 - [ ] 7871.101128|Loving Agony — verify ruling against engine: "'[ani] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([ani], [TOM 19960225])
 - [ ] 7872.101128|Loving Agony — verify ruling against engine: "'[val] [VAL] Damage is done by the vampire (not environmental). [RTR 19970630] [LSJ 19990723]'" ([val], [VAL], [RTR 19970630], [LSJ 19990723])
@@ -5462,7 +5462,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8257.101693|Scorpion Sting — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
 - [ ] 8258.101694|Scorpion's Touch — verify ruling against engine: "If it is declared with first strike and if the opposing minion declared a strike based on strength, that minion’s strength"
 - [ ] 8259.101694|Scorpion's Touch — verify ruling against engine: "You cannot play another strike card to serve as the hand strike for Scorpion's Touch. [LSJ 20010627]" ([LSJ 20010627])
-- [ ] 8260.101697|Scourge of the Enochians — verify ruling against engine: "If the option to burn a vampire is used, the card goes to the predator immediately, even if there is still a mandatory"
+- [x] 8260.101697|Scourge of the Enochians — verify ruling against engine: "If the option to burn a vampire is used, the card goes to the predator immediately, even if there is still a mandatory"
 - [ ] 8261.101701|Scry the Hearthstone — verify ruling against engine: "'[vis] The maneuver can only be used if the block is successful, and only in the resulting (block-induced) combat. It" ([vis])
 - [ ] 8262.101701|Scry the Hearthstone — verify ruling against engine: "'[vis] The maneuver is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist})." ([vis], [PRO])
 - [ ] 8263.101702|Scrying of Secrets — verify ruling against engine: "Cards and effects that can be played "after resolution" (and only them) can be played after it. [ANK 20190425] [ANK 20190113]" ([ANK 20190425], [ANK 20190113])
@@ -5989,7 +5989,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8784.200504|Genina, The Red Poet — verify ruling against engine: "She cannot play {101075|Lay Low}. [ANK 20220810]" ([ANK 20220810])
 - [ ] 8785.200508|Gerald Windham — verify ruling against engine: "His ability gives him votes but no title. [ANK 20190725]" ([ANK 20190725])
 - [ ] 8786.200521|Giovanni del Georgio — verify ruling against engine: "His special is an undirected action [ANK 20180202] [LSJ 20010627]" ([ANK 20180202], [LSJ 20010627])
-- [ ] 8787.200528|Goratrix — verify ruling against engine: "Can steal 2 blood or life. [ANK 20190701]" ([ANK 20190701])
+- [x] 8787.200528|Goratrix — verify ruling against engine: "Can steal 2 blood or life. [ANK 20190701]" ([ANK 20190701])
 - [ ] 8788.200529|Goratrix — verify ruling against engine: "'[MERGED] Is Camarilla. If the base version was the one in play, it changes sect as it is merged. If it had an anarch" ([MERGED])
 - [ ] 8789.200534|Gratiano — verify ruling against engine: "If Gratino looses (eg. {100696|Fall of the Sabbat}) or changes his title, he still gets one ballot to cast in the Prisi"
 - [ ] 8790.200534|Gratiano — verify ruling against engine: "The vampire's votes (if any) and ballots must be cast on the same side (for or against). [RBK gaining-votes] [LSJ 20051113-2]" ([RBK gaining-votes], [LSJ 20051113-2])

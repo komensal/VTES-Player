@@ -76,6 +76,7 @@ import {
   CLANS,
   DISCIPLINES,
   disciplinesOf,
+  playsMissingDisciplines,
   drawRedirectSources,
   currentBleed,
   currentIntercept,
@@ -862,6 +863,12 @@ function canPlayMode(m: MinionState, mode: CardMode, spec: CardSpec): boolean {
   return disciplineOk(m, mode) || superiorAsThough(m, mode, spec);
 }
 
+/** Where The Erciyes Fragments and Maabara may take a card from an ash heap. */
+const ASH_STORE_WINDOWS: readonly string[] = [
+  "turn.master", "turn.minion", "turn.influence", "turn.discard", "action.announce",
+  "action.effects", "combat.beforeRange", "combat.beforeStrikes", "combat.endOfRound",
+];
+
 /** Infernal Pact and Haven Affinity: the superior version, as though held. */
 function superiorAsThough(m: MinionState, mode: CardMode, spec: CardSpec): boolean {
   if (mode.level !== "superior" || mode.discipline === null) return false;
@@ -896,8 +903,18 @@ function disciplineUseAllowed(m: MinionState, mode: CardMode): boolean {
   return alternatives.some(allowed);
 }
 
-function disciplineOk(m: MinionState, mode: CardMode): boolean {
+function disciplineOk(m: MinionState, mode: CardMode, asThough = true): boolean {
   if (mode.discipline === null) return true;
+  // "…as though he has the basic level of that Discipline" (Ian Forestal):
+  // meets a BASIC requirement he lacks, and only ONE of a multi-Discipline
+  // card's requirements [LSJ 20011217]. docs/play-as-though-design.md
+  const borrowable = (d: string): boolean => {
+    if (!asThough || d === "flight" || !playsMissingDisciplines(m)) return false;
+    if ((m.cannotUseDisciplines ?? []).includes(d) || disciplinesOf(m)[d] !== undefined) return false;
+    const dd = mode.discipline;
+    return mode.level === "basic" ||
+      (dd !== null && typeof dd === "object" && !Array.isArray(dd) && dd.basicOf?.includes(d) === true);
+  };
   const hasAt = (d: string): boolean => {
     if ((m.cannotUseDisciplines ?? []).includes(d)) return false;
     // Flight is an unleveled trait, represented in mode requirements by
@@ -911,10 +928,11 @@ function disciplineOk(m: MinionState, mode: CardMode): boolean {
     return mode.level === "basic" || lvl === "superior";
   };
   if (typeof mode.discipline === "object" && !Array.isArray(mode.discipline)) {
-    return mode.discipline.all.every(hasAt);
+    const missing = mode.discipline.all.filter((d) => !hasAt(d));
+    return missing.length === 0 || (missing.length === 1 && borrowable(missing[0]!));
   }
   const list = Array.isArray(mode.discipline) ? mode.discipline : [mode.discipline];
-  return list.some(hasAt);
+  return list.some(hasAt) || list.some(borrowable);
 }
 
 /** Which `PlayCostMod` types each spec card type counts as. A dual-typed
@@ -1942,10 +1960,25 @@ function drainConditionHolds(
  * card's unconditional clause (the rush itself, or the bleed) and is
  * always included. docs/rush-outcome-design.md §6
  */
-function combinedMode(spec: CardSpec, m: MinionState): CardMode {
+/** The Disciplines of the printed clauses `m` could only reach "as though"
+ *  it had them (Ian Forestal). */
+function borrowedClauses(spec: CardSpec, m: MinionState): string[] {
+  if (!playsMissingDisciplines(m)) return [];
+  return spec.modes
+    .filter((x) => canPlayMode(m, x, spec) && !disciplineOk(m, x, false) && !superiorAsThough(m, x, spec))
+    .map((x) => modeDisciplines(x)[0]!);
+}
+
+function combinedMode(spec: CardSpec, m: MinionState, borrow?: string): CardMode {
+  // Only ONE requirement of a multi-Discipline card may be met "as though"
+  // [LSJ 20011217]; `borrow` is the one announced, else the first printed.
+  const borrowed = borrowedClauses(spec, m);
+  const chosen = borrow !== undefined && borrowed.includes(borrow) ? borrow : borrowed[0];
   const effects: EffectPrimitive[] = [];
   for (const mode of spec.modes) {
     if (!canPlayMode(m, mode, spec)) continue;
+    const d = modeDisciplines(mode)[0];
+    if (d !== undefined && borrowed.includes(d) && d !== chosen) continue;
     effects.push(...mode.effects);
   }
   return { level: "basic", discipline: null, effects };
@@ -1960,6 +1993,9 @@ function modesFor(spec: CardSpec, m: MinionState): CardMode[] {
   // held only the unconditional clause and the card was playable by any Anarch (Break the Bonds).
   const printed = spec.modes.filter((x) => x.discipline !== null);
   if (printed.length > 0 && !printed.some((x) => canPlayMode(m, x, spec))) return [];
+  // Which clause is borrowed is the player's choice: one option each.
+  const borrowed = borrowedClauses(spec, m);
+  if (borrowed.length > 1) return borrowed.map((d) => ({ ...combinedMode(spec, m, d), variant: d }));
   return [combinedMode(spec, m)];
 }
 
@@ -3968,7 +4004,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
       // announcement time for an action card (§6).
       const mode =
         spec.multiDiscipline && play.minion
-          ? combinedMode(spec, getMinion(ops.state, play.minion))
+          ? combinedMode(spec, getMinion(ops.state, play.minion), play.params["variant"])
           : modeOf(spec, play.mode, play.params["variant"]);
       if (spec.huntAction && play.minion) {
         const tf = ops.state.frames.find((f) => f.kind === "turn");
@@ -4458,7 +4494,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
       // whose riders fire on bleed success) would have fallen into.
       const actor = spec.multiDiscipline ? findMinion(ops.state, af.acting) : null;
       const mode = actor
-        ? combinedMode(spec, actor)
+        ? combinedMode(spec, actor, af.card?.params["variant"])
         : modeOf(spec, af.card?.mode ?? null, af.card?.params["variant"]);
       const bleedOk =
         af.actionKind !== "bleed" || currentBleed(ops.state, af) >= 1;
@@ -21576,7 +21612,10 @@ export function compileSpec(printed: CardSpec): CardHandler {
         // and the card names WHICH heap.
         const ash = st.addFromAshHeap;
         const ashRoom = ash?.max === undefined || (entry.stored ?? []).length < (ash.max ?? 0);
-        if (ash && ashRoom && !entry.locked && ctx.window === "turn.master" && ctx.turnSeat === controller) {
+        // No timing is printed, so whenever the controller may play an effect,
+        // actions included (ANK 20200616, G00023) — the windows The Barrens
+        // uses. Never the as-played window (RTR 20040501).
+        if (ash && ashRoom && !entry.locked && ASH_STORE_WINDOWS.includes(ctx.window)) {
           const fromSeat =
             ash.whose === "prey" ? preyOf(ctx.state, controller) : controller;
           for (const c of getSeat(ctx.state, fromSeat).ashHeap ?? []) {

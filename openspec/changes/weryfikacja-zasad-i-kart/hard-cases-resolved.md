@@ -771,3 +771,7 @@ Decision: owner 2026-12-27 — YES, [obt] is played at the End of Round only (th
 - 3.825 Gift of Bellona — still STUB (see the entry below): needs a weapon-equip-success window, hand size carried into the block combat, and for [VAL] a pre-combat equip from a blocked action with a first-round weapon ban (G00131 x5).
 - Note on 3.825 Gift of Bellona (v0.17.90 batch, not built): [aus] can use `addActionCombatHandBonus` (engine, no card calls it yet; needs an only-if-blocked gate); [val] needs a post-equip window for any weapon equip (hand or `af.equipMove`, ANK 20170326); [VAL] needs a new block-success-before-combat card window plus a first-round weapon ban.
 - 3.825 Gift of Bellona — STUB (cards.ts ~30847: +1 stealth in [val] and [aus]; none printed). Text: [aus] hand size +1 in the resulting combat if blocked; [val] only when a weapon-equip action succeeds, unlock the acting vampire; [VAL] when an equip-from-hand is blocked, equip before combat anyway (pay cost), weapon unusable in round 1. Rulings ANK 20170326, LSJ 20100725, LSJ 20100303, ANK 20180817, LSJ 20080815, LSJ 20090115-1, ANK 20170309, ANK 20201229, ANK 20230824, RTR 20070707.
+
+### 6659.200616 | Ian Forestal — printed ability is not implemented
+Decision: do it — no owner decision needed (a new "as though basic level" requirement mechanism touching every card requirement).
+Resolved v0.17.96: built (docs/play-as-though-design.md, tests/cards/library-verify-wave-527.test.ts).

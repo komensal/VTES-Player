@@ -360,8 +360,10 @@ export function narrate(ev: GameEvent, state: GameState): LogLine | null {
       // against the same redacted state the table sees, and `cardName`
       // resolves a hidden card to a placeholder, but the event itself
       // carries the real name, so it is only used when it is public.
+      // A card taken from an ash heap was chosen in full view (ANK 20200523),
+      // even though it lies face down afterwards.
       return {
-        text: ev.faceUp
+        text: ev.faceUp || ev.from === "ashHeap"
           ? `${ev.seat} puts ${ev.name} on ${cardName(state, ev.holder)}, out of play.`
           : `${ev.seat} puts a card face down on ${cardName(state, ev.holder)}.`,
         weight: "minor",

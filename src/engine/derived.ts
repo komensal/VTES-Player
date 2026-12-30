@@ -204,6 +204,19 @@ export function disciplinesOf(m: MinionState): Record<string, DisciplineLevel> {
   return underTreaty(m, ownDisciplines(m));
 }
 
+/** Ian Forestal: may meet a Discipline requirement at basic without having it.
+ *  docs/play-as-though-design.md */
+export function playsMissingDisciplines(m: MinionState): boolean {
+  return m.attached.some((p) => p.statics.playsMissingDisciplines === true);
+}
+
+/** The level `m` may PLAY CARDS with: its own, or basic "as though" (Ian
+ *  Forestal). For requirement checks only, never for "does it have it". */
+export function playLevelOf(m: MinionState, discipline: string): DisciplineLevel | undefined {
+  return disciplinesOf(m)[discipline] ??
+    (discipline !== "flight" && playsMissingDisciplines(m) ? "basic" : undefined);
+}
+
 /** Disciplines a minion actually HAS, rather than merely meets while
  *  playing cards as a vampire [LSJ 19980303]. AllyEntry.disciplines is the
  *  play-as-a-vampire permission used by requirement checks; stripping that
@@ -276,6 +289,15 @@ function ownDisciplines(m: MinionState, withBorrowed = true): Record<string, Dis
     grants.push({ discipline, level });
   }
   const raises = attached.flatMap((p) => (p.statics.disciplineRaise ? [p.statics.disciplineRaise] : []));
+  // Ian Forestal: a Master: Discipline card gives him the SUPERIOR level.
+  if (playsMissingDisciplines(m)) {
+    for (const p of attached) {
+      if (!p.tags.includes("discipline")) continue;
+      for (const d of [p.statics.disciplineBoost, ...(p.statics.disciplineBoosts ?? [])]) {
+        if (d) raises.push(d);
+      }
+    }
+  }
   const borrows = withBorrowed ? borrowedDisciplinesOf(m) : [];
   if (boosts.length === 0 && grants.length === 0 && raises.length === 0 && borrows.length === 0) return m.disciplines;
   const out: Record<string, DisciplineLevel> = { ...m.disciplines };
@@ -3061,7 +3083,12 @@ export function vampireVotes(
     const g = p.statics.untitledClanVotes;
     return g && g.clan === m.clan ? Math.max(n, g.amount) : n;
   }, 0);
-  const titleVotes = (m.title === null ? 0 : TITLE_VOTES[m.title]) + tableVotes +
+  // Anastasz di Zagreb: one vote fewer while another justicar is ready.
+  const justicarPenalty =
+    m.title === "justicar" && m.attached.some((p) => p.statics.fewerVoteIfOtherReadyJusticar) &&
+    state.seats.some((s) => s.minions.some((x) => x.id !== m.id && x.title === "justicar" && isReady(x)))
+      ? 1 : 0;
+  const titleVotes = (m.title === null ? 0 : TITLE_VOTES[m.title]) + tableVotes - justicarPenalty +
     // "…3 additional votes in blood hunt referendums" (Imperator).
     (m.title === "imperator" && rf.variant === "bloodHunt" ? 3 : 0);
   // Global vote statics ("titled Brujah get +1 vote, Ventrue get −1",
