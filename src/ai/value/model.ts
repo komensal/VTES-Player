@@ -21,6 +21,7 @@
 import type { GameState, SeatId } from "../../engine/state.ts";
 import { ATTACHED, ENCODING_VERSIONS, GROUPS, ZONES, encodePosition, encodingLayout, type EncodedPosition, type EncodingLayout, type EncodingVersion } from "./encode.ts";
 import { CardVocabulary, SPECIALS, type VocabCard } from "./vocabulary.ts";
+import { CANDIDATE_CLASSES } from "./candidates.ts";
 
 export const MODEL_FORMAT = "vtes-value-v1";
 
@@ -44,6 +45,11 @@ export interface ValueOutput {
    * An empty slot's number means nothing; read it with `slotSeats`.
    */
   table?: [number, number, number, number];
+  /**
+   * A model with the policy head (`sizes.policy` 13, docs/policy-head-design.md): the raw logits of the planner's
+   * candidate classes (candidates.ts `candidateClasses`). Mask the classes a position does not offer before a softmax.
+   */
+  policy?: number[];
 }
 
 export interface ModelFile {
@@ -53,7 +59,8 @@ export interface ModelFile {
   vocabulary: number[];
   /** `heads`: 2 (own VP, oust logit) when absent; 6 adds the other slots' VP (a table model). */
   /** `residual`: the VP heads give the VP still to come (softplus) on top of each slot's banked VP. */
-  sizes: { embed: number; pool: number; hidden: number[]; heads?: number; residual?: boolean };
+  /** `policy`: 13 when the model has the policy head (docs/policy-head-design.md §4); absent: none. */
+  sizes: { embed: number; pool: number; hidden: number[]; heads?: number; residual?: boolean; policy?: number };
   normalisation: { feat: number[][]; scalarMean: number[]; scalarStd: number[]; poolDiv: number; vpScale: number };
   weights: Record<string, string>;
   training: Record<string, unknown>;
@@ -85,6 +92,10 @@ export class ValueModel {
   private readonly layers: Array<{ w: Float32Array; b: Float32Array; inDim: number; outDim: number }>;
   private readonly headW: Float32Array;
   private readonly headB: Float32Array;
+  private readonly polW: Float32Array | null;
+  private readonly polB: Float32Array | null;
+  /** The policy head's classes (13), or 0 when the model has none. */
+  readonly policyClasses: number;
   /** 2, or 6 for a table model. */
   readonly heads: number;
   /** A residual model (`sizes.residual`): VP = banked VP + softplus(head) x vpScale, so it is never below banked. */
@@ -132,6 +143,11 @@ export class ValueModel {
     this.residual = file.sizes.residual === true;
     this.headW = decode(need("head_w"), heads * inDim, "head_w");
     this.headB = decode(need("head_b"), heads, "head_b");
+    const policy = file.sizes.policy ?? 0;
+    if (policy !== 0 && policy !== CANDIDATE_CLASSES) throw new ModelRefused(`the policy head has ${policy} classes; ${CANDIDATE_CLASSES} are known`);
+    this.policyClasses = policy;
+    this.polW = policy ? decode(need("pol_w"), policy * inDim, "pol_w") : null;
+    this.polB = policy ? decode(need("pol_b"), policy, "pol_b") : null;
     const n = file.normalisation;
     if (n.feat.length !== ZONES || n.feat.some((r) => r.length !== FEATS)) throw new ModelRefused("the feature scales do not have the shape zones x features");
     if (n.scalarMean.length !== SCALARS || n.scalarStd.length !== SCALARS) throw new ModelRefused(`the scalar normalisation is not ${SCALARS} numbers long`);
@@ -248,6 +264,16 @@ export class ValueModel {
         t[h] = head(acc, 1 + h);
       }
       out.table = t;
+    }
+    if (this.polW && this.polB) {
+      const logits = new Array<number>(this.policyClasses);
+      for (let c = 0; c < this.policyClasses; c++) {
+        let acc = this.polB[c]!;
+        const base = c * last;
+        for (let i = 0; i < last; i++) acc += this.polW[base + i]! * vec[i]!;
+        logits[c] = acc;
+      }
+      out.policy = logits;
     }
     return out;
   }

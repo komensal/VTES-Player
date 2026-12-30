@@ -1,6 +1,8 @@
 # Policy head distilled from the planner (deep-search-design.md §3, "a policy head distilled from search")
 
-Status: design 2026-12-30; stage 1 (recording) built the same day. Later stages wait for data and a bench.
+Status: design 2026-12-30; stages 1 (recording) and 2 (the head in the trainer and in `model.ts`, parity fixture
+`policy-model.json`) built the same day. A generation run with `--record-plans` trains the head with its value
+network (`--policy`). The uses (§3) wait for that data and a bench each.
 
 ## 0. What "the search" is here
 

@@ -107,10 +107,16 @@ def shard_files(run_dir):
     return [f for f in files if os.path.exists(f.replace(".jsonl.gz", ".meta.json"))]
 
 
-def pack_shard(path):
+POLICY_CLASSES = 13  # src/ai/value/candidates.ts CANDIDATE_CLASSES (docs/policy-head-design.md §1)
+
+
+def pack_shard(path, plans=False):
     """One shard as packed arrays. Entities are split in two tables: minions
-    (zones 0-1, which carry attached cards) and everything else."""
+    (zones 0-1, which carry attached cards) and everything else. `plans`: a plans-NNNNNN file
+    (docs/policy-head-design.md §2): no labels; per class the offered mask, the rated value (NaN when
+    unrated or not offered) and the chosen class."""
     scalars, ys, unf, games, turns = [], [], [], [], []
+    pol_mask, pol_val, pol_chosen = [], [], []
     # siec-wartosci-v3, D3: the seat index, observation counter and generator estimate of newer lines (-1 / NaN when absent).
     seats, seqs, ests, kinds = [], [], [], []
     g_off, m_off = [0], [0]
@@ -122,6 +128,16 @@ def pack_shard(path):
             if S_KEY not in d:
                 raise SystemExit(f"{path} has no {S_KEY!r}: its run did not record encoding {ENCODING}")
             scalars.append(d[S_KEY])
+            if plans:
+                mask = np.zeros(POLICY_CLASSES, dtype=np.uint8)
+                val = np.full(POLICY_CLASSES, np.nan, dtype=np.float32)
+                for c, v in zip(d["o"], d["v"]):
+                    mask[c] = 1
+                    if v is not None:
+                        val[c] = v
+                pol_mask.append(mask); pol_val.append(val); pol_chosen.append(d["c"])
+                # A plan line's `v` is the candidates' values, not a generator estimate.
+                d = dict(d, y=[0.0, 0.0], u=0, v=None)
             ys.append(d["y"])
             unf.append(d["u"])
             games.append(d["g"])
@@ -143,7 +159,13 @@ def pack_shard(path):
     def cat(xs, shape_tail, dtype):
         return np.concatenate(xs).astype(dtype) if xs else np.zeros((0,) + shape_tail, dtype=dtype)
 
+    extra = {}
+    if plans:
+        extra = dict(pol_mask=np.asarray(pol_mask, dtype=np.uint8).reshape(-1, POLICY_CLASSES),
+                     pol_val=np.asarray(pol_val, dtype=np.float32).reshape(-1, POLICY_CLASSES),
+                     pol_chosen=np.asarray(pol_chosen, dtype=np.int8))
     return dict(
+        **extra,
         scalars=np.asarray(scalars, dtype=np.float16).reshape(-1, SCALARS),
         y=np.asarray(ys, dtype=np.float32).reshape(-1, 2),
         unfinished=np.asarray(unf, dtype=np.uint8),
@@ -208,7 +230,11 @@ def build_cache(run_dirs, cache_dir, floor_gb, log_every=20):
 
 
 def load_cache(files, runs_of=None):
-    parts = [dict(np.load(f)) for f in files]
+    return concat_parts([dict(np.load(f)) for f in files], runs_of)
+
+
+def concat_parts(parts, runs_of=None):
+    """Packed shards (pack_shard's dicts) as one set of arrays, each sample tagged with its run."""
     runs_of = runs_of if runs_of is not None else [0] * len(parts)
 
     def cat(key):
@@ -231,7 +257,28 @@ def load_cache(files, runs_of=None):
         run=np.concatenate([np.full(len(p["y"]), r, dtype=np.int16) for p, r in zip(parts, runs_of)]) if parts else np.zeros(0, dtype=np.int16),
         g_off=cat_off("g_off", "g_card"), g_group=cat("g_group"), g_card=cat("g_card"), g_feat=cat("g_feat"),
         m_off=cat_off("m_off", "m_card"), m_group=cat("m_group"), m_card=cat("m_card"), m_att=cat("m_att"), m_feat=cat("m_feat"),
+        **({k: cat(k) for k in ("pol_mask", "pol_val", "pol_chosen")} if parts and "pol_mask" in parts[0] else {}),
     )
+
+
+def plan_files(run_dir):
+    """The plans-NNNNNN files of a run whose shard is complete (docs/policy-head-design.md §5)."""
+    out = []
+    for s in shard_files(run_dir):
+        f = os.path.join(os.path.dirname(s), os.path.basename(s).replace("shard-", "plans-", 1))
+        if os.path.exists(f):
+            out.append(f)
+    return out
+
+
+def policy_targets(torch, val, mask, chosen, tau, target):
+    """Per row, the distribution the policy head is trained toward: the softmax of the rated values at
+    temperature `tau` (unrated and unoffered classes get 0), or the chosen class."""
+    if target == "chosen":
+        return torch.nn.functional.one_hot(chosen, POLICY_CLASSES).float()
+    rated = ~torch.isnan(val) & mask
+    v = torch.where(rated, val, torch.full_like(val, -1e9))
+    return torch.softmax(v / tau, 1)
 
 
 def td_targets(z, run, game, seat, seq, kind, v, lam):
@@ -432,7 +479,7 @@ def decode_vp(torch, out, sc, residual):
     return vp, table
 
 
-def make_net(torch, nn, vocab_size, embed, pool, hidden, traits=None, heads=2, residual=False):
+def make_net(torch, nn, vocab_size, embed, pool, hidden, traits=None, heads=2, residual=False, policy=0):
     """`traits` (vocab_size x F, optional): fixed card traits (openspec siec-wartosci-v2, V4). With them a
     card is `emb[c] + T(traits[c])`, `T` bias-free so PAD stays zero, and `emb` starts at zero, so a card
     the data never shows keeps emb = 0 and is represented by its traits alone."""
@@ -455,6 +502,9 @@ def make_net(torch, nn, vocab_size, embed, pool, hidden, traits=None, heads=2, r
             self.layers = nn.ModuleList([nn.Linear(dims[i], dims[i + 1]) for i in range(len(self.hidden))])
             # 2: own VP and oust logit; 6 adds the VP of prey, grand-prey, grand-predator, predator (--table).
             self.head = nn.Linear(dims[-1], heads)
+            # The policy head (docs/policy-head-design.md §4): logits of the planner's 13 candidate classes.
+            self.policy = policy
+            self.pol = nn.Linear(dims[-1], policy) if policy else None
             self.register_buffer("feat_scale", torch.ones(ZONES, FEATS))
             self.register_buffer("sc_mean", torch.zeros(SCALARS))
             self.register_buffer("sc_std", torch.ones(SCALARS))
@@ -482,7 +532,7 @@ def make_net(torch, nn, vocab_size, embed, pool, hidden, traits=None, heads=2, r
             h = torch.relu(full[idx, zone] + self.zone_b[zone])
             pooled.index_add_(0, seg * GROUPS + group, h)
 
-        def forward(self, sc, gen, mi):
+        def forward(self, sc, gen, mi, with_policy=False):
             b = sc.shape[0]
             pooled = torch.zeros(b * GROUPS, self.pool, device=sc.device, dtype=torch.float32)
             self.entities(gen[0], gen[1], gen[2], gen[3], None, pooled)
@@ -490,6 +540,8 @@ def make_net(torch, nn, vocab_size, embed, pool, hidden, traits=None, heads=2, r
             z = torch.cat([pooled.view(b, GROUPS * self.pool) / POOL_DIV, (sc - self.sc_mean) / self.sc_std], 1)
             for layer in self.layers:
                 z = torch.relu(layer(z))
+            if with_policy:
+                return self.head(z), self.pol(z)
             return self.head(z)
 
     return ValueNet()
@@ -506,13 +558,16 @@ def export_model(net, vocab, normalisation, training):
         weights[f"b{i + 1}"] = b64(layer.bias)
     weights["head_w"] = b64(net.head.weight)
     weights["head_b"] = b64(net.head.bias)
+    if net.policy:
+        weights["pol_w"] = b64(net.pol.weight)
+        weights["pol_b"] = b64(net.pol.bias)
     return {
         "format": FORMAT,
         "encoding": ENCODING,
         "createdAt": datetime.now(timezone.utc).isoformat(),
         "vocabulary": vocab,
         "sizes": {"embed": net.embed, "pool": net.pool, "hidden": net.hidden, **({"heads": net.heads} if net.heads != 2 else {}),
-                  **({"residual": True} if net.residual else {})},
+                  **({"residual": True} if net.residual else {}), **({"policy": net.policy} if net.policy else {})},
         "normalisation": normalisation,
         "weights": weights,
         "training": training,
@@ -527,7 +582,7 @@ def load_model(torch, nn, model):
         raise SystemExit(f"model format {model.get('format')} / encoding {model.get('encoding')} is not {FORMAT} / {ENCODING}")
     sz = model["sizes"]
     net = make_net(torch, nn, SPECIALS + len(model["vocabulary"]), sz["embed"], sz["pool"], sz["hidden"], heads=sz.get("heads", 2),
-                   residual=bool(sz.get("residual", False)))
+                   residual=bool(sz.get("residual", False)), policy=int(sz.get("policy", 0)))
 
     def get(name, shape):
         a = np.frombuffer(base64.b64decode(model["weights"][name]), dtype="<f4").reshape(shape)
@@ -542,6 +597,9 @@ def load_model(torch, nn, model):
             layer.bias.copy_(get(f"b{i + 1}", layer.bias.shape))
         net.head.weight.copy_(get("head_w", net.head.weight.shape))
         net.head.bias.copy_(get("head_b", net.head.bias.shape))
+        if net.policy:
+            net.pol.weight.copy_(get("pol_w", net.pol.weight.shape))
+            net.pol.bias.copy_(get("pol_b", net.pol.bias.shape))
         nm = model["normalisation"]
         net.feat_scale.copy_(torch.tensor(nm["feat"], dtype=torch.float32))
         net.sc_mean.copy_(torch.tensor(nm["scalarMean"], dtype=torch.float32))
@@ -573,12 +631,18 @@ def predict_positions(torch, net, positions, device="cpu"):
     net.to(device).eval()
     sc, gen, mi = positions_to_batch(torch, positions, device)
     with torch.no_grad():
-        raw = net(sc, gen, mi)
+        pol = None
+        if net.policy:
+            raw, pol = net(sc, gen, mi, with_policy=True)
+            pol = pol.cpu().numpy()
+        else:
+            raw = net(sc, gen, mi)
         vp, table = decode_vp(torch, raw, sc, net.residual)
         out, vp = raw.cpu().numpy(), vp.cpu().numpy()
         table = table.cpu().numpy() if table is not None else None
     return [{"vp": float(vp[i]), "oust": float(1.0 / (1.0 + math.exp(-o[1]))),
-             **({"table": [float(x) for x in table[i]]} if table is not None else {})} for i, o in enumerate(out)]
+             **({"table": [float(x) for x in table[i]]} if table is not None else {}),
+             **({"policy": [float(x) for x in pol[i]]} if pol is not None else {})} for i, o in enumerate(out)]
 
 
 # ---------------------------------------------------------------------------
@@ -689,6 +753,25 @@ def train(args):
     on_dev = device == "cuda" and nbytes < 0.75 * free_dev
     dd = device if on_dev else "cpu"
     T = {k: torch.from_numpy(v).to(dd) for k, v in data.items() if k not in ("unfinished", "game", "turn", "run", "p", "seq", "v", "kind")}
+    # The policy head's data (docs/policy-head-design.md §4): the runs' plan files, split by the same held-out games.
+    PT, p_train_idx, p_val_idx, p_base = None, None, None, None
+    if args.policy:
+        pparts, pruns = [], []
+        for ri, run in enumerate(run_dirs):
+            for f in plan_files(run):
+                pparts.append(pack_shard(f, plans=True)); pruns.append(ri)
+        if not pparts:
+            raise SystemExit("--policy needs runs recorded with --record-plans (plans-NNNNNN.jsonl.gz beside the shards)")
+        P = concat_parts(pparts, pruns)
+        pkey = P["run"].astype(np.int64) * 100_000_000 + P["game"].astype(np.int64)
+        p_is_val = np.fromiter((g in val_games for g in pkey.tolist()), dtype=bool, count=len(pkey))
+        p_train_idx, p_val_idx = np.nonzero(~p_is_val)[0], np.nonzero(p_is_val)[0]
+        if len(p_train_idx) == 0 or len(p_val_idx) == 0:
+            raise SystemExit(f"not enough plans: {len(p_train_idx)} training and {len(p_val_idx)} validation")
+        # The baseline: always the class the planner adopted most often in training (offered or not).
+        p_base = int(np.bincount(P["pol_chosen"][p_train_idx].astype(np.int64), minlength=POLICY_CLASSES).argmax())
+        PT = {k: torch.from_numpy(v).to(dd) for k, v in P.items() if k not in ("unfinished", "game", "turn", "run", "p", "seq", "v", "kind")}
+        log(f"plans: {len(p_train_idx)} training, {len(p_val_idx)} validation; the planner's most common class is {p_base}")
     # TD(λ) targets for training only; validation and the best epoch stay against the final result (siec-wartosci-v3, D4).
     generators = generators_of(run_dirs)
     td_samples = 0
@@ -714,7 +797,7 @@ def train(args):
         traits_info = {"version": tf.get("version"), "features": len(tf.get("features", [])), "sha1": hashlib.sha1(traits.tobytes()).hexdigest()[:12]}
         log(f"card traits: {traits.shape[1]} features per card (version {tf.get('version')})")
     net = make_net(torch, nn, SPECIALS + len(vocab), args.embed, args.pool, args.hidden, traits, heads=6 if args.table else 2,
-                   residual=args.residual).to(device)
+                   residual=args.residual, policy=POLICY_CLASSES if args.policy else 0).to(device)
     net.feat_scale.copy_(torch.from_numpy(feat_scale))
     net.sc_mean.copy_(torch.from_numpy(sc_mean))
     net.sc_std.copy_(torch.from_numpy(sc_std))
@@ -731,7 +814,7 @@ def train(args):
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=total_steps, pct_start=0.1)
     bce = nn.BCEWithLogitsLoss()
 
-    def batch_of(b):
+    def batch_of(b, T=T):
         b = b.to(dd)
         gseg, (ggroup, gcard, gfeat) = gather(torch, T["g_off"], [T["g_group"], T["g_card"], T["g_feat"]], b)
         mseg, (mgroup, mcard, matt, mfeat) = gather(torch, T["m_off"], [T["m_group"], T["m_card"], T["m_att"], T["m_feat"]], b)
@@ -745,6 +828,29 @@ def train(args):
         bd = b.to(dd)
         t, m = T["tbl"][bd].to(device), T["tblm"][bd].to(device)
         return (((table - t) / VP_SCALE) ** 2 * m).sum() / m.sum().clamp(min=1.0)
+
+    def policy_step(b):
+        """The policy loss of plan rows `b`, and per row whether the head's top class is the adopted one."""
+        sc, gen, mi, _ = batch_of(b, PT)
+        _, logits = net(sc, gen, mi, with_policy=True)
+        bd = b.to(dd)
+        mask = PT["pol_mask"][bd].to(device).bool()
+        chosen = PT["pol_chosen"][bd].to(device).long()
+        target = policy_targets(torch, PT["pol_val"][bd].to(device), mask, chosen, args.policy_tau, args.policy_target)
+        logp = torch.log_softmax(logits.masked_fill(~mask, -1e9), 1)
+        return -(target * logp).sum(1).mean(), (logp.argmax(1) == chosen)
+
+    def evaluate_policy():
+        net.eval()
+        ce, hits, n = 0.0, 0, 0
+        with torch.no_grad():
+            for i in range(0, len(p_val_idx), 4096):
+                b = torch.from_numpy(p_val_idx[i:i + 4096])
+                loss, hit = policy_step(b)
+                ce += float(loss) * len(b); hits += int(hit.sum()); n += len(b)
+        net.train()
+        base = float((PT["pol_chosen"][torch.from_numpy(p_val_idx).to(dd)] == p_base).float().mean())
+        return dict(ce=ce / n, top1=hits / n, baseline_top1=base)
 
     def evaluate(idx):
         net.eval()
@@ -778,7 +884,8 @@ def train(args):
                                   # siec-wartosci-v3, D4: a checkpoint belongs to its targets.
                                   + ["lambda", args.lam, sorted(str(g["sha1"]) for g in generators)]
                                   + (["table", args.table_weight] if args.table else [])
-                                  + (["residual"] if args.residual else [])).encode()).hexdigest()
+                                  + (["residual"] if args.residual else [])
+                                  + (["policy", args.policy_weight, args.policy_tau, args.policy_target, int(len(p_train_idx))] if args.policy else [])).encode()).hexdigest()
     history, best, best_state, start_epoch = [], None, None, 0
     if ckpt_path and os.path.exists(ckpt_path) and not args.fresh:
         ck = torch.load(ckpt_path, map_location=device, weights_only=False)
@@ -804,6 +911,9 @@ def train(args):
             loss = nn.functional.mse_loss(vp / VP_SCALE, target / VP_SCALE) + 0.3 * bce(out[:, 1], y[:, 1])
             if args.table:
                 loss = loss + args.table_weight * table_loss(table, b)
+            if args.policy:
+                pb = torch.from_numpy(np_rng.choice(p_train_idx, size=min(len(p_train_idx), max(64, args.batch // 8))))
+                loss = loss + args.policy_weight * policy_step(pb)[0]
             opt.zero_grad(set_to_none=True)
             loss.backward()
             opt.step()
@@ -817,6 +927,10 @@ def train(args):
         history.append(rec)
         if args.table:
             rec["val_table_rmse"] = v["table_rmse"]
+        if args.policy:
+            pv = evaluate_policy()
+            rec["val_policy_ce"], rec["val_policy_top1"] = pv["ce"], pv["top1"]
+            log(f"  policy: cross-entropy {pv['ce']:.3f}, picks the planner's choice {pv['top1']:.3f} (always class {p_base}: {pv['baseline_top1']:.3f})")
         log(f"epoch {epoch + 1}/{args.epochs}: train loss {rec['train_loss']:.4f}  validation VP error {v['rmse']:.3f} (baseline {base_rmse:.3f})  oust accuracy {v['oust_acc']:.3f} (baseline {base_acc:.3f})"
             + (f"  table VP error {' '.join(f'{x:.3f}' for x in v['table_rmse'])} (prey, grand-prey, grand-predator, predator)" if args.table else ""))
         if best is None or v["rmse"] < best["rmse"]:
@@ -865,6 +979,8 @@ def train(args):
         "lambda": args.lam,
         "tdSamples": td_samples,
         "table": ({"weight": args.table_weight, "targets": table_diag, "validationRmse": final.get("table_rmse")} if args.table else None),
+        "policy": ({"weight": args.policy_weight, "tau": args.policy_tau, "target": args.policy_target, "plansTrain": int(len(p_train_idx)),
+                    "plansValidation": int(len(p_val_idx)), **evaluate_policy()} if args.policy else None),
         "generators": [{"folder": os.path.basename(os.path.dirname(g["folder"])) or g["folder"], "generation": g["generation"], "sha1": g["sha1"]} for g in generators],
     }
     norm = {"feat": feat_scale.tolist(), "scalarMean": sc_mean.tolist(), "scalarStd": sc_std.tolist(), "poolDiv": POOL_DIV, "vpScale": VP_SCALE}
@@ -929,7 +1045,8 @@ def cmd_fixture(args):
     torch.manual_seed(args.seed)
     spec = json.load(open(args.positions, encoding="utf-8"))
     vocab = spec["vocabulary"]
-    net = make_net(torch, nn, SPECIALS + len(vocab), args.embed, args.pool, args.hidden, heads=args.heads, residual=args.residual)
+    net = make_net(torch, nn, SPECIALS + len(vocab), args.embed, args.pool, args.hidden, heads=args.heads, residual=args.residual,
+                   policy=POLICY_CLASSES if args.policy else 0)
     with torch.no_grad():
         for p in net.parameters():
             p.mul_(2.0)
@@ -1034,6 +1151,10 @@ def main():
     t.add_argument("--table-weight", type=float, default=0.5, help="weight of the other seats' VP error in the loss (with --table)")
     t.add_argument("--residual", action="store_true", help="heads give the VP still to come (softplus) on top of each slot's banked VP")
     t.add_argument("--encoding", type=int, default=1, choices=[1, 2], help="the encoding to train (2 needs runs that recorded it)")
+    t.add_argument("--policy", action="store_true", help="also train the policy head on the runs' plan files (docs/policy-head-design.md)")
+    t.add_argument("--policy-weight", type=float, default=0.5, help="weight of the policy loss beside the value loss")
+    t.add_argument("--policy-tau", type=float, default=0.25, help="temperature (VP) of the soft policy target")
+    t.add_argument("--policy-target", default="soft", choices=["soft", "chosen"], help="soft: softmax of the rated values; chosen: the adopted class")
     t.add_argument("--exclude", default=None, help="JSON of games to leave out: {\"<run folder suffix>\": {\"games\": [...]}}")
 
     pr = sub.add_parser("predict")
@@ -1051,6 +1172,7 @@ def main():
     f.add_argument("--seed", type=int, default=7)
     f.add_argument("--heads", type=int, default=2, choices=[2, 6], help="6: a table model (stage C)")
     f.add_argument("--encoding", type=int, default=1, choices=[1, 2], help="the encoding of the positions file")
+    f.add_argument("--policy", action="store_true", help="a model with the policy head (docs/policy-head-design.md)")
     f.add_argument("--residual", action="store_true", help="a residual model (VP still to come on top of banked VP)")
 
     sub.add_parser("selftest-table", help="check table_targets on a hand-built game (tests/ai/value/table-targets.test.ts)")

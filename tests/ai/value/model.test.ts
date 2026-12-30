@@ -231,6 +231,36 @@ describe("a table model (sizes.heads 6, docs/deep-search-design.md stage C)", ()
   });
 });
 
+describe("a model with the policy head agrees with Python (docs/policy-head-design.md §4)", () => {
+  const file = read<ModelFile>("policy-model.json");
+  const exp = read<Array<{ vp: number; oust: number; policy: number[] }>>("policy-expected.json");
+
+  it("gives the same 13 logits and the same value on every fixture position", () => {
+    const m = ValueModel.parse(file, cards);
+    expect(m.policyClasses).toBe(13);
+    let worst = 0;
+    spec.positions.forEach((p, i) => {
+      const out = m.evaluateEncoded(p);
+      expect(out.policy).toHaveLength(13);
+      worst = Math.max(worst, Math.abs(out.vp - exp[i]!.vp), ...out.policy!.map((x, c) => Math.abs(x - exp[i]!.policy[c]!)));
+    });
+    expect(worst).toBeLessThan(1e-4);
+    // The logits differ between positions and between classes: not a constant.
+    expect(new Set(exp.map((e) => e.policy[0]!.toFixed(3))).size).toBeGreaterThan(20);
+  });
+
+  it("FAILS when the policy weights move; a model without the head answers no policy; a wrong class count is refused", () => {
+    const bytes = Buffer.from(file.weights["pol_w"]!, "base64");
+    const view = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4);
+    for (let k = 0; k < view.length; k++) view[k] = view[k]! + 0.5;
+    const moved = ValueModel.parse({ ...file, weights: { ...file.weights, pol_w: Buffer.from(bytes).toString("base64") } }, cards);
+    const drift = Math.max(...spec.positions.map((p, i) => Math.abs(moved.evaluateEncoded(p).policy![3]! - exp[i]!.policy[3]!)));
+    expect(drift).toBeGreaterThan(1e-3);
+    expect(ValueModel.parse(modelJson(), cards).evaluateEncoded(spec.positions[0]!).policy).toBeUndefined();
+    expect(() => ValueModel.parse({ ...file, sizes: { ...file.sizes, policy: 12 } }, cards)).toThrow(/12 classes/);
+  });
+});
+
 describe("an encoding-2 model agrees with Python (docs/value-encoding-v2-design.md §2)", () => {
   const file = read<ModelFile>("v2-model.json");
   const spec2 = read<{ vocabulary: number[]; positions: EncodedPosition[] }>("positions-v2.json");

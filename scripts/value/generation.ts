@@ -58,6 +58,8 @@ export interface TrainArgs {
   lambda?: number;
   /** The encoding to train (docs/value-encoding-v2-design.md §2.1); absent: 1. */
   encoding?: 1 | 2;
+  /** Also train the policy head on the runs' plan files (docs/policy-head-design.md §5 stage 2). */
+  policy?: boolean;
   signal: { stop: boolean };
   /** Called with the training status file's contents whenever they change. */
   onStatus: (status: Record<string, unknown>) => void;
@@ -345,6 +347,7 @@ export function runTraining(a: TrainArgs): Promise<TrainOutcome> {
       ...(a.exclude ? ["--exclude", a.exclude] : []),
       ...(a.lambda !== undefined && a.lambda !== 1 ? ["--lambda", String(a.lambda)] : []),
       ...(a.encoding === 2 ? ["--encoding", "2"] : []),
+      ...(a.policy ? ["--policy"] : []),
     ];
     const child = spawn(a.python.command, args, { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, PYTHONUNBUFFERED: "1", PYTHONIOENCODING: "utf-8" } });
     let tail: string[] = [];
@@ -678,6 +681,8 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
       ...(existsSync(exclude) ? { exclude } : {}),
       ...(opts.lambda !== undefined ? { lambda: opts.lambda } : {}),
       ...(opts.encoding === 2 ? { encoding: 2 as const } : {}),
+      // The policy head learns from this generation's own plan files (older runs recorded none).
+      ...(opts.recordPlans === true ? { policy: true } : {}),
       out: p.model,
       checkpoint: p.ckpt,
       cache: p.cache,
