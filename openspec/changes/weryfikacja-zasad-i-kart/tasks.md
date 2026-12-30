@@ -1270,7 +1270,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1232 101232 Mokolé Blood (Equipment)
 - [x] 3.1233 101233 The Mole (Reaction)
 - [x] 3.1234 101234 Mole's Tunneling (Action Modifier)
-- [ ] 3.1235 101235 Molotov Cocktail (Combat)
+- [x] 3.1235 101235 Molotov Cocktail (Combat)
 - [ ] 3.1236 101236 Momentary Delay (Action Modifier)
 - [ ] 3.1237 101237 Momentum's Edge (Master)
 - [x] 3.1238 101238 Monastery of Shadows (Master)
@@ -1814,7 +1814,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1776 101776 Shroudsight (Action Modifier)
 - [ ] 3.1777 101777 Sibyl's Tongue (Action)
 - [x] 3.1778 101778 Side Strike (Combat)
-- [ ] 3.1779 101779 Sideslip (Combat)
+- [x] 3.1779 101779 Sideslip (Combat)
 - [x] 3.1780 101780 Sight Beyond Sight (Master)
 - [x] 3.1781 101781 The Signet of King Saul (Equipment)
 - [x] 3.1782 101782 Silence of Death (Combat)
@@ -2103,7 +2103,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2065 102068 Undying Tenacity (Combat)
 - [ ] 3.2066 102069 Undying Thirst (Reaction)
 - [x] 3.2067 102070 Unexpected Coalition (Action Modifier/Reaction)
-- [ ] 3.2068 102071 Unflinching Persistence (Combat)
+- [x] 3.2068 102071 Unflinching Persistence (Combat)
 - [x] 3.2069 102072 Unholy Penance (Combat)
 - [x] 3.2070 102073 Unholy Radiance (Action Modifier/Reaction)
 - [ ] 3.2071 102074 Unity (Master)
@@ -4520,7 +4520,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7315.100362|Cloak the Gathering — verify ruling against engine: "'[OBF] Multiple copies can be played by different minions on the same action. [ANK 20200515]'" ([OBF], [ANK 20200515])
 - [x] 7316.100366|Club Illusion — verify ruling against engine: "Does not make the action an action "requiring an Anarch". [ANK 20220317]" ([ANK 20220317])
 - [x] 7317.100378|Coma — verify ruling against engine: "Only effective at close range. [RBK resolve-strike] [LSJ 20000110]" ([RBK resolve-strike], [LSJ 20000110])
-- [ ] 7318.100378|Coma — verify ruling against engine: "The opponent is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]" ([LSJ 20090622-2])
+- [x] 7318.100378|Coma — verify ruling against engine: "The opponent is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]" ([LSJ 20090622-2])
 - [x] 7319.100381|Command of the Beast — verify ruling against engine: "'[DOM] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]'" ([DOM], [LSJ 20100218], [RTR 20180511-2])
 - [x] 7320.100388|Compel the Spirit — verify ruling against engine: "Can only be played if the ally or retainer is in the ash heap, not if he was moved elsewhere. [RTR 19980928] [LSJ 19980929]" ([RTR 19980928], [LSJ 19980929])
 - [x] 7321.100388|Compel the Spirit — verify ruling against engine: "The ally or retainer retrieved is considered a new ally or retainer for all game purposes. In particular, he is not bound"
@@ -4697,8 +4697,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7492.100623|The Eldest Command Undeath — verify ruling against engine: "If you play {102131|Voter Captivation} on the referendum, you can move up to 2 counters to your pool, and 0 to your vampire."
 - [ ] 7493.100627|Elixir of Distillation — verify ruling against engine: "Does not burn if combat ends before it resolves. [LSJ 20001127-2] [LSJ 20010806-1] [LSJ 19981006]" ([LSJ 20001127-2], [LSJ 20010806-1], [LSJ 19981006])
 - [ ] 7494.100627|Elixir of Distillation — verify ruling against engine: "When ending combat, cards that are played at the end of round/combat can still be played (eg. {101945|Taste of Vitae},"
-- [ ] 7495.100634|Emerald Legionnaire — verify ruling against engine: "His ability cannot be used from the ash heap, he needs to be ready. [ANK 20180511-1]" ([ANK 20180511-1])
-- [ ] 7496.100634|Emerald Legionnaire — verify ruling against engine: "When using his ability to put another one into play, it does not require a ready Harbinger, the pool cost of the new one"
+- [x] 7495.100634|Emerald Legionnaire — verify ruling against engine: "His ability cannot be used from the ash heap, he needs to be ready. [ANK 20180511-1]" ([ANK 20180511-1])
+- [x] 7496.100634|Emerald Legionnaire — verify ruling against engine: "When using his ability to put another one into play, it does not require a ready Harbinger, the pool cost of the new one"
 - [x] 7497.100635|Emergency Powers — verify ruling against engine: "The burn option can be used if all your Seraph are in torpor. [LSJ 20091203]" ([LSJ 20091203])
 - [ ] 7498.100639|Empowering the Puppet King — verify ruling against engine: "Can only be played by the controller of the acting minion. [LSJ 19990425]" ([LSJ 19990425])
 - [ ] 7499.100641|Enchanted Marionette — verify ruling against engine: "The effect is not optional. [RTR 19980707] [LSJ 19980722]" ([RTR 19980707], [LSJ 19980722])
@@ -4964,12 +4964,12 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7759.100977|Infection — verify ruling against engine: "'[THA] Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]'" ([THA], [RTR 20030519])
 - [ ] 7760.100978|Infernal Familiar — verify ruling against engine: "No counter is added if the vampire uses another game effect (eg. {200616|Ian Forestal}, another {100978|Infernal Familiar})"
 - [ ] 7761.100978|Infernal Familiar — verify ruling against engine: "A counter is added if the card is canceled as it is played (eg. {100545|Direct Intervention}). [LSJ 20000424]" ([LSJ 20000424])
-- [ ] 7762.100980|Infernal Pursuit — verify ruling against engine: "'[CEL] The card you discard need not be one of the cards that you just drew. [TOM 19950924]'" ([CEL], [TOM 19950924])
-- [ ] 7763.100980|Infernal Pursuit — verify ruling against engine: "'[CEL] If canceled as it is played, its effect is not applied and only one card is drawn as a replacement. [LSJ 20021022]'" ([CEL], [LSJ 20021022])
-- [ ] 7764.100980|Infernal Pursuit — verify ruling against engine: "'[CEL] Once successfully played, if a subsequent combat card played by this minion gets canceled as it is played, an additional" ([CEL])
-- [ ] 7765.100980|Infernal Pursuit — verify ruling against engine: "'[CEL] If an effect would force you to replace more than 1 card (e.g. {201057|Nicomedes}, {100217|Blood Weakens}), replace" ([CEL])
-- [ ] 7766.100980|Infernal Pursuit — verify ruling against engine: "'[CEL] Effects that make you discard (eg. {201057|Nicomedes}) are subject to Infernal Pursuit. [ANK 20180925-1]'" ([CEL], [ANK 20180925-1])
-- [ ] 7767.100980|Infernal Pursuit — verify ruling against engine: "'[CEL] When played multiple times, each time you replace a card, draw all additional cards at once then discard down to" ([CEL])
+- [x] 7762.100980|Infernal Pursuit — verify ruling against engine: "'[CEL] The card you discard need not be one of the cards that you just drew. [TOM 19950924]'" ([CEL], [TOM 19950924])
+- [x] 7763.100980|Infernal Pursuit — verify ruling against engine: "'[CEL] If canceled as it is played, its effect is not applied and only one card is drawn as a replacement. [LSJ 20021022]'" ([CEL], [LSJ 20021022])
+- [x] 7764.100980|Infernal Pursuit — verify ruling against engine: "'[CEL] Once successfully played, if a subsequent combat card played by this minion gets canceled as it is played, an additional" ([CEL])
+- [x] 7765.100980|Infernal Pursuit — verify ruling against engine: "'[CEL] If an effect would force you to replace more than 1 card (e.g. {201057|Nicomedes}, {100217|Blood Weakens}), replace" ([CEL])
+- [x] 7766.100980|Infernal Pursuit — verify ruling against engine: "'[CEL] Effects that make you discard (eg. {201057|Nicomedes}) are subject to Infernal Pursuit. [ANK 20180925-1]'" ([CEL], [ANK 20180925-1])
+- [x] 7767.100980|Infernal Pursuit — verify ruling against engine: "'[CEL] When played multiple times, each time you replace a card, draw all additional cards at once then discard down to" ([CEL])
 - [ ] 7768.100989|Inscription — verify ruling against engine: "The vampire receiving the card need not meet any of the requirements of the card to receive the Inscription, but must"
 - [ ] 7769.100989|Inscription — verify ruling against engine: "If the card put on it has any "Do not replace" effect, it is ignored both when Inscription is played and when it is burned"
 - [ ] 7770.100989|Inscription — verify ruling against engine: "When burned, the card put on it is not considered to be played normally (if it is an action modifier or reaction the vampire"
@@ -5160,7 +5160,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7955.101230|Mob Rule — verify ruling against engine: "Each Methuselah must decide how much blood to burn for it during the resolution. It does not give an ability for the rest"
 - [ ] 7956.101232|Mokolé Blood — verify ruling against engine: "If there is another copy in play, the cards are put on it before it enters contest. [ANK 20221028] [LSJ 20090428-1]" ([ANK 20221028], [LSJ 20090428-1])
 - [ ] 7957.101232|Mokolé Blood — verify ruling against engine: "If it is not equipped but merely put into play (eg. {100038|Alastor}), it does not get cards. It does is if it is equipped"
-- [ ] 7958.101235|Molotov Cocktail — verify ruling against engine: "'If the opponent strikes: combat ends, this strike is not resolved and the Cocktail is not put on this minion, even if"
+- [x] 7958.101235|Molotov Cocktail — verify ruling against engine: "'If the opponent strikes: combat ends, this strike is not resolved and the Cocktail is not put on this minion, even if"
 - [ ] 7959.101236|Momentary Delay — verify ruling against engine: "Can be used if a Slave locked to enter combat instead of the blocking minion, if the other conditions are met. [ANK 20200114]" ([ANK 20200114])
 - [ ] 7960.101236|Momentary Delay — verify ruling against engine: "Is played after resolution, but still during the action. Cards and effects that played "after resolution" (eg. {100788|Freak"
 - [x] 7961.101240|Monocle of Clarity — verify ruling against engine: "The answer must be "yes" or "no", to the best of the player's knowledge. [LSJ 20021122-4]" ([LSJ 20021122-4])
@@ -5233,11 +5233,11 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8028.101331|Orun — verify ruling against engine: "The capacity bonus applies to cards played before the Orun was played (eg. {100079|Aranthebes, The Immortal}). [LSJ 20051110]" ([LSJ 20051110])
 - [ ] 8029.101331|Orun — verify ruling against engine: "The effects do not apply if the vampire is not Laibon. [ANK 20221208]" ([ANK 20221208])
 - [ ] 8030.101331|Orun — verify ruling against engine: "If the Laibon performs a Ⓓ action to enter combat, they burn one Orun only after combat. [ANK 20240809]" ([ANK 20240809])
-- [ ] 8031.101333|Ossian — verify ruling against engine: "His life total can exceed his starting life capacity (it is the case for all allies). [ANK 20171109]" ([ANK 20171109])
-- [ ] 8032.101333|Ossian — verify ruling against engine: "The life is gained after the presses are handled. It is gained if the round ends prematurely. [RTR 20030519]" ([RTR 20030519])
-- [ ] 8033.101333|Ossian — verify ruling against engine: "The Auspex [aus] special applies to whatever the current action is, not just to his special enter combat action. [LSJ" ([aus])
-- [ ] 8034.101333|Ossian — verify ruling against engine: "If Auspex [aus] was used to block him, the blocker can use an effect to set the range, but not a {101816|Sniper Rifle}" ([aus])
-- [ ] 8035.101333|Ossian — verify ruling against engine: "If no Auspex [aus] was used previously, an Auspex [aus] strike can be used (eg. {100333|Charismatic Aura}). [ANK 20210614]" ([aus], [aus], [ANK 20210614])
+- [x] 8031.101333|Ossian — verify ruling against engine: "His life total can exceed his starting life capacity (it is the case for all allies). [ANK 20171109]" ([ANK 20171109])
+- [x] 8032.101333|Ossian — verify ruling against engine: "The life is gained after the presses are handled. It is gained if the round ends prematurely. [RTR 20030519]" ([RTR 20030519])
+- [x] 8033.101333|Ossian — verify ruling against engine: "The Auspex [aus] special applies to whatever the current action is, not just to his special enter combat action. [LSJ" ([aus])
+- [x] 8034.101333|Ossian — verify ruling against engine: "If Auspex [aus] was used to block him, the blocker can use an effect to set the range, but not a {101816|Sniper Rifle}" ([aus])
+- [x] 8035.101333|Ossian — verify ruling against engine: "If no Auspex [aus] was used previously, an Auspex [aus] strike can be used (eg. {100333|Charismatic Aura}). [ANK 20210614]" ([aus], [aus], [ANK 20210614])
 - [x] 8036.101334|Oubliette — verify ruling against engine: "'[OBT] If the combat continues or a new combat begins, no blood is burned. [RTR 20020501]'" ([OBT], [RTR 20020501])
 - [x] 8037.101334|Oubliette — verify ruling against engine: "'[OBT] If the strike is dodged, no blood is burned. [LSJ 19980526] [RTR 20041202]'" ([OBT], [LSJ 19980526], [RTR 20041202])
 - [x] 8038.101334|Oubliette — verify ruling against engine: "'[OBT] Does not inflict damage (eg. does not benefit from {101942|Target Vitals}). [LSJ 20080226]'" ([OBT], [LSJ 20080226])
@@ -5699,7 +5699,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8494.102009|Transcendent Laibon — verify ruling against engine: "The burn option can only be used if there is no Laibon with at least three Aye and three Orun. [LSJ 20110611-2]" ([LSJ 20110611-2])
 - [ ] 8495.102011|Transfusion — verify ruling against engine: "'[THN] Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]'" ([THN], [TOM 19960226-1])
 - [ ] 8496.102011|Transfusion — verify ruling against engine: "'[THN] Environmental damage do not qualify, only damage inflicted by the acting vampire. [ANK 20200517]'" ([THN], [ANK 20200517])
-- [ ] 8497.102012|Trap — verify ruling against engine: "A minion that cannot play or use presses (eg. {201021|Mukhtar Bey}) can play it and does provide the presses, the minion"
+- [x] 8497.102012|Trap — verify ruling against engine: "A minion that cannot play or use presses (eg. {201021|Mukhtar Bey}) can play it and does provide the presses, the minion"
 - [ ] 8498.102013|Travelers Obey the Tenets — verify ruling against engine: "The acting player decides the order of (and can play other) "after resolving the action" effects. [ANK 20180206]" ([ANK 20180206])
 - [ ] 8499.102014|Treachery — verify ruling against engine: "'[pre] The pool is burned after the referendum effects are applied, including any oust and pool gained from it. [LSJ 20090115-2]'" ([pre], [LSJ 20090115-2])
 - [ ] 8500.102014|Treachery — verify ruling against engine: "'[PRE] The pool is burned when the votes are tallied, before applying the referendum effects. [RTR 20010711]'" ([PRE], [RTR 20010711])

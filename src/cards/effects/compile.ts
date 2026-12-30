@@ -17669,6 +17669,9 @@ function addWeaponAbilities(spec: CardSpec, handler: CardHandler): void {
         (cf.equippedAtBlock?.includes(entry.card.id) ?? false) &&
         cf.round === 1 &&
         cf.range !== "long" &&
+        // It commits the bearer to striking with the rifle, so a bearer who
+        // cannot strike this round cannot use it (Ossian) [LSJ 20100827].
+        !cf.cannotStrikeRound?.[side] &&
         // The BEARER must be the one who blocked.
         blockPair(cf).opposing === cf[side]
       ) {

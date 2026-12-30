@@ -5895,6 +5895,8 @@ export interface CombatFrame {
   ashAfter?: { seat: SeatId; cardId: CardInstanceId; name: string; home?: SeatId }[];
   /** Infernal Pursuit: extra cards per replacement. */
   infernal?: Record<SeatId, number>;
+  /** Replacements waiting for Infernal Pursuit's discard choice. */
+  infernalHeld?: Record<SeatId, number>;
   /** Shotgun Ritual: first-round Blood Sorcery strikes are open. */
   shotgun?: { acting?: boolean; opposing?: boolean };
   /** Target Retainer: this strike goes at the retainer instead. */

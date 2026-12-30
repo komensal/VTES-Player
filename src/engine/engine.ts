@@ -4125,9 +4125,23 @@ export class VtesEngine implements EngineOps {
     this.infernalDraw(play.seat, 1);
   }
 
+  /** "Replace and draw extra cards individually, discarding each time X
+   *  cards, where X is the number of extra cards you drew"
+   *  [ANK 20180925-1] [LSJ 20100506]. An empty library draws fewer. */
   private infernalDraw(seat: SeatId, extra: number): void {
+    const before = getSeat(this.state, seat).hand.length;
     for (let i = 0; i < extra; i++) this.drawFromLibrary(seat);
-    this.discardDownToHandSize(seat, "Infernal Pursuit", "");
+    const drawn = getSeat(this.state, seat).hand.length - before;
+    if (drawn <= 0) return;
+    this.raiseChoice({ seat, cardName: "Infernal Pursuit", cardId: "", key: HAND_SIZE_DOWN,
+      params: { count: String(drawn) } });
+  }
+
+  /** Is this seat still choosing Infernal Pursuit's discards? Its next
+   *  replacement waits for the answer. */
+  private infernalDiscardPending(seat: SeatId): boolean {
+    return this.state.frames.some((f) => f.kind === "choice" && f.seat === seat &&
+      f.key === HAND_SIZE_DOWN && f.params["count"] !== undefined);
   }
 
   denyStrikeThisRound(minion: MinionId): void {
@@ -24923,6 +24937,13 @@ export class VtesEngine implements EngineOps {
     // this card" (Visit from the Capuchin). This goes FIRST and keeps
     // precedence over the redirect below: a draw that does not happen
     // cannot be redirected (docs/library-search-design.md §6).
+    if (kind === "replace" && this.infernalDiscardPending(seatId)) {
+      const cf = this.combatFrame();
+      if (cf) {
+        (cf.infernalHeld ??= {})[seatId] = (cf.infernalHeld[seatId] ?? 0) + 1;
+        return true;
+      }
+    }
     if (kind === "replace" && this.spendCounterSink(seatId)) return false;
     if (kind === "replace" && this.minionPhaseHoldsReplacement(seatId)) {
       const seat = getSeat(this.state, seatId);
@@ -25099,6 +25120,11 @@ export class VtesEngine implements EngineOps {
     // "A vampire can play only one X each round/combat" (p. 32): record
     // the play against the current combat now.
     const modeLimit = handler.modeCombatLimit?.(option.mode, option.params["variant"]);
+    // "Each time a card is played this combat, reset the counters" (Trap,
+    // Conquer the Beast): ANY card, not only a combat card.
+    const liveCombat = this.combatFrame();
+    if (liveCombat?.trap) liveCombat.trap.counters = liveCombat.trap.full;
+    if (liveCombat?.conquerTheBeast) liveCombat.conquerTheBeast.counters = 3;
     if (handler.isCombatCard && option.minion) {
       // WHO played WHAT in WHICH ROUND. `playedThisRound` is cleared at
       // the round boundary and holds names only, so it cannot answer
@@ -25109,8 +25135,6 @@ export class VtesEngine implements EngineOps {
           option.mode,
           option.params["variant"],
         );
-        if (cf.trap) cf.trap.counters = cf.trap.full;
-        if (cf.conquerTheBeast) cf.conquerTheBeast.counters = 3;
         (cf.playedHistory ??= []).push({
           name: card.name,
           minion: option.minion,
@@ -26058,6 +26082,21 @@ export class VtesEngine implements EngineOps {
     if (frame.key === HAND_SIZE_DOWN) {
       const card = option.params["card"];
       if (card) this.discardFromHand(frame.seat, card, false);
+      // Infernal Pursuit discards an exact number, then the replacement
+      // that was waiting on it goes ahead.
+      const left = Number(frame.params["count"] ?? 0) - 1;
+      if (left > 0 && getSeat(this.state, frame.seat).hand.length > 0) {
+        this.raiseChoice({ seat: frame.seat, cardName: frame.cardName, cardId: frame.cardId,
+          key: HAND_SIZE_DOWN, params: { count: String(left) } });
+        return;
+      }
+      const cf = this.combatFrame();
+      if (frame.params["count"] !== undefined && (cf?.infernalHeld?.[frame.seat] ?? 0) > 0) {
+        cf!.infernalHeld![frame.seat]! -= 1;
+        this.drawToReplace(frame.seat);
+      }
+      // Another exact discard still to come settles the hand.
+      if (this.infernalDiscardPending(frame.seat)) return;
       // Still over? Ask again. The stack is clean: `choose()` pops before
       // calling this, for exactly this loop.
       this.reconcileHandSizeDown(frame.seat, frame.cardName, frame.cardId, frame.params["shuffleAfter"] === "true");
