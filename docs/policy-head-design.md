@@ -2,7 +2,9 @@
 
 Status: design 2026-12-30; stages 1 (recording) and 2 (the head in the trainer and in `model.ts`, parity fixture
 `policy-model.json`) built the same day. A generation run with `--record-plans` trains the head with its value
-network (`--policy`). The uses (§3) wait for that data and a bench each.
+network (`--policy`). Use 1 is built as an option (`PlannerOptions.policyTop`, `priorOrder`;
+`tests/ai/value/policy-prior.test.ts`) and is off until a model with a trained head wins its bench. Uses 2 and 3
+wait for that.
 
 ## 0. What "the search" is here
 

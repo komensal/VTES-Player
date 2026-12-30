@@ -43,7 +43,9 @@ function atTurnStart(seed: number, fromTurn: number) {
   throw new Error("no such turn");
 }
 
-function strategist(host = new SyncPlannerHost({ registry, model: model() }), extra: Partial<ConstructorParameters<typeof PlannerStrategist>[0]> = {}) {
+// A fixed clock: the planner's wall-clock cap must never decide a test (on a loaded machine it cut two
+// identical plans at different points, 2026-12-30).
+function strategist(host = new SyncPlannerHost({ registry, model: model(), now: () => 0 }), extra: Partial<ConstructorParameters<typeof PlannerStrategist>[0]> = {}) {
   const tactician = new IntentTactician({ seed: 1, registry, gate: false });
   return { s: new PlannerStrategist({ host, tactician, seed: 5, ...extra }), tactician, host };
 }
