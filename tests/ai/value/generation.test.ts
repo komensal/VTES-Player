@@ -498,10 +498,10 @@ describe("the replay buffer (openspec siec-wartosci-v2, V2)", () => {
   // The generator these runs freeze is the fixture model, and a run indexes by the generator's vocabulary (§2.4.1).
   const vocabulary = (JSON.parse(readFileSync(FIXTURE_MODEL, "utf-8")) as { vocabulary: number[] }).vocabulary;
   /** A finished self-play folder of generation `g`: its settings and one complete shard. */
-  function fakeRun(root: string, g: number, over: { encoding?: number; vocabulary?: number[]; shard?: boolean } = {}): string {
+  function fakeRun(root: string, g: number, over: { encoding?: number; vocabulary?: number[]; shard?: boolean; alsoEncoding2?: boolean } = {}): string {
     const dir = path.join(root, "data", "value", `gen-${g}`, "selfplay");
     mkdirSync(dir, { recursive: true });
-    writeFileSync(path.join(dir, "run.json"), JSON.stringify({ settings: { encoding: over.encoding ?? 1, vocabulary: over.vocabulary ?? vocabulary } }));
+    writeFileSync(path.join(dir, "run.json"), JSON.stringify({ settings: { encoding: over.encoding ?? 1, vocabulary: over.vocabulary ?? vocabulary, ...(over.alsoEncoding2 ? { alsoEncoding2: true } : {}) } }));
     if (over.shard !== false) writeFileSync(path.join(dir, "shard-0000.meta.json"), "{}");
     return dir;
   }
@@ -536,6 +536,18 @@ describe("the replay buffer (openspec siec-wartosci-v2, V2)", () => {
     expect(replayFolders(root, 5, 1, vocabulary).folders).toEqual(["data/value/gen-1/selfplay"]);
     // Positive control: nothing earlier, nothing listed.
     expect(replayFolders(root, 0, null, vocabulary)).toEqual({ folders: [], skipped: [] });
+  });
+
+  it("training encoding 2 takes only the runs that recorded it, and names the others (docs/value-encoding-v2-design.md §2.1)", () => {
+    const root = path.join(scratch, `replay${n++}`);
+    fakeRun(root, 0);
+    fakeRun(root, 1, { alsoEncoding2: true });
+    fakeRun(root, 2);
+    const two = replayFolders(root, 3, null, vocabulary, 2);
+    expect(two.folders).toEqual(["data/value/gen-1/selfplay"]);
+    expect(two.skipped).toEqual(["data/value/gen-2/selfplay: did not record encoding 2", "data/value/gen-0/selfplay: did not record encoding 2"]);
+    // Control: encoding 1 still takes all three (a run that recorded both is a version-1 run too).
+    expect(replayFolders(root, 3, null, vocabulary).folders).toHaveLength(3);
   });
 
   it("a run holds the generator's card vocabulary, not the registry's, so cards added since do not cut off the earlier self-play (§2.4.1)", () => {

@@ -56,6 +56,8 @@ export interface TrainArgs {
   exclude?: string;
   /** TD(λ) targets (siec-wartosci-v3, D4); 1 = the final result. */
   lambda?: number;
+  /** The encoding to train (docs/value-encoding-v2-design.md §2.1); absent: 1. */
+  encoding?: 1 | 2;
   signal: { stop: boolean };
   /** Called with the training status file's contents whenever they change. */
   onStatus: (status: Record<string, unknown>) => void;
@@ -111,6 +113,10 @@ export interface GenerationOptions {
   maxDeals?: number;
   /** TD(λ) training targets (siec-wartosci-v3, D4); default 1, the final result. */
   lambda?: number;
+  /** Self-play records every position in encodings 1 and 2 (docs/value-encoding-v2-design.md §2.1). */
+  dualEncoding?: boolean;
+  /** The encoding the new model is trained for (default 1); 2 records both and trains on runs that recorded 2. */
+  encoding?: 1 | 2;
   disk?: DiskPolicy;
   freeBytesFn?: (dir: string) => number;
   signal?: { stop: boolean };
@@ -150,6 +156,9 @@ interface FrozenOptions {
   lookDeals?: number;
   maxDeals?: number;
   lambda?: number;
+  /** docs/value-encoding-v2-design.md §2.1; absent in states written before it (encoding 1, one encoding recorded). */
+  dualEncoding?: boolean;
+  encoding?: 1 | 2;
   /** The league mix (§13); absent: the planner/generation 0 mix as before. */
   league?: { share: number; oldModels: string[] };
 }
@@ -332,6 +341,7 @@ export function runTraining(a: TrainArgs): Promise<TrainOutcome> {
       ...(a.traits ? ["--traits", a.traits] : []),
       ...(a.exclude ? ["--exclude", a.exclude] : []),
       ...(a.lambda !== undefined && a.lambda !== 1 ? ["--lambda", String(a.lambda)] : []),
+      ...(a.encoding === 2 ? ["--encoding", "2"] : []),
     ];
     const child = spawn(a.python.command, args, { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, PYTHONUNBUFFERED: "1", PYTHONIOENCODING: "utf-8" } });
     let tail: string[] = [];
@@ -386,11 +396,11 @@ export function runTraining(a: TrainArgs): Promise<TrainOutcome> {
 // ---------------------------------------------------------------------------
 
 /** A self-play folder's settings, or null when it has none or no complete shard. */
-function runSettingsOf(dir: string): { encoding: number; vocabulary: number[] } | null {
+function runSettingsOf(dir: string): { encoding: number; alsoEncoding2?: boolean; vocabulary: number[] } | null {
   const file = path.join(dir, "run.json");
   if (!existsSync(file)) return null;
   try {
-    const settings = (JSON.parse(readFileSync(file, "utf-8")) as { settings: { encoding: number; vocabulary: number[] } }).settings;
+    const settings = (JSON.parse(readFileSync(file, "utf-8")) as { settings: { encoding: number; alsoEncoding2?: boolean; vocabulary: number[] } }).settings;
     const hasShard = readdirSync(dir).some((f) => /^shard-\d+\.meta\.json$/.test(f));
     return hasShard ? settings : null;
   } catch {
@@ -404,7 +414,7 @@ function runSettingsOf(dir: string): { encoding: number; vocabulary: number[] } 
  * with complete shards whose encoding and card vocabulary are the ones this code writes. Each folder that is
  * left out is named in `skipped` with the reason.
  */
-export function replayFolders(root: string, generation: number, window: number | null, vocabulary: readonly number[]): { folders: string[]; skipped: string[] } {
+export function replayFolders(root: string, generation: number, window: number | null, vocabulary: readonly number[], encoding: 1 | 2 = 1): { folders: string[]; skipped: string[] } {
   const folders: string[] = [];
   const skipped: string[] = [];
   for (let k = generation - 1; k >= 0 && (window === null || folders.length < window); k--) {
@@ -414,6 +424,8 @@ export function replayFolders(root: string, generation: number, window: number |
     const settings = runSettingsOf(dir);
     if (!settings) skipped.push(`${rel}: no complete shard`);
     else if (settings.encoding !== ENCODING_VERSION) skipped.push(`${rel}: encoding ${settings.encoding}, this code reads ${ENCODING_VERSION}`);
+    // Encoding 2 is stored beside 1 only by runs that recorded both (docs/value-encoding-v2-design.md §2.1).
+    else if (encoding === 2 && settings.alsoEncoding2 !== true) skipped.push(`${rel}: did not record encoding 2`);
     else if (settings.vocabulary.length !== vocabulary.length || settings.vocabulary.some((id, i) => id !== vocabulary[i])) skipped.push(`${rel}: a different card vocabulary`);
     else folders.push(rel);
   }
@@ -467,6 +479,8 @@ function freeze(o: GenerationOptions, p: Paths, plannerFile: string | null): Fro
     searchBench: o.searchBench ?? o.generation === 1,
     ...looks,
     lambda: o.lambda ?? DEFAULT_LAMBDA,
+    ...(o.dualEncoding === true || o.encoding === 2 ? { dualEncoding: true } : {}),
+    ...(o.encoding === 2 ? { encoding: 2 as const } : {}),
     ...(o.league ? { league: leagueOf(mix, plannerFile !== null || o.generation >= 2) } : {}),
   };
 }
@@ -533,7 +547,7 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
     }
     state = { version: 1, generation: o.generation, startedAt: stamp(), options: freeze(o, p, generator ? p.generatorCopy : null), step: "selfplay", benches: [], generator };
     if (o.generation >= 2 && o.noReplay !== true) {
-      const replay = replayFolders(root, o.generation, o.replayWindow ?? null, runVocabulary(generator ? p.generatorCopy : null));
+      const replay = replayFolders(root, o.generation, o.replayWindow ?? null, runVocabulary(generator ? p.generatorCopy : null), o.encoding ?? 1);
       state.trainData = replay.folders;
       for (const why of replay.skipped) log(`replay buffer: left out ${why}`);
       log(`replay buffer: ${replay.folders.length ? replay.folders.join(", ") : "no earlier self-play folder"}`);
@@ -601,6 +615,7 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
       // Every kept sample carries the generator's estimate (siec-wartosci-v3, D3).
       ...(state.generator && opts.plannerModel ? { generator: { generation: state.generator.generation, sha1: state.generator.sha1, file: opts.plannerModel } } : {}),
       ...(opts.league ? { league: opts.league } : {}),
+      ...(opts.dualEncoding === true ? { alsoEncoding2: true } : {}),
     });
     const summary = await steps.selfplay({
       dir: p.selfplay,
@@ -657,6 +672,7 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
       ...(traitsFile ? { traits: traitsFile } : {}),
       ...(existsSync(exclude) ? { exclude } : {}),
       ...(opts.lambda !== undefined ? { lambda: opts.lambda } : {}),
+      ...(opts.encoding === 2 ? { encoding: 2 as const } : {}),
       out: p.model,
       checkpoint: p.ckpt,
       cache: p.cache,

@@ -22,6 +22,8 @@
  *   --no-replay        train on this generation's own self-play only
  *   --no-traits        train without the fixed card traits
  *   --mix <file>       table mix file (config/value-mix-v2.json: TWDA, owner, log and generated decks)
+ *   --dual-encoding    self-play records every position in encodings 1 and 2 (docs/value-encoding-v2-design.md §2.1)
+ *   --encoding 2       train the new model on encoding 2 (records both; trains only on runs that recorded 2)
  *   --traits-v2        add the engine-effect and card-text blocks to the traits (docs/value-encoding-v2-design.md)
  *   --look-deals N     the promotion bench is sequential: looks of N deals (default 200)
  *   --max-deals N      ... up to N deals (default 1000; a whole multiple of --look-deals, at most 5 looks)
@@ -92,6 +94,8 @@ async function main(): Promise<number> {
     ...(argv.includes("--no-replay") ? { noReplay: true } : {}),
     ...(argv.includes("--no-traits") ? { traits: false } : {}),
     ...(argv.includes("--traits-v2") ? { traitsV2: true } : {}),
+    ...(argv.includes("--dual-encoding") ? { dualEncoding: true } : {}),
+    ...(flag("encoding") !== null ? { encoding: num("encoding", 1) === 2 ? 2 as const : 1 as const } : {}),
     ...(argv.includes("--mix") ? { mixFile: argv[argv.indexOf("--mix") + 1]! } : {}),
     ...(flag("look-deals") !== null ? { lookDeals: num("look-deals", 200) } : {}),
     ...(flag("max-deals") !== null ? { maxDeals: num("max-deals", 1000) } : {}),
