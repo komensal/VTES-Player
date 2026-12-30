@@ -1328,6 +1328,8 @@ export interface EngineOps {
   retainerWeaponStrikes(minion: MinionId): { card: CardInstanceId; action: string; target?: string; label: string }[];
   retainerUseWeapon(minion: MinionId, card: CardInstanceId, action: string, target?: string): void;
   equipFromHand(seat: SeatId, cardId: CardInstanceId, bearer: MinionId): void;
+  /** Antonio's ally search/put-in-play. */
+  putAllyInPlayFrom(seat: SeatId, cardId: CardInstanceId, payer: MinionId, zone: "hand" | "library"): void;
   /** Unlock one minion the way the unlock phase does (sink, surcharge,
    *  disease) — for a choice answered after the sweep. */
   unlockAsNormal(minion: MinionId): void;

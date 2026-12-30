@@ -1164,6 +1164,13 @@ export interface PermanentStatics {
    *  their abilities" (Stanislava) — silenced at combat start, restored at
    *  its end (`PermanentInPlay.silenced`). */
   silencesFoeRetainers?: boolean;
+  /** "While Midget is acting or is in combat, animal retainers lose their
+   *  abilities" — every animal retainer at the table, for as long as the
+   *  bearer is the acting minion or a combatant (`syncAnimalRetainerBar`). */
+  silencesAnimalRetainersWhileEngaged?: boolean;
+  /** "Tupdogs are not unique" — never contested (crypt cards otherwise all
+   *  represent unique minions, p. 17). */
+  notUnique?: boolean;
   /** "Ian may play cards that require a Discipline as though he has the basic
    *  level of that Discipline. Each Master: Discipline card placed on him gives
    *  him the superior level." He does not HAVE the Discipline [LSJ 19980303].
@@ -2736,6 +2743,9 @@ export interface PermanentInPlay {
   skips?: number;
   /** Abilities lost for this combat (Olid Loa): the statics to give back. */
   silenced?: PermanentStatics;
+  /** `silenced` was set by Midget's table-wide bar, which lifts when Midget
+   *  stops acting and fighting (not only at the end of a combat). */
+  silencedByMidget?: boolean;
   /** Who gained pool for holding this card (High Museum of Art). */
   heldBy?: SeatId;
   /** The minion this card picked this turn (Joseph Pander). */

@@ -42216,7 +42216,7 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(200982, "Michael Luther (G3)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(200983, "Michaela (G5)", {}), // wierna fala 31 (500): przejrzane
     flatCrypt(200984, "Mictlantecuhtli (G5)", { strength: 1, immuneWeapons: true }),
-    flatCrypt(200985, "Midget (G3)", {}), // wierna fala 31 (500): przejrzane
+    flatCrypt(200985, "Midget (G3)", { silencesAnimalRetainersWhileEngaged: true }),
     cryptPerm(200986, "Miguel Cordovera (G5)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(200987, "Miguel Santo Domingo (G3)", { bleedForBlood: { blood: 1, amount: 1, target: "otherControlledSabbat" } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(200988, "Mikael Birkholm (G6)", {}), // fala 47 wierna (300) vanilla
@@ -42320,7 +42320,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201107, "Pedrag Hasek (G5)", { cannotDiablerie: true }),
     flatCrypt(201109, "Pentweret (G5)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201110, "Persephone Tar-Anis (G4)", { bleed: 1 }), // fala 32 wierna (421)
-    flatCrypt(201111, "Persia, The Beautiful Statue (G3)", { intercept: 1 }), // fala 32 wierna (421)
+    flatCrypt(201111, "Persia, The Beautiful Statue (G3)", {}), // paid intercept: persiaBeautifulStatue
     flatCrypt(201112, "Petaniqua (G4)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201113, "Petaniqua (G4 ADV)", { strength: 1 }), // fala 32 wierna (421)
     cryptPerm(201114, "Peter Blaine (G2)", { statics: { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Ventrue"]}}}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
@@ -42530,7 +42530,11 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201388, "Troius (G4)", { strength: 1 }), // fala 47 wierna (300) statics
     flatCrypt(201389, "Truman (G2)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201390, "Tryphosa (G4)", { stealth: 1 }), // fala 32 wierna (421)
-    flatCrypt(201393, "Tupdog (G3)", {}), // fala 32 wierna (421): przejrzane
+    // Burn at the end of your minion phase: the `tupdog` handler.
+    rushCrypt(201393, "Tupdog (G3)", { targets: "minion" }, {
+      notUnique: true,
+      playCostMod: { amount: -1, pays: "blood", requiresDiscipline: ["vis"], minions: "bearer" },
+    }),
     cryptPerm(201394, "Tura Vaughn (G1)", { statics: { conditional: [{intercept: 1, actingMinion: {kind: "vampire", clan: "Brujah"}}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(201395, "Tusk, The Talebearer (G1)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201396, "Tusk, The Talebearer (G1 ADV)", { requiresReady: true }), // fala 47 wierna (300) cryptPerm Gehenna/statics
@@ -52052,6 +52056,122 @@ const hourglass: CardHandler = {
   },
 };
 
+/** "Once each action, Persia can burn 1 blood to get +1 intercept." Only
+ *  while her block attempt falls short (p. 26). */
+const persiaBeautifulStatue: CardHandler = {
+  ...compileSpec(cryptSpecs.find(s => s.name === "Persia, The Beautiful Statue (G3)")!),
+  abilityOptions(entry, owner, ctx) {
+    const af = ctx.action;
+    const ba = ctx.blockAttempt;
+    const m = owner.minion ? findMinion(ctx.state, owner.minion) : null;
+    if (ctx.window !== "action.effects" || !af || !ba || !m || ctx.seat !== owner.seat ||
+        ba.blocker !== m.id || m.blood < 1 || af.usedInPlayAbilities.includes(entry.card.id) ||
+        currentIntercept(ctx.state, af.actionId, m.id) >= currentStealth(ctx.state, af.actionId)) return [];
+    return [{ id: `ability:Persia, The Beautiful Statue (G3):${entry.card.id}:intercept`, kind: "useAbility",
+      label: "Persia: burn 1 blood for +1 intercept", source: entry.card.id, params: {} }];
+  },
+  useAbility(entry, owner, _choice, ops) {
+    const af = ops.action();
+    if (!af || !owner.minion) return;
+    ops.markInPlayAbilityUsed(entry.card.id);
+    ops.emit({ type: "BloodBurned", minion: owner.minion, amount: 1 });
+    ops.emit({ type: "InterceptModified", actionId: af.actionId, minion: owner.minion, delta: 1, source: entry.card.name });
+  },
+};
+
+/** "After Marta diablerizes an older vampire, she can gain 1 blood." Gaining
+ *  costs nothing (excess drains), so it is taken without asking. */
+const martaG4: CardHandler = {
+  ...compileSpec(cryptSpecs.find(s => s.name === "Marta (G4)")!),
+  onDiablerie(_entry, owner, info, ops) {
+    if (!owner.minion || info.diablerist !== owner.minion) return;
+    const marta = findMinion(ops.state, info.diablerist);
+    const victim = findMinion(ops.state, info.victim);
+    if (!marta || !victim || capacityOf(victim) <= capacityOf(marta)) return;
+    ops.emit({ type: "BloodGained", minion: marta.id, amount: 1 });
+  },
+};
+
+/** "Your prey can burn the Edge during your unlock phase to burn 1 blood
+ *  from Keith." */
+const keithMoody: CardHandler = {
+  ...compileSpec(cryptSpecs.find(s => s.name === "Keith Moody (G4)")!),
+  abilityAnySeat: true,
+  abilityOptions(entry, owner, ctx) {
+    const keith = owner.minion ? findMinion(ctx.state, owner.minion) : null;
+    if (ctx.window !== "turn.unlock" || !keith || keith.blood < 1) return [];
+    if (ctx.turnSeat !== keith.controller || ctx.seat !== preyOf(ctx.state, keith.controller) ||
+        ctx.state.edge !== ctx.seat) return [];
+    return [{ id: `ability:Keith Moody (G4):${entry.card.id}:burnedge:${ctx.seat}`, kind: "useAbility",
+      label: "Burn the Edge to burn 1 blood from Keith Moody", source: entry.card.id, params: { payer: ctx.seat } }];
+  },
+  useAbility(_entry, owner, choice, ops) {
+    const payer = choice.params["payer"];
+    if (!owner.minion || !payer || ops.state.edge !== payer) return;
+    ops.burnEdge(payer);
+    ops.emit({ type: "BloodBurned", minion: owner.minion, amount: 1 });
+  },
+};
+
+/** "After the end of your minion phase, burn Tupdog and move the top card
+ *  from your crypt to your uncontrolled region." The rest is in the spec. */
+const tupdog: CardHandler = {
+  ...compileSpec(cryptSpecs.find(s => s.name === "Tupdog (G3)")!),
+  onMinionPhaseEnd(_entry, owner, turnSeat, ops) {
+    const m = owner.minion ? findMinion(ops.state, owner.minion) : null;
+    if (!m || m.controller !== turnSeat) return;
+    ops.burnMinion(m.id);
+    ops.drawFromCrypt(turnSeat);
+  },
+};
+
+/** "While Antonio is ready, you can use 4 transfers to search your library
+ *  (shuffle afterward) and/or hand for a mage ally he could play." */
+const antonioDErlette: CardHandler = {
+  ...compileSpec(cryptSpecs.find(s => s.name === "Antonio d'Erlette (G4)")!),
+  abilityOptions(entry, owner, ctx) {
+    const m = owner.minion ? findMinion(ctx.state, owner.minion) : null;
+    if (ctx.window !== "turn.influence" || !m || !isReady(m) || ctx.seat !== m.controller ||
+        ctx.turnSeat !== m.controller) return [];
+    const tf = ctx.state.frames[0];
+    if (tf?.kind !== "turn" || tf.transfersLeft < 4) return [];
+    if (m.attached.some((p) => p.statics.cannotPlayAnyCard === true ||
+        (p.statics.cannotPlayCardTypes ?? []).includes("ally"))) return [];
+    const seat = getSeat(ctx.state, m.controller);
+    const out: LegalOption[] = [];
+    for (const zone of ["hand", "library"] as const) {
+      const seen = new Set<string>();
+      for (const card of zone === "hand" ? seat.hand : seat.library) {
+        if (seen.has(card.name)) continue;
+        const h = ctx.registry[card.name];
+        if (!h?.isAlly || !h.allyEntry?.(null)?.tags.includes("mage")) continue;
+        const clans = h.requiresClans?.() ?? [];
+        if (clans.length > 0 && !clans.includes(m.clan ?? "")) continue;
+        if (h.modesPlayableBy && h.modesPlayableBy(m).length === 0) continue;
+        if (h.isUnique && seatControlsCopy(ctx.state, m.controller, card.name)) continue;
+        const price = playCostFor(ctx.state, {
+          name: h.name, bloodCost: h.bloodCost, poolCost: h.poolCost ?? 0,
+          types: h.costTypes?.(null, undefined) ?? [], requires: h.requiresDisciplines?.(null, undefined) ?? [],
+          requiresClans: clans, tags: h.permanentTags ?? [], outsideAction: true,
+        }, m, ctx.action, ctx.combat, null, m.controller);
+        if (m.blood < price.blood || seat.pool <= price.pool) continue; // never oust yourself (p. 9)
+        seen.add(card.name);
+        out.push({ id: `ability:Antonio d'Erlette (G4):${entry.card.id}:${zone}:${card.id}`, kind: "useAbility",
+          label: `Antonio: 4 transfers to put ${card.name} in play from your ${zone} (${price.pool} pool)`,
+          source: entry.card.id, params: { zone, target: card.id } });
+      }
+    }
+    return out;
+  },
+  useAbility(_entry, owner, choice, ops) {
+    const m = owner.minion ? findMinion(ops.state, owner.minion) : null;
+    const target = choice.params["target"];
+    if (!m || !target) return;
+    ops.spendTransfers(4);
+    ops.putAllyInPlayFrom(m.controller, target, m.id, choice.params["zone"] === "library" ? "library" : "hand");
+  },
+};
+
 /** Nergal ADV's action-scoped paid stealth. The reaction tax is a static. */
 const nergalAdvanced: CardHandler = {
   ...compileSpec(cryptSpecs.find(s => s.name === "Nergal (G5 ADV)")!),
@@ -59627,6 +59747,11 @@ export function buildHandlerRegistry(): HandlerRegistry {
     hourglass,
     formOfCorruption,
     andreLeRoux,
+    persiaBeautifulStatue,
+    martaG4,
+    keithMoody,
+    tupdog,
+    antonioDErlette,
     nergalAdvanced,
     theUnnamed,
     shalmath,

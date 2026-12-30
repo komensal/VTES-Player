@@ -2810,6 +2810,35 @@ export class VtesEngine implements EngineOps {
 
   // -- settle: transitions that need no decision ----------------------------
 
+  /** "While Midget is acting or is in combat, animal retainers lose their
+   *  abilities." Writes only on change; lifts when the condition ends. */
+  private syncAnimalRetainerBar(): void {
+    const engaged = new Set<MinionId>();
+    for (const f of this.state.frames) {
+      if (f.kind === "action") engaged.add(f.acting);
+      if (f.kind === "combat") {
+        engaged.add(f.acting);
+        engaged.add(f.opposing);
+      }
+    }
+    const minions = this.state.seats.flatMap((s) => s.minions);
+    const on = minions.some((m) => engaged.has(m.id) && m.attached.some((p) => p.statics.silencesAnimalRetainersWhileEngaged));
+    for (const m of minions) {
+      for (const p of m.attached) {
+        if (on) {
+          if (p.silenced || p.card.id === m.id || !p.tags.includes("retainer") || !p.tags.includes("animal")) continue;
+          p.silenced = p.statics;
+          p.statics = {};
+          p.silencedByMidget = true;
+        } else if (p.silencedByMidget && p.silenced) {
+          p.statics = p.silenced;
+          delete p.silenced;
+          delete p.silencedByMidget;
+        }
+      }
+    }
+  }
+
   /** Mirror "barred from equipment" onto the combatants so `disciplinesOf`
    *  (which sees no combat) can honour it. Writes only on change. */
   private syncEquipmentBars(): void {
@@ -3003,6 +3032,7 @@ export class VtesEngine implements EngineOps {
       this.syncCombatHandSizePenalties();
       this.syncVictoryHandSize();
       this.syncEquipmentBars();
+      this.syncAnimalRetainerBar();
       const top = this.top();
       if (!top) return;
       if (top.kind === "turn" && top.phase === "master") this.grantTwoMasterActions(top);
@@ -3495,6 +3525,9 @@ export class VtesEngine implements EngineOps {
   /** Is this minion a unique card, and so contestable (p. 17)? */
   private uniqueMinion(m: MinionState): boolean {
     if (m.nonUnique === true) return false;
+    // "Tupdogs are not unique." Read off the printed card, so it holds for
+    // a copy still in the uncontrolled region too.
+    if (this.registry[m.name]?.cryptEntry?.().statics.notUnique === true) return false;
     // "In addition, ALL crypt cards represent unique minions."
     if (m.kind === "vampire") return true;
     // An ally is an ordinary library card: unique only if it says so. Its
@@ -4382,6 +4415,26 @@ export class VtesEngine implements EngineOps {
     return getSeat(this.state, seat).minions
       .filter((m) => (m.capacityDrain ?? 0) > 0 && !m.locked && !m.inTorpor)
       .map((m) => ({ id: `restore:${m.id}`, kind: "restoreCapacity" as const, label: `Lock ${m.name} to restore 1 capacity`, minion: m.id }));
+  }
+
+  /** "Put that ally in play … and pay its cost as normal" (Antonio): an
+   *  ally from hand or library, outside an action, so only cost changes
+   *  that need no action apply [RTR 20070707]. The caller has checked the
+   *  requirements. */
+  putAllyInPlayFrom(seatId: SeatId, cardId: CardInstanceId, payer: MinionId, zone: "hand" | "library"): void {
+    const seat = getSeat(this.state, seatId);
+    const card = (zone === "hand" ? seat.hand : seat.library).find((c) => c.id === cardId);
+    const handler = card ? this.registry[card.name] : undefined;
+    const m = findMinion(this.state, payer);
+    if (!card || !handler || !m) return;
+    const price = this.priceOf(handler, null, undefined, m, null, seatId, true);
+    if (price.blood > 0) this.emit({ type: "BloodBurned", minion: payer, amount: price.blood });
+    if (price.pool > 0) this.emit({ type: "PoolBurned", seat: seatId, amount: price.pool });
+    this.consumeOncePlayCostMods(handler, null, undefined, m);
+    this.emit({ type: "CardLeftZone", seat: seatId, cardId, name: card.name, zone });
+    this.enterPermanent({ card, handler, mode: null, seat: seatId, bearer: payer, cost: price.pool });
+    if (zone === "library") this.shuffleLibrary(seatId);
+    else this.drawUpToHandSize(seatId);
   }
 
   /** Equips from hand outside an action: cost and requirements as normal
@@ -6418,6 +6471,7 @@ export class VtesEngine implements EngineOps {
                   if (!p.silenced) continue;
                   p.statics = p.silenced;
                   delete p.silenced;
+                  delete p.silencedByMidget;
                 }
               }
             }
