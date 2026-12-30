@@ -379,7 +379,7 @@ describe("Repo Man (101605)", () => {
     expect(state.seats[0]!.pool).toBe(10);
   });
 
-  it("must pay, even when paying ousts [RTR 19941109]", () => {
+  it("RTR 19941109, RTR 20010710: must pay, even when paying ousts", () => {
     const { state, engine } = repoTable(["Helicopter"], (s) => {
       s.seats[0]!.pool = 2;
     });

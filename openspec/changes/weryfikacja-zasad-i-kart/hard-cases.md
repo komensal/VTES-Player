@@ -97,6 +97,18 @@ Question: "[obf] Lock this vampire. This vampire enters combat with the blocking
 Checked: rulings 7700-7703 tested and break-checked in tests/cards/library-verify-wave-519.test.ts. To close: confirm (answer together with 3.756), then tick 3.916 and 7700-7703.
 Decision: —
 
+## Decided — do next
+
+### 3.1046 101046 | Khazar's Diary (Endless Night) — stub, only +1 stealth
+Question: "+1 stealth action. Put the Diary in play, or add 1 counter to one in play. After a unique minion in play is burned, add 1 counter. While this card has 7 or more counters, Giovanni get superior Necromancy [NEC] and can put a minion from any ash heap in play as a +1 stealth action to represent a wraith ally with 2 life, 0 strength, 1 bleed and +1 stealth."
+Checked: batch v0.18.07: nothing but the stealth is built. Rulings 7807-7808, LSJ 20080426, the ash-heap and granted-action group rulings. The test in library-verify-wave-406 looks the card up as "Khazar's Diary" (without the suffix): check it tests anything.
+Decision: do it — no owner decision needed (big: put in play, counters on burns, a granted Discipline and a new ally-from-ash-heap action). Tick 3.1046, 7807, 7808.
+
+### 3.969 100969 | Inceptor — the play-the-stored-copies clause is missing
+Question: "This vampire may play other copies of these cards as if he or she had the Discipline required (if any) at superior."
+Checked: batch v0.18.07: handler `inceptor` only stores the three cards (its own comment says NOT BUILT), yet 100969 is supported. Rulings LSJ 20090508 and the "meets missing disciplines" group.
+Decision: do it — no owner decision needed (big: a per-card-name Discipline override read by every play gate). Tick 3.969 and 7754.
+
 ## Imbued expansion — parked for its own change
 
 Owner decision 2026-12-07: Imbued (and conviction) are IN SCOPE and must be

@@ -18018,24 +18018,41 @@ function rushGrant(
       const actor = getMinion(ctx.state, owner.minion);
       if (!canAct(actor)) return [];
       const options: LegalOption[] = [];
+      // "You can discard a master card to…" (Talbot): one per distinct
+      // master card in hand; no master card, no option.
+      const discards: Array<{ id: string; name: string } | null> = [];
+      if (rush.discardMaster) {
+        const seen = new Set<string>();
+        for (const c of getSeat(ctx.state, ctx.seat).hand) {
+          if (seen.has(c.name) || !(ctx.registry[c.name]?.costTypes?.(null) ?? []).includes("master")) continue;
+          seen.add(c.name);
+          discards.push(c);
+        }
+      } else {
+        discards.push(null);
+      }
       for (const t of enumerateRushTargets(ctx.state, actor, rush)) {
         const target = getMinion(ctx.state, t);
-        options.push({
-          id: `act:${spec.name}:${entry.card.id}:${t}`,
-          kind: "useEntryAction",
-          label: `${actor.name}: enter combat with ${target.name} (${spec.name})`,
-          source: entry.card.id,
-          minion: actor.id,
-          params: { target: t },
-          entersCombat: true,
-          ...(rush.cost ? { cost: rush.cost } : {}),
-        });
+        for (const d of discards) {
+          options.push({
+            id: `act:${spec.name}:${entry.card.id}:${t}${d ? `:${d.id}` : ""}`,
+            kind: "useEntryAction",
+            label: `${actor.name}: enter combat with ${target.name} (${d ? `discard ${d.name}` : spec.name})`,
+            source: entry.card.id,
+            minion: actor.id,
+            params: { target: t, ...(d ? { discard: d.id } : {}) },
+            entersCombat: true,
+            ...(rush.cost ? { cost: rush.cost } : {}),
+          });
+        }
       }
       return options;
     },
-    useActionOption(entry, _owner, choice, ops) {
+    useActionOption(entry, owner, choice, ops) {
       const target = choice.params["target"];
       if (!target) throw new Error(`${spec.name}: no rush target`);
+      const discard = choice.params["discard"];
+      if (discard) ops.discardFromHand(owner.seat, discard, true);
       ops.announceEntryAction(entry, choice.minion, {
         targetMinion: target,
         // G00078: the target must still be locked at resolution, not only
@@ -24626,6 +24643,8 @@ function addCryptAbilities(
                 // The actor locks to take the action; unlocking itself
                 // would only undo that.
                 if (m.id === actor.id || !m.locked) continue;
+                if (ga.readyOnly && !isReady(m)) continue;
+                if (untargetableBy(m, seat, actor)) continue;
               } else {
                 if (ga.do !== "burnMinion" && !isReady(m)) continue;
                 // Locking a locked minion does nothing unless it also
@@ -34526,6 +34545,10 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
         chooser === side &&
         cf.strikes[side] === null &&
         (strikeGrant.clan === undefined || bearer.clan === strikeGrant.clan) &&
+        (strikeGrant.versusTag === undefined || (() => {
+          const other = findMinion(ctx.state, side === "acting" ? cf.opposing : cf.acting);
+          return !!other && minionHasTag(other, strikeGrant.versusTag);
+        })()) &&
         // A price the bearer cannot pay is not an option (Agnieszka).
         bearer.blood >= (strikeGrant.bloodCost ?? 0) &&
         (strikeGrant.unlimited || !cf.usedThisCombat.includes(entry.card.id)) &&

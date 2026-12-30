@@ -1384,6 +1384,7 @@ function conditionHolds(
     c.targetSeat !== undefined ||
     c.actionDirected !== undefined ||
     c.actingMinion !== undefined ||
+    c.actingControlsGehenna !== undefined ||
     c.controller?.targetControlsClan !== undefined ||
     c.controller?.targetHasEdge !== undefined ||
     c.targetMinion !== undefined ||
@@ -1478,6 +1479,13 @@ function conditionHolds(
     // names a seat, not which one.
     if (c.actionDirected !== undefined && announced.directed !== c.actionDirected) {
       return false;
+    }
+    if (c.actingControlsGehenna === true) {
+      const actorSeat = (actingMinionOf(state, announced.actionId) ?? findMinion(state, announced.acting))?.controller;
+      const controlsOne = state.seats.some((s) =>
+        [...s.permanents, ...s.minions.flatMap((m) => m.attached)].some((p) =>
+          p.tags.includes("gehenna") && (p.controller ?? s.id) === actorSeat));
+      if (!controlsOne) return false;
     }
     // A condition on the ACTING minion — "against titled vampires".
     if (c.actingMinion) {

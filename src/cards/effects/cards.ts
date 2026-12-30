@@ -25068,7 +25068,7 @@ export const cardSpecs: CardSpec[] = [
     ally: { life: 1, strength: 0, bleed: 1 },
     bloodCost: 0,
     poolCost: 1,
-    permanent: { where: "bearer", statics: { cannotBlockKind: "vampire" }, tags: ["changeling"], allyAbilities: { dodgeOncePerCombat: true }, grantedAction: { do: "unlockMinion", stealth: 1, minCapacity: 8, targetNotSect: "camarilla" } },
+    permanent: { where: "bearer", statics: { cannotBlockKind: "vampire" }, tags: ["changeling"], allyAbilities: { dodgeOncePerCombat: true }, grantedAction: { do: "unlockMinion", stealth: 1, minCapacity: 8, targetNotSect: "camarilla", readyOnly: true, directed: true } },
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
@@ -38793,7 +38793,8 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Sudario Refraction [101895] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Sudario Refraction [101895] — the choice of three cards and the
+    // resolution live in the bespoke `sudarioRefraction` handler.
     krcgId: 101895,
     name: "Sudario Refraction",
     cardType: "action",
@@ -41686,7 +41687,10 @@ export const cryptSpecs: CardSpec[] = [
       flatCrypt(200255, "Castiel (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       cryptPerm(200257, "Cedric (G4)", {}), // fala 46 wierna (300) cryptPerm
     cryptPerm(200258, "Céleste, The Voice of a Secret (G2)", { statics: { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Toreador"]}}}, {intercept: -1, actionKinds: ["bleed"]}] } }), // fala 46 wierna (300) cryptPerm Gehenna
-    flatCrypt(200259, "Céleste Lamontagne (G4)", { intercept: 1 }), // fala 46 wierna (300) statics
+    cryptPerm(200259, "Céleste Lamontagne (G4)", {
+    statics: { conditional: [{ intercept: 1, actingControlsGehenna: true, actingMinion: { sect: "camarilla", kind: "vampire" } }] },
+    grantsStrikePerCombat: { kind: "combatEnds", unlimited: true, versusTag: "werewolf" },
+  }),
       flatCrypt(200261, "César Holfield (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200262, "Cesewayo (G4)", { intercept: 1 }), // fala 46 wierna (300) statics
       cryptPerm(200263, "Cesewayo (G4 ADV)", {}), // fala 46 wierna (300) cryptPerm
@@ -42507,7 +42511,7 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(201333, "Szechenyi Jolán, Mother of Horrors (G3)", { unlockAfterSuccess: ["recruit", "employ"] }),
     flatCrypt(201334, "T.J. (G4)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201335, "Tabitha Fisk (G3)", { phaseActs: [{ window: "unlock", do: { kind: "moveBlood", from: { title: "archbishop" }, to: "self" } }] }),
-    flatCrypt(201336, "Talbot (G5)", { stealth: 1 }), // fala 32 wierna (421)
+    rushCrypt(201336, "Talbot (G5)", { targets: "minion", stealth: 1, discardMaster: true }),
     condCrypt(201337, "Talley, The Hound (G2)", [{ intercept: 1, targetMinion: { controlledByBearer: true, notBearer: true } }], {}),
     flatCrypt(201338, "Tammy Walenski (G3)", { maneuverPerCombat: 1 }), // fala 32 wierna (421): przejrzane
     cryptPerm(201339, "Tanginé (G4)", {}), // fala 47 wierna (300) cryptPerm
@@ -48725,6 +48729,66 @@ function repoManBearers(
  * docs/equip-unlocks-design.md §5
  */
 const repoManBase = compileSpec(specByName("Repo Man"));
+
+/**
+ * Sudario Refraction (101895): "Choose three library cards in your ash heap
+ * by name. Move them to the top of your library, then discard 3 cards at
+ * random (draw afterward)."
+ *
+ * The names are fixed as the action is announced [LSJ 20050422] — three
+ * sequential pickers (a cross product would be thousands of options),
+ * answered before anyone may react. The copies themselves are taken at
+ * resolution: any copy of the name except this one [ANK 20230105], and a
+ * name with no copy left is skipped while the rest still happens
+ * [LSJ 20090722]. With an empty library the returned cards are first drawn
+ * up to hand size [LSJ 20080612-2].
+ */
+const sudarioBase = compileSpec(specByName("Sudario Refraction"));
+const sudarioHeap = (state: GameState, seat: SeatId, self: string) =>
+  (getSeat(state, seat).ashHeap ?? []).filter((c) => !c.crypt && c.id !== self);
+const sudarioRefraction: CardHandler = {
+  ...sudarioBase,
+  options(card, ctx) {
+    if (sudarioHeap(ctx.state, ctx.seat, card.id).length < 3) return [];
+    return sudarioBase.options(card, ctx);
+  },
+  resolve(play, ops) {
+    sudarioBase.resolve(play, ops);
+    ops.raiseChoice({ seat: play.seat, cardName: this.name, cardId: play.card.id, key: "name", params: { picked: "[]" } });
+  },
+  choiceOptions(frame, state) {
+    const picked = JSON.parse(frame.params["picked"] ?? "[]") as string[];
+    const left = new Map<string, number>();
+    for (const c of sudarioHeap(state, frame.seat, frame.cardId)) left.set(c.name, (left.get(c.name) ?? 0) + 1);
+    for (const n of picked) left.set(n, (left.get(n) ?? 0) - 1);
+    return [...left].filter(([, n]) => n > 0).map(([name]) => ({
+      id: `choice:${this.name}:${frame.cardId}:name:${name}`,
+      kind: "answerChoice" as const,
+      label: `${this.name}: choose ${name}`,
+      params: { name },
+    }));
+  },
+  applyChoice(frame, choice, ops) {
+    const picked = [...(JSON.parse(frame.params["picked"] ?? "[]") as string[]), choice.params["name"]!];
+    if (picked.length < 3) {
+      ops.raiseChoice({ seat: frame.seat, cardName: this.name, cardId: frame.cardId, key: "name", params: { picked: JSON.stringify(picked) } });
+      return;
+    }
+    const played = ops.action()?.card;
+    if (played) played.params["chosen"] = JSON.stringify(picked);
+  },
+  resolveCardAction(af, ops) {
+    const seat = af.actingSeat;
+    const self = af.card?.instance.id ?? "";
+    for (const name of JSON.parse(af.card?.params["chosen"] ?? "[]") as string[]) {
+      const copy = sudarioHeap(ops.state, seat, self).find((c) => c.name === name);
+      if (copy) ops.ashToLibrary(seat, copy.id, "top");
+    }
+    ops.drawUpToHandSize(seat);
+    ops.discardOwnRandom(seat, 3, false);
+    ops.drawUpToHandSize(seat);
+  },
+};
 const repoMan: CardHandler = {
   ...repoManBase,
   actionOptions(entry, owner, ctx) {
@@ -59921,6 +59985,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     curmudgeon,
     trophyRetainers,
     inceptor,
+    sudarioRefraction,
     vessel,
     magnum44,
     doubleDeuce,

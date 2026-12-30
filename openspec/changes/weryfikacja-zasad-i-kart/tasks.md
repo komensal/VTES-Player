@@ -1640,7 +1640,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1602 101602 Renegade Garou (Ally)
 - [ ] 3.1603 101603 Renewed Vigor (Action)
 - [ ] 3.1604 101604 Repair the Undead Flesh (Action)
-- [ ] 3.1605 101605 Repo Man (Ally)
+- [x] 3.1605 101605 Repo Man (Ally)
 - [x] 3.1606 101606 Repulsion (Action Modifier)
 - [x] 3.1607 101607 Research (Master)
 - [ ] 3.1608 101608 Resilience (Combat)
@@ -1930,7 +1930,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1892 101892 Succubus (Ally)
 - [ ] 3.1893 101893 Succubus Club (Master)
 - [ ] 3.1894 101894 Succulent Vitae (Action Modifier)
-- [ ] 3.1895 101895 Sudario Refraction (Action)
+- [x] 3.1895 101895 Sudario Refraction (Action)
 - [x] 3.1896 101896 Sudden Reversal (Master)
 - [x] 3.1897 101897 Summon History (Action)
 - [ ] 3.1898 101898 Summon Soul (Action)
@@ -2738,7 +2738,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6110.200082 Andrea Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6111.200083 Andreas, The Bard of Crete (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6112.200084 Andrei Puxon (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6113.200085 Andrew Emory (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6113.200085 Andrew Emory (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6114.200086 Andrew Stuart (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6115.200087 Andy (G4) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6116.200088 Angel (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2915,7 +2915,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6287.200256 Catherine du Bois (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6288.200257 Cedric (G4) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6289.200258 Céleste, The Voice of a Secret (G2) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6290.200259 Céleste Lamontagne (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6290.200259 Céleste Lamontagne (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6291.200260 Celine Chevalier (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6292.200261 César Holfield (G4) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6293.200262 Cesewayo (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2981,7 +2981,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6353.201639 Daria (G6) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6354.201640 Darius Shirazi (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6355.200320 Darius Styx (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6356.200321 Dark Selina (G5) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6356.200321 Dark Selina (G5) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6357.200322 Darlene Killian (G5) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6358.200323 Darrell Boyce, Consul (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6359.200324 Darva Felispa (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3256,7 +3256,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6628.200586 Helena (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6629.200587 Helena (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6630.200588 Helena Casimir (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6631.200589 Henri Lavenant (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6631.200589 Henri Lavenant (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6632.200590 Henry Taylor (G3) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6633.200591 Herbert Westin (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6634.200592 Hermana Hambrienta Mayor (G4) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3387,7 +3387,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6759.200720 Josef von Bauren (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6760.200721 Joseph Cambridge (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6761.200722 Joseph DiGiaccomo (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6762.200723 Joseph Fischer (G5) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6762.200723 Joseph Fischer (G5) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6763.200724 Joseph O'Grady (G3) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6764.200725 Josette (G6) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6765.200726 Joshua Tarnopolski (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3526,7 +3526,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6898.200855 Lord Fianna (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6899.201517 Lord Leopold Valdemar (G5) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6900.200856 Lord Tremere (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6901.200857 Lord Vauxhall (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6901.200857 Lord Vauxhall (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6902.200858 Lorenzo Detuono (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6903.200859 Lorrie Dunsirn (G4) (Abomination) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6904.200860 Louhi (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4019,7 +4019,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 7391.201333 Szechenyi Jolán, Mother of Horrors (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7392.201334 T.J. (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7393.201335 Tabitha Fisk (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7394.201336 Talbot (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7394.201336 Talbot (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7395.201337 Talley, The Hound (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7396.201338 Tammy Walenski (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7397.201339 Tanginé (G4) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -5181,7 +5181,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7976.101251|Mummify — verify ruling against engine: "If combat continues or a new combat begins, the vampire unlocks but does not go to torpor. [RTR 20020501] [LSJ 20020505]" ([RTR 20020501], [LSJ 20020505])
 - [x] 7977.101254|Murder of Crows — verify ruling against engine: "Are neither mortal nor monster. [ANK 20200203-2] [LSJ 20060515]" ([ANK 20200203-2], [LSJ 20060515])
 - [ ] 7978.101258|Mustajib — verify ruling against engine: "The target vampire is not Black Hand if he is not Sabbat. [LSJ 20070322]" ([LSJ 20070322])
-- [ ] 7979.101261|Mylan Horseed — verify ruling against engine: "His action to unlock is undirected if the target is a vampire controlled by it's controller, directed otherwise. [PIB"
+- [x] 7979.101261|Mylan Horseed — verify ruling against engine: "His action to unlock is undirected if the target is a vampire controlled by it's controller, directed otherwise. [PIB"
 - [ ] 7980.101263|The Name Forgotten — verify ruling against engine: "Each Methuselah must find as many copies of the vampire as possible when searching. [LSJ 20050611]" ([LSJ 20050611])
 - [x] 7981.101264|Nar-Sheptha — verify ruling against engine: "If burned in combat, her effect ceases immediately and the acting minion returns to normal for the rest of the combat."
 - [x] 7982.101264|Nar-Sheptha — verify ruling against engine: "Supersedes previous effects that changed the acting minion for the combat (eg. {100515|Deep Song}). [ANK 20211022]" ([ANK 20211022])
@@ -5388,7 +5388,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8183.101589|Reindoctrination — verify ruling against engine: "Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]" ([ANK 20190203])
 - [x] 8184.101591|Reins of Power — verify ruling against engine: "Applies a pool gain then a pool loss. {101406|Poison Pill} ignores the gain and only takes the loss into account, a Methuselah"
 - [ ] 8185.101603|Renewed Vigor — verify ruling against engine: "'[obe], [OBE]: Is undirected if you control the target, directed at the controller of the target otherwise. [PIB 20121210]'" ([obe], [OBE], [PIB 20121210])
-- [ ] 8186.101605|Repo Man — verify ruling against engine: "Paying for the equipment found is not optional if a ready minion meet the requirements. If paying the cost will oust the"
+- [x] 8186.101605|Repo Man — verify ruling against engine: "Paying for the equipment found is not optional if a ready minion meet the requirements. If paying the cost will oust the"
 - [ ] 8187.101606|Repulsion — verify ruling against engine: "'[OBE] Can be used even if the stealth is not currently needed. [LSJ 20011214-2]'" ([OBE], [LSJ 20011214-2])
 - [ ] 8188.101606|Repulsion — verify ruling against engine: "'[pre] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier" ([pre])
 - [ ] 8189.101606|Repulsion — verify ruling against engine: "'[pre] Replace the action card (if any) before playing it. [ANK 20181208]'" ([pre], [ANK 20181208])
@@ -5609,10 +5609,10 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8404.101892|Succubus — verify ruling against engine: "Can use her action on a vampire with no blood. [RTR 20010711]" ([RTR 20010711])
 - [x] 8405.101892|Succubus — verify ruling against engine: "If she steals a life from an ally and it burns, this counts as a Ⓓ action burning an ally (eg. for Trophies). [ANK 20220507]" ([ANK 20220507])
 - [ ] 8406.101894|Succulent Vitae — verify ruling against engine: "A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]" ([LSJ 20050720-2])
-- [ ] 8407.101895|Sudario Refraction — verify ruling against engine: "The chosen cards are named when the action is declared. The current Sudario cannot be part of them. [LSJ 20050422] [LSJ" ([LSJ 20050422])
-- [ ] 8408.101895|Sudario Refraction — verify ruling against engine: "Any copy of the named card can be fetched upon resolution, except the current Sudario Refraction. [LSJ 20090722] [ANK" ([LSJ 20090722])
-- [ ] 8409.101895|Sudario Refraction — verify ruling against engine: "If no copy of a named card is in the ash heap upon resolution (eg. {100656|The Erciyes Fragments} was used to take it),"
-- [ ] 8410.101895|Sudario Refraction — verify ruling against engine: "If the library is empty and the hand is not full, you draw the returned cards up to hand size before discarding at random."
+- [x] 8407.101895|Sudario Refraction — verify ruling against engine: "The chosen cards are named when the action is declared. The current Sudario cannot be part of them. [LSJ 20050422] [LSJ" ([LSJ 20050422])
+- [x] 8408.101895|Sudario Refraction — verify ruling against engine: "Any copy of the named card can be fetched upon resolution, except the current Sudario Refraction. [LSJ 20090722] [ANK" ([LSJ 20090722])
+- [x] 8409.101895|Sudario Refraction — verify ruling against engine: "If no copy of a named card is in the ash heap upon resolution (eg. {100656|The Erciyes Fragments} was used to take it),"
+- [x] 8410.101895|Sudario Refraction — verify ruling against engine: "If the library is empty and the hand is not full, you draw the returned cards up to hand size before discarding at random."
 - [x] 8411.101896|Sudden Reversal — verify ruling against engine: "Can only cancel master cards that are played from the hand in the normal fashion. [RTR 20001020]" ([RTR 20001020])
 - [x] 8412.101896|Sudden Reversal — verify ruling against engine: "If used to cancel a Trifle, the target does not get an extra Master Phase Action from the canceled Trifle. [LSJ 20090626]" ([LSJ 20090626])
 - [x] 8413.101897|Summon History — verify ruling against engine: "You must decide the value of X (blood cost) when playing the card. [LSJ 20100314]" ([LSJ 20100314])

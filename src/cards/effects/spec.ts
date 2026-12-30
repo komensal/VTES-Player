@@ -6437,6 +6437,9 @@ export interface CardSpec {
        *  blood to strike: combat ends" (Agnieszka). */
       kind: "dodge" | "combatEnds";
       clan?: string;
+      /** "…in combat with a werewolf" (Céleste Lamontagne): the opposing
+       *  minion must carry this tag. */
+      versusTag?: string;
       /** A price for the strike, paid by the striker when taken. */
       bloodCost?: number;
       /** Printed without "Once each combat" (Agnieszka). */
@@ -7248,6 +7251,8 @@ export interface CardSpec {
       targetTitled?: boolean;
       /** `unlockMinion`: "a ready non-Camarilla vampire". */
       targetNotSect?: Sect;
+      /** `unlockMinion`: the target must be READY, not in torpor (Mylan). */
+      readyOnly?: boolean;
       /** `burnBlood`: allies' life as well as vampires' blood. */
       anyMinion?: boolean;
       /** `burnBlood` + `anyMinion`: only minions of OTHER Methuselahs (Cãoera). */
@@ -7985,6 +7990,10 @@ export interface CardSpec {
   rush?: {
     targets: "minion" | "vampire";
     cost?: { blood?: number; pool?: number; burnEdge?: boolean };
+    /** "You can discard a master card to have <this> attempt to enter
+     *  combat" (Talbot): one option per distinct master card in hand, the
+     *  card discarded at announcement. */
+    discardMaster?: boolean;
     /** "…can enter combat with a LOCKED vampire" (Nathaniel Bordruff).
      *  `enumerateRushTargets` has always understood this; no crypt card
      *  had asked for it (docs/crypt-wave-2.md §1). */

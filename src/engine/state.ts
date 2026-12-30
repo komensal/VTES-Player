@@ -992,6 +992,9 @@ export interface ConditionalStatic {
   bleed?: number;
   strength?: number;
   votes?: number;
+  /** "…whose controller controls any Gehenna cards" (Céleste Lamontagne):
+   *  a condition on the ACTING minion's Methuselah, read off the board. */
+  actingControlsGehenna?: boolean;
   /** "While /<name>/ is ready" — any Methuselah's vampire, not only
    *  one controlled by the bearer. The name is the printed crypt name. */
   readyNamedVampire?: string;
