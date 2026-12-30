@@ -90,8 +90,10 @@ describe("the model file is refused, not partly used (task 3.3)", () => {
   it("names both versions when the encoding is not this build's", () => {
     const old = { ...modelJson(), encoding: ENCODING_VERSION - 1 };
     expect(() => ValueModel.parse(old, cards)).toThrow(ModelRefused);
-    expect(() => ValueModel.parse(old, cards)).toThrow(new RegExp(`version ${ENCODING_VERSION - 1}.*version ${ENCODING_VERSION}`));
-    expect(() => ValueModel.parse({ ...modelJson(), encoding: ENCODING_VERSION + 1 }, cards)).toThrow(/trained for encoding version 2/);
+    expect(() => ValueModel.parse(old, cards)).toThrow(/version 0.*versions 1, 2/);
+    expect(() => ValueModel.parse({ ...modelJson(), encoding: 3 }, cards)).toThrow(/trained for encoding version 3.*versions 1, 2/);
+    // Version 2 is readable, but a file whose weights have the version-1 shape is still refused, never partly used.
+    expect(() => ValueModel.parse({ ...modelJson(), encoding: 2 }, cards)).toThrow();
   });
 
   it("names both formats when the format is not vtes-value-v1", () => {

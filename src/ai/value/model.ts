@@ -19,7 +19,7 @@
  */
 
 import type { GameState, SeatId } from "../../engine/state.ts";
-import { ATTACHED, ENCODING_VERSION, ENTITY_WIDTH, FEATS, GROUPS, SCALARS, SLOT_SCALARS, ZONES, encodePosition, type EncodedPosition } from "./encode.ts";
+import { ATTACHED, ENCODING_VERSIONS, GROUPS, ZONES, encodePosition, encodingLayout, type EncodedPosition, type EncodingLayout, type EncodingVersion } from "./encode.ts";
 import { CardVocabulary, SPECIALS, type VocabCard } from "./vocabulary.ts";
 
 export const MODEL_FORMAT = "vtes-value-v1";
@@ -96,7 +96,13 @@ export class ValueModel {
   private readonly vpScale: number;
   private readonly cardCount: number;
 
+  /** The encoding this model was trained for; every position it evaluates is encoded with it. */
+  readonly layout: EncodingLayout;
+
   private constructor(file: ModelFile, cards: readonly VocabCard[]) {
+    this.layout = encodingLayout(file.encoding);
+    const FEATS = this.layout.feats;
+    const SCALARS = this.layout.scalars;
     this.createdAt = file.createdAt;
     this.training = file.training ?? {};
     this.vocab = new CardVocabulary(file.vocabulary, cards);
@@ -147,8 +153,8 @@ export class ValueModel {
     if (f.format !== MODEL_FORMAT) {
       throw new ModelRefused(`the model file's format is ${JSON.stringify(f.format ?? null)}, and this build reads ${JSON.stringify(MODEL_FORMAT)}`);
     }
-    if (f.encoding !== ENCODING_VERSION) {
-      throw new ModelRefused(`the model was trained for encoding version ${String(f.encoding)} and this build encodes with version ${ENCODING_VERSION}`);
+    if (!(ENCODING_VERSIONS as readonly number[]).includes(f.encoding as number)) {
+      throw new ModelRefused(`the model was trained for encoding version ${String(f.encoding)} and this build reads versions ${ENCODING_VERSIONS.join(", ")}`);
     }
     if (!Array.isArray(f.vocabulary) || !f.sizes || !f.weights || !f.normalisation) throw new ModelRefused("the model file is missing its vocabulary, sizes, weights or normalisation");
     if (!Array.isArray(f.sizes.hidden) || f.sizes.hidden.length === 0 || !(f.sizes.embed > 0) || !(f.sizes.pool > 0)) throw new ModelRefused("the model's layer sizes are not valid");
@@ -173,12 +179,14 @@ export class ValueModel {
     // last pool to keep a contest and ousted itself (docs/value-search-bot-design.md §12.1).
     const me = masked.seats.find((s) => s.id === seat);
     if (me?.ousted && !this.oustedFromNetwork) return { vp: me.victoryPoints, ousted: 1 };
-    return this.evaluateEncoded(encodePosition(masked, seat, this.vocab));
+    return this.evaluateEncoded(encodePosition(masked, seat, this.vocab, this.layout.version as EncodingVersion));
   }
 
   evaluateEncoded(enc: EncodedPosition): ValueOutput {
     this.evaluations++;
+    if (enc.version !== this.layout.version) throw new Error(`a version ${enc.version} position given to a version ${this.layout.version} model`);
     const { D, P } = this;
+    const { feats: FEATS, entityWidth: ENTITY_WIDTH, scalars: SCALARS, slotScalars: SLOT_SCALARS } = this.layout;
     const emb = this.emb;
     const zw = this.zoneW;
     const rowLen = D + FEATS;
@@ -255,7 +263,7 @@ export function modelHeaderProblem(json: unknown): string | null {
   if (typeof json !== "object" || json === null) return "the model file is not a JSON object";
   const f = json as Partial<ModelFile>;
   if (f.format !== MODEL_FORMAT) return `the model file's format is ${JSON.stringify(f.format ?? null)}, and this build reads ${JSON.stringify(MODEL_FORMAT)}`;
-  if (f.encoding !== ENCODING_VERSION) return `the model was trained for encoding version ${String(f.encoding)} and this build encodes with version ${ENCODING_VERSION}`;
+  if (!(ENCODING_VERSIONS as readonly number[]).includes(f.encoding as number)) return `the model was trained for encoding version ${String(f.encoding)} and this build reads versions ${ENCODING_VERSIONS.join(", ")}`;
   if (!Array.isArray(f.vocabulary) || !f.sizes || !f.weights || !f.normalisation) return "the model file is missing its vocabulary, sizes, weights or normalisation";
   return null;
 }
