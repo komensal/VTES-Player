@@ -115,6 +115,22 @@ describe("Genevieve (200501)", () => {
 describe("Ingrid Rossler (200634)", () => {
   const ROSSLER = "Ingrid Rossler (G2)";
 
+  it("+2 transfers in an influence phase that begins with her in play, while she is ready", () => {
+    const transfers = (setup: (s: GameState) => void) => {
+      const state = threeSeatGame();
+      state.seats[0]!.hand = [];
+      setup(state);
+      Object.assign(state.frames[0]!, { phase: "minion" });
+      const engine = new VtesEngine(state, testRegistry);
+      const tf = state.frames[0]!;
+      expect(seek(engine, () => tf.kind === "turn" && tf.phase === "influence")).toBe(true);
+      return tf.kind === "turn" ? tf.transfersLeft : -1;
+    };
+    const base = transfers(() => {});
+    expect(transfers((s) => withAbility(find(s, "V1"), ROSSLER))).toBe(base + 2);
+    expect(transfers((s) => { withAbility(find(s, "V1"), ROSSLER); find(s, "V1").inTorpor = true; })).toBe(base);
+  });
+
   it("RTR 20180303: influenced out, she gives no bonus transfers in that influence phase", () => {
     const state = threeSeatGame();
     const c = importCryptCard(200634);
@@ -313,6 +329,23 @@ describe("Victor Donaldson (201438)", () => {
     expect(ids(engine)).toContain("pass");
     engine.choose("pass");
     expect(inAsh(state)).toBe(true);
+  });
+
+  it("only for a card named Golconda: another canceled master stays in the ash heap", () => {
+    const state = threeSeatGame();
+    state.seats[0]!.hand = [{ id: "bd", name: "Blood Doll" }];
+    state.seats[1]!.hand = [{ id: "sr", name: "Sudden Reversal" }];
+    withAbility(find(state, "V1"), VIC);
+    Object.assign(state.frames[0]!, { phase: "master", masterActionsLeft: 1 });
+    const engine = new VtesEngine(state, testRegistry);
+    engine.choose(ids(engine).find((i) => i.startsWith("play:Blood Doll"))!);
+    engine.choose("pass"); // Alice holds the first impulse
+    const cancel = ids(engine).find((i) => i.startsWith("play:Sudden Reversal"));
+    expect(cancel).toBeDefined();
+    engine.choose(cancel!);
+    for (let i = 0; i < 6 && state.frames.some((f) => f.kind === "cardPlay"); i++) step(engine);
+    expect((state.seats[0]!.ashHeap ?? []).some((c) => c.id === "bd")).toBe(true); // it was canceled
+    expect(recover(engine)).toBeUndefined();
   });
 
   it("not offered when it resolves, without Victor, or with him in torpor", () => {
