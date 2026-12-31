@@ -26602,8 +26602,10 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "myt", effects: [{ kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "obt", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      // [obt] "Burn 1 blood to get +1 stealth" — a burn, not a cost (G00065).
+      { level: "basic", discipline: "obt", variant: "obt", effects: [{ kind: "payBlood", amount: 1 }, { kind: "modifyStealth", amount: 1 }] },
+      { level: "basic", discipline: "myt", variant: "myt", effects: [{ kind: "modifyStealth", amount: 1 }] },
+      { level: "superior", discipline: "myt", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "mayCancelResultingCombat" }] },
     ],
   },
   {
@@ -39471,9 +39473,18 @@ export const cardSpecs: CardSpec[] = [
     requiresSect: ["laibon"],
     requiresVampire: true,
     bloodCost: 1,
+    // "Once each combat, this Laibon may prevent 1 non-aggravated damage
+    // from the opponent's strike. A minion can have only one Well-Marked"
+    // (the own-name tag of `attachSelf`).
+    permanent: {
+      where: "bearer",
+      statics: {},
+      tags: ["Well-Marked"],
+      preventSelfEachCombat: { amount: 1, nonAggravatedOnly: true, opposingStrikeOnly: true },
+    },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 1, perBloodX: false }, { kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "attachSelf", unlockActor: true, unlockActorMinCapacity: 5 }] }
     ],
   },
   {
@@ -41704,7 +41715,13 @@ export const cryptSpecs: CardSpec[] = [
       cryptPerm(200195, "Bez Dunsirn (G6)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200196, "Bianca (G1)", { strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
     flatCrypt(200199, "Bindusara, Historian of the Kindred (G2)", { bleed: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
-    flatCrypt(200200, "Black Annis (G4)", { stealth: 1, strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
+    // "Black Annis can enter combat with any minion controlled by your
+    // predator or prey as a Ⓓ action. Other non-hunt actions cost her an
+    // additional blood. +1 strength. +1 stealth."
+    cryptPerm(200200, "Black Annis (G4)", {
+      statics: { stealth: 1, strength: 1, actionToll: { blood: 1, exempt: ["hunt"], exemptOwnGrant: true } },
+      rushGrant: { who: { scope: "bearer" }, target: { scope: "predatorOrPrey" } },
+    }),
       flatCrypt(200201, "Black Cat (G1)", { playCostMod: { amount: -1, pays: "pool", cardTypes: ["equipment"], minions: "bearer" } }),
       cryptPerm(200204, "Blackhorse Tanner (G3)", { statics: { redrawOncePerTurn: true } }),
     flatCrypt(200205, "Blaise (G2)", { strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)

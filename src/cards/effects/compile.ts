@@ -4719,7 +4719,10 @@ function compileActionCard(spec: CardSpec): CardHandler {
             // `attachOnSuccess`; this is the extra clause.
             if (e.unlockActor) {
               const actor = findMinion(ops.state, af.acting);
-              if (actor?.locked && !af.noUnlock) ops.emit({ type: "MinionUnlocked", minion: af.acting });
+              if (actor?.locked && !af.noUnlock &&
+                  (e.unlockActorMinCapacity === undefined || capacityOf(actor) >= e.unlockActorMinCapacity)) {
+                ops.emit({ type: "MinionUnlocked", minion: af.acting });
+              }
             }
             break;
           case "selfDamageAfterAction":
@@ -12633,6 +12636,9 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
           case "barWeakBlockers":
             ops.barWeakBlockers(e.capacity);
             break;
+          case "mayCancelResultingCombat":
+            ops.offerCancelBlockCombat(play.seat, spec.name, play.card.id);
+            break;
           case "failActionOnMe":
             ops.failAction();
             break;
@@ -16538,10 +16544,13 @@ export function permanentRushGrant(
       return b && b.id !== actor.id && isReady(b) ? [b] : [];
     }
     // "Your prey" is the card controller's prey (§3).
+    const holder = entry.controller ?? owner.seat;
     const seats =
       g.target.scope === "prey"
-        ? [getSeat(state, preyOf(state, entry.controller ?? owner.seat))]
-        : state.seats.filter((s) => !s.ousted);
+        ? [getSeat(state, preyOf(state, holder))]
+        : g.target.scope === "predatorOrPrey"
+          ? [...new Set([predatorOf(state, holder), preyOf(state, holder)])].map((id) => getSeat(state, id))
+          : state.seats.filter((s) => !s.ousted);
     const out: MinionState[] = [];
     for (const s of seats) {
       if (s.ousted) continue;

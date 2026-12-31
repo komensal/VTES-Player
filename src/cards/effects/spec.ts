@@ -1198,6 +1198,9 @@ export type EffectPrimitive =
       /** "…and unlock them" (Abbot) — the acting minion locked at
        *  announcement (p. 25), so this is a real effect. */
       unlockActor?: boolean;
+      /** "If his or her capacity is 5 or more, he or she unlocks"
+       *  (Well-Marked) — bounds `unlockActor`. */
+      unlockActorMinCapacity?: number;
       /** "The attached minion gets 1 optional maneuver each combat"
        *  (Biothaumaturgic Experiment superior). */
       maneuverPerCombat?: number;
@@ -1954,6 +1957,9 @@ export type EffectPrimitive =
   /** "Non-mortal allies and vampires with capacity less than N cannot block
    *  this action" (Predator's Mastery superior). */
   | { kind: "barWeakBlockers"; capacity: number }
+  /** "This vampire can choose to cancel the resulting combat if this action
+   *  is blocked" (Stone Travel superior). */
+  | { kind: "mayCancelResultingCombat" }
   /** "Only usable during an action directed at this vampire, not by an older
    *  vampire. The action fails" (Unseen Hibernation). */
   | { kind: "failActionOnMe" }
@@ -6826,7 +6832,7 @@ export interface CardSpec {
       /** What they may enter combat with; "prey" is the *card
        *  controller's* prey, whoever is acting. */
       target: {
-        scope: "bearer" | "prey" | "any";
+        scope: "bearer" | "prey" | "predatorOrPrey" | "any";
         kind?: "vampire" | "ally";
         notClan?: string;
         /** "…any CAMARILLA vampire" (Redline). */

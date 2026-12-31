@@ -346,6 +346,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   doubleCallerVotes: "votes",
   payBlood: "board",
   attachToActorAgainstMe: "deny",
+  mayCancelResultingCombat: "deny",
   boostOtherBlocker: "intercept",
   lockSelfUnlockOther: "unlock",
   unlockUndeadAllies: "unlock",

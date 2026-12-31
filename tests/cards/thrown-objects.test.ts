@@ -196,6 +196,32 @@ describe("the press rider is for THIS round [TOM 19960521]", () => {
   });
 });
 
+describe("Thrown Sewer Lid's printed clauses (101983)", () => {
+  it("[pot] strikes for 3 at long range and gives no press; G00096 TOM 19960521 covers only [POT]", () => {
+    const a = armed("Thrown Sewer Lid", { pot: "basic" });
+    atLongRange(a.state);
+    const ids = atStrike(a.engine);
+    expect(ids.some((id) => id.startsWith("play:Thrown Sewer Lid:superior"))).toBe(false);
+    a.engine.choose(ids.find((id) => id.startsWith("play:Thrown Sewer Lid:basic"))!);
+    settle(a.engine);
+    expect(combat(a.state).presses.acting).toBe(0);
+    const before = a.m.blood;
+    for (let i = 0; i < 12 && !a.state.eventLog.some((e) => e.type === "DamageInflicted" && e.minion === "M"); i++) {
+      const dp = a.engine.decision()!;
+      const pick = dp.options.find((o) => o.id === "pass") ?? dp.options.find((o) => o.id === "strike:hand")!;
+      a.engine.choose(pick.id);
+    }
+    const hit = a.state.eventLog.find((e) => e.type === "DamageInflicted" && e.minion === "M");
+    expect(hit).toMatchObject({ amount: 3, aggravated: false });
+    expect(before).toBeGreaterThanOrEqual(3);
+  });
+  it("needs Potence", () => {
+    const a = armed("Thrown Sewer Lid", {});
+    atLongRange(a.state);
+    expect(atStrike(a.engine).some((id) => id.startsWith("play:Thrown Sewer Lid"))).toBe(false);
+  });
+});
+
 describe("the range gate", () => {
   it("Thrown Sewer Lid is offered at long range and NOT at close", () => {
     const long = armed("Thrown Sewer Lid", { pot: "superior" });

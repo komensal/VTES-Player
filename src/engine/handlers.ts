@@ -136,6 +136,8 @@ export interface EngineOps {
   attachSkin(minion: MinionId, cardId: CardInstanceId, cardName: string, seat: SeatId, statics: PermanentStatics): void;
   /** Predator's Mastery. */
   barWeakBlockers(capacity: number): void;
+  /** Stone Travel: the actor may cancel the combat if this action is blocked. */
+  offerCancelBlockCombat(seat: SeatId, cardName: string, cardId: CardInstanceId): void;
   /** Spiritual Guidance, Reality Mirror. */
   openAshPlay(play: CardPlayFrame, source: "own" | "foe", anyDiscipline: boolean): void;
   /** Infernal Pursuit. */

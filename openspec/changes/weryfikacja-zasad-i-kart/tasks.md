@@ -1041,7 +1041,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1003 101003 Investiture (Political Action)
 - [x] 3.1004 101004 Invitation Accepted (Political Action)
 - [ ] 3.1005 101005 Invoke Poison Glands (Combat)
-- [ ] 3.1006 101006 Invoking the Beast (Combat)
+- [x] 3.1006 101006 Invoking the Beast (Combat)
 - [x] 3.1007 101007 IR Goggles (Equipment)
 - [x] 3.1008 101008 Iron Glare (Action Modifier)
 - [x] 3.1009 101009 Iron Heart (Reaction)
@@ -1512,8 +1512,8 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1474 101474 Precision (Action)
 - [x] 3.1475 101475 Precognition (Reaction)
 - [ ] 3.1476 101476 Precognizant Mobility (Action)
-- [ ] 3.1477 101477 Predator's Communion (Reaction)
-- [ ] 3.1478 101478 Predator's Mastery (Action Modifier)
+- [x] 3.1477 101477 Predator's Communion (Reaction)
+- [x] 3.1478 101478 Predator's Mastery (Action Modifier)
 - [ ] 3.1479 101479 Predator's Transformation (Action Modifier/Combat)
 - [x] 3.1480 101480 Presence (Master)
 - [ ] 3.1481 101481 Pressing Flesh (Action)
@@ -1910,7 +1910,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1872 101872 Stolen Police Cruiser (Equipment)
 - [x] 3.1873 101873 Stone Dog (Retainer)
 - [x] 3.1874 101874 Stone Quills (Combat)
-- [ ] 3.1875 101875 Stone Travel (Action Modifier)
+- [x] 3.1875 101875 Stone Travel (Action Modifier)
 - [x] 3.1876 101876 Stonestrength (Combat)
 - [ ] 3.1877 101877 Storage Annex (Master)
 - [x] 3.1878 101878 Storm Sewers (Master)
@@ -2015,7 +2015,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1977 101980 Threestar Cab Company (Master)
 - [ ] 3.1978 101981 Thrones Crumble (Action)
 - [x] 3.1979 101982 Thrown Gate (Combat)
-- [ ] 3.1980 101983 Thrown Sewer Lid (Combat)
+- [x] 3.1980 101983 Thrown Sewer Lid (Combat)
 - [x] 3.1981 101984 Tier of Souls (Action)
 - [x] 3.1982 101985 Tinglestripe (Equipment)
 - [ ] 3.1983 101986 Tithings (Political Action)
@@ -2204,7 +2204,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2166 102169 Weighted Walking Stick (Combat)
 - [x] 3.2167 102170 Weirding Stone (Equipment)
 - [ ] 3.2168 102171 Well-Aimed Car (Combat)
-- [ ] 3.2169 102172 Well-Marked (Action)
+- [x] 3.2169 102172 Well-Marked (Action)
 - [x] 3.2170 102173 Wendell Delburton (Ally)
 - [x] 3.2171 102174 Werewolf Pack (Ally)
 - [ ] 3.2172 102175 Whispers from the Dead (Action)
@@ -2855,7 +2855,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6227.200198 Billy (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6228.200199 Bindusara, Historian of the Kindred (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6229.201525 Bituin (G6) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6230.200200 Black Annis (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6230.200200 Black Annis (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6231.200201 Black Cat (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6232.200202 Black Lotus (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6233.200203 Black Wallace (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3395,7 +3395,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6767.200728 Jozz (G6) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6768.200729 Juan Cali (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6769.200730 Juanita Santiago (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6770.200731 Jubal (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6770.200731 Jubal (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6771.200732 Judah (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6772.200733 Juggler (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6773.200734 Julia Prima (G2) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3626,7 +3626,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6998.200954 Massassi (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6999.200955 Mata Hari (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7000.200956 Matasuntha (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7001.200957 Matata (G3) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7001.200957 Matata (G3) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7002.200958 Mateusz Gryzbowsky (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7003.200959 Mateusz Kazimirski, Biker of Blood (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7004.200960 Matteus, Flesh Sculptor (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3915,7 +3915,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7287.201231 Samson (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7288.201232 Sandra White (G3) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7289.201233 Sanjay Chakrabarti (G6) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7290.201234 Sanjo (G3) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7290.201234 Sanjo (G3) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7291.201235 Santaleous (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7292.201236 Saqqaf, Keeper of the Grand Temple of Set (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7293.201237 Sarah Brando (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed

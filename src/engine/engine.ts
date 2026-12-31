@@ -290,10 +290,15 @@ function rushTargetStillQualifies(af: ActionFrame, target: MinionState | null | 
 /** What an action costs its actor to ATTEMPT under "must burn 2 blood to
  *  attempt any action except hunts and actions to enter combat" (Enrage
  *  superior) — summed over the bearer's cards, so two copies charge 4. */
-function actionTollFor(m: MinionState, kind: "hunt" | "enterCombat" | "other"): number {
+function actionTollFor(
+  m: MinionState,
+  kind: "hunt" | "enterCombat" | "other",
+  grantedBy?: CardInstanceId,
+): number {
   let n = 0;
   for (const p of m.attached) {
     const t = p.statics.actionToll;
+    if (t?.exemptOwnGrant && p.card.id === grantedBy) continue;
     if (t && (kind === "other" || !t.exempt.includes(kind))) n += t.blood;
   }
   return n;
@@ -321,6 +326,9 @@ const CONTEST = "contest";
  *  which follow-up combat resolves [PIB 20120225]. Engine-owned: the
  *  question arises at strike resolution, from neither card. */
 const BLISSFUL_ORDER = "blissfulOrder";
+/** "This vampire can choose to cancel the resulting combat" (Stone Travel
+ *  superior): asked of the actor as the block combat starts. */
+const CANCEL_BLOCK_COMBAT = "cancelBlockCombat";
 
 function clanWhenControlled(m: MinionState): string | null {
   if (!m.clanChanges) return m.clan;
@@ -4235,6 +4243,11 @@ export class VtesEngine implements EngineOps {
     if (!pd) return;
     pd.amount -= amount;
     if (pd.amount <= 0) cf.pendingDamage.shift();
+  }
+
+  offerCancelBlockCombat(seat: SeatId, cardName: string, cardId: CardInstanceId): void {
+    const af = this.action();
+    if (af) af.mayCancelBlockCombat = { seat, cardName, cardId };
   }
 
   barWeakBlockers(capacity: number): void {
@@ -10130,6 +10143,17 @@ export class VtesEngine implements EngineOps {
         this.burnPermanent(entry.card.id);
       }
     }
+    // Last of all, so it sits on top of the combat it may cancel.
+    const may = fromBlock ? this.action()?.mayCancelBlockCombat : undefined;
+    if (may) {
+      this.raiseChoice({
+        seat: may.seat,
+        cardName: may.cardName,
+        cardId: may.cardId,
+        key: CANCEL_BLOCK_COMBAT,
+        optional: false,
+      });
+    }
   }
 
   private feedOnFoeHealing(cf: CombatFrame): void {
@@ -13296,7 +13320,8 @@ export class VtesEngine implements EngineOps {
             })
           ? "enterCombat"
           : "other",
-      targetMinion ?? null
+      targetMinion ?? null,
+      entry.card.id
     );
     this.emit({
       type: "ActionAnnounced",
@@ -21219,8 +21244,13 @@ export class VtesEngine implements EngineOps {
    *  The toll burns at announcement and the cost is paid on success
    *  (p. 27), so a vampire who covers only the toll cannot finish the
    *  action it was let start (docs/bearer-rush-grants-design.md §4). */
-  private tollAffordable(m: MinionState, kind: "hunt" | "enterCombat" | "other", cost: number): boolean {
-    const toll = actionTollFor(m, kind);
+  private tollAffordable(
+    m: MinionState,
+    kind: "hunt" | "enterCombat" | "other",
+    cost: number,
+    grantedBy?: CardInstanceId,
+  ): boolean {
+    const toll = actionTollFor(m, kind, grantedBy);
     return toll === 0 || m.blood >= toll + cost;
   }
 
@@ -21272,7 +21302,7 @@ export class VtesEngine implements EngineOps {
       if (!m) return true;
       if (!this.canAffordTargetedPoolTax(o, m)) return false;
       const kind = o.huntAction ? "hunt" : o.entersCombat ? "enterCombat" : "other";
-      return this.tollAffordable(m, kind, o.cost?.blood ?? 0);
+      return this.tollAffordable(m, kind, o.cost?.blood ?? 0, o.source as CardInstanceId);
     }
     return true;
   }
@@ -24568,6 +24598,7 @@ export class VtesEngine implements EngineOps {
     directed: boolean,
     kind: "hunt" | "enterCombat" | "other",
     targetMinion: MinionId | null = null,
+    grantedBy?: CardInstanceId,
   ): void {
     // "Other Methuselahs' actions targeting this vampire cost an additional
     // blood" (Chanjelin Ward): the target carries it, the actor pays it.
@@ -24600,7 +24631,7 @@ export class VtesEngine implements EngineOps {
     if (owed > 0) this.emit({ type: "BloodBurned", minion: m.id, amount: owed });
     // "…must burn 2 blood to attempt any action except hunts and actions to
     // enter combat" (Enrage superior).
-    const toll = Math.min(actionTollFor(m, kind), m.blood);
+    const toll = Math.min(actionTollFor(m, kind, grantedBy), m.blood);
     if (toll > 0) this.emit({ type: "BloodBurned", minion: m.id, amount: toll });
   }
 
@@ -26254,6 +26285,14 @@ export class VtesEngine implements EngineOps {
         params: { side },
       }));
     }
+    if (frame.key === CANCEL_BLOCK_COMBAT) {
+      return (["yes", "no"] as const).map((answer) => ({
+        id: `choice:${frame.cardName}:${frame.cardId}:${CANCEL_BLOCK_COMBAT}:${answer}`,
+        kind: "answerChoice" as const,
+        label: answer === "yes" ? `${frame.cardName}: cancel the combat` : `${frame.cardName}: fight`,
+        params: { answer },
+      }));
+    }
     if (frame.key === AIM_SET_RANGE) {
       return (["close", "long"] as const).map((r) => ({
         id: `choice:${frame.cardName}:${frame.cardId}:${AIM_SET_RANGE}:${r}`,
@@ -26559,6 +26598,10 @@ export class VtesEngine implements EngineOps {
       if (cf && chosen && foe && !cf.queuedFollowupCombat && !this.followupCombatPending()) {
         cf.queuedFollowupCombat = { acting: foe, opposing: chosen, via: "endsThenEnters" };
       }
+      return;
+    }
+    if (frame.key === CANCEL_BLOCK_COMBAT) {
+      if (option.params["answer"] === "yes") this.cancelCombat("actionBlocked");
       return;
     }
     if (frame.key === AIM_SET_RANGE) {

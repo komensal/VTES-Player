@@ -2386,7 +2386,13 @@ export interface PermanentStatics {
    *  minion phase's options are built: a vampire who cannot pay is not
    *  offered the action [ANK 20180327].
    *  docs/bearer-rush-grants-design.md §3 */
-  actionToll?: { blood: number; exempt: Array<"hunt" | "enterCombat"> };
+  actionToll?: {
+    blood: number;
+    exempt: Array<"hunt" | "enterCombat">;
+    /** "OTHER non-hunt actions cost her an additional blood" (Black Annis):
+     *  the action this very card grants pays no toll. */
+    exemptOwnGrant?: boolean;
+  };
   /** "Burn this card after resolving this vampire's action" (Enrage
    *  superior) — the BEARER's next action, whatever its outcome, and never
    *  the action that put the card in play. */
@@ -4239,6 +4245,9 @@ export interface ActionFrame {
   barredBlockers?: MinionId[];
   /** Predator's Mastery: weak minions cannot block. */
   barWeakBlockers?: number;
+  /** "…this vampire can choose to cancel the resulting combat if this
+   *  action is blocked" (Stone Travel): asked when the block combat starts. */
+  mayCancelBlockCombat?: { seat: SeatId; cardName: string; cardId: CardInstanceId };
   kind: "action";
   /** Life owed if this action is blocked and combat occurs. */
   blockedLifeCost?: { minion: MinionId; amount: number }[];
