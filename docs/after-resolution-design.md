@@ -1,5 +1,7 @@
 # The after-action-resolution window
 
+> For a political action the window opens AFTER its referendum (2026-12-31, `referendum-in-action-design.md`).
+
 *Freak Drive (100788), Shadow Cast (102280), Shadow Cloak (102281),
 Fever Pitch (102321).*
 

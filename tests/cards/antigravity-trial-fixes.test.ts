@@ -237,3 +237,39 @@ describe("the LLM player sees the candidates of a search", () => {
     expect(names).not.toContain("Find nothing");
   });
 });
+
+describe("a political action's referendum is part of its resolution (docs/referendum-in-action-design.md)", () => {
+  // [LSJ 20100112] [PIB 20121028]: "after resolution of an action" comes after the referendum; the card is in
+  // limbo during it [LSJ 20070927] and reaches the ash heap at the tally (Echo of Harmonies finds it there).
+  function game(): { state: GameState; engine: VtesEngine; seen: Seen[] } {
+    const state = threeSeatGame();
+    Object.assign(state.seats[0]!.minions[0]!, { disciplines: { pre: "basic", for: "basic" }, blood: 4 });
+    state.seats[0]!.hand = [{ id: "au", name: "Anarchist Uprising" }, { id: "fd", name: "Freak Drive" }];
+    const engine = new VtesEngine(state, testRegistry);
+    const seen = drive(engine, [["Alice", "play:Anarchist Uprising:"]], () =>
+      engine.decision()?.window === "action.afterResolution" || state.frames.length === 1 && state.eventLog.some((e) => e.type === "ReferendumResolved"));
+    return { state, engine, seen };
+  }
+  it("the after-resolution window (Freak Drive) opens only once the referendum has resolved", () => {
+    const { state, engine, seen } = game();
+    const firstPoll = seen.findIndex((d) => d.window.startsWith("referendum."));
+    expect(firstPoll).toBeGreaterThan(-1);
+    expect(seen.slice(0, firstPoll).some((d) => d.window === "action.afterResolution")).toBe(false);
+    expect(state.eventLog.some((e) => e.type === "ReferendumResolved")).toBe(true);
+    expect(engine.decision()!.window).toBe("action.afterResolution");
+    expect(engine.decision()!.options.some((o) => o.id.startsWith("play:Freak Drive"))).toBe(true);
+  });
+  it("the political card is in limbo while the votes are cast, and in the ash heap once after the tally", () => {
+    const state = threeSeatGame();
+    Object.assign(state.seats[0]!.minions[0]!, { disciplines: { pre: "basic" }, blood: 4 });
+    state.seats[0]!.hand = [{ id: "au", name: "Anarchist Uprising" }];
+    const engine = new VtesEngine(state, testRegistry);
+    drive(engine, [["Alice", "play:Anarchist Uprising:"]], () => engine.decision()?.window === "referendum.polling");
+    const zones = () => state.seats.flatMap((s) => [...s.hand, ...(s.ashHeap ?? [])]).filter((c) => c.id === "au").length;
+    expect(zones()).toBe(0); // limbo: in no zone
+    drive(engine, [], () => state.eventLog.some((e) => e.type === "ReferendumResolved"));
+    drive(engine, [], () => state.frames.every((f) => f.kind === "turn"));
+    expect(seat(state, "Alice").ashHeap?.filter((c) => c.id === "au")).toHaveLength(1);
+    expect(zones()).toBe(1);
+  });
+});

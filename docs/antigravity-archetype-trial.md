@@ -109,6 +109,6 @@ one, Taste of Vitae at full capacity, the block re-offered after a failed attemp
 Blood Weakens' timing and its end on an oust, Fortschritt Library's discard to 6, the political-card vote, Zillah's
 Valley's cost, Mr. Winthrop.
 
-Still open: a political action's referendum belongs INSIDE the action's resolution, with its card in limbo
-[LSJ 20100112] [LSJ 20070927]; the engine burns the card and opens the after-resolution window first. A kernel
-change, with its own design doc. Neonate Breach's vote preview counts a floor, not the board.
+Done afterwards (`docs/referendum-in-action-design.md`): a political action's referendum is now INSIDE the
+action's resolution, its card in limbo until the tally [LSJ 20100112] [LSJ 20070927]; the after-resolution window
+opens after the referendum. Still open: Neonate Breach's vote preview counts a floor, not the board.

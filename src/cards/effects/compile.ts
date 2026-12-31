@@ -35379,7 +35379,7 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
     // (Yawp Court, §5).
     if (
       ambush &&
-      ctx.window === "action.afterResolution" &&
+      ctx.window === "action.beforeReferendum" &&
       ctx.seat === controller &&
       !entry.locked
     ) {

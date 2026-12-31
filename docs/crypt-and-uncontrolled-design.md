@@ -130,6 +130,10 @@ Three things worth stating:
 
 ## 5. Yawp Court — the window between resolution and the referendum
 
+> **Superseded 2026-12-31** (`referendum-in-action-design.md`): the window is now its own,
+> `action.beforeReferendum`, and the referendum is called with the action still on the stack;
+> `action.afterResolution` opens after the referendum. The text below records the first build.
+
 > "If a political action is successful, **before the referendum**, you can
 > lock this location and a ready unlocked Sabbat vampire you control to
 > have that vampire enter combat with the acting vampire. If the acting

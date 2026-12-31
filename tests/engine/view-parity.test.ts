@@ -13,7 +13,7 @@ import { forcedChoice, redactFor, strikeView, viewFor, viewFromMasked, type Play
 import { combatStrikeStrength, currentBleed, currentIntercept, currentStealth, openHandsFor } from "../../src/engine/derived.ts";
 import { VtesEngine } from "../../src/engine/engine.ts";
 import type { GameState, MinionState, PermanentInPlay, SeatId } from "../../src/engine/state.ts";
-import { resolvePerSeat } from "../../src/engine/state.ts";
+import { currentAction, resolvePerSeat } from "../../src/engine/state.ts";
 import { agentsFor, registry, table } from "../ai/value/helpers.ts";
 
 // ---------------------------------------------------------------- the old code, verbatim
@@ -88,7 +88,8 @@ function oldRedactFor(state: GameState, seat: SeatId): GameState {
 }
 function oldViewFor(state: GameState, seat: SeatId): PlayerView {
   const redacted = oldRedactFor(state, seat);
-  const af = [...state.frames].reverse().find((f) => f.kind === "action");
+  // The political action waiting under its own referendum is not "the action" (docs/referendum-in-action-design.md).
+  const af = currentAction(state) ?? undefined;
   const action =
     af && af.kind === "action"
       ? {

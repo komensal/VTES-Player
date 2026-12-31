@@ -4735,6 +4735,15 @@ export interface ActionFrame {
    *  permanent-entry result once the referendum has finished. */
   awaitingBloodHunt?: boolean;
   bloodHuntResolutionEntered?: boolean;
+  /** A political action's referendum is part of its resolution (docs/referendum-in-action-design.md):
+   *  `preReferendum` — the window open is `action.beforeReferendum` (Yawp Court); `referendumCalled` — the
+   *  referendum has been called (or found not to be) while this frame stayed on the stack; `awaitingReferendum`
+   *  — it is above this frame now, and `action.afterResolution` opens once it has gone; `cardInLimbo` — the
+   *  political action card played from hand is in limbo until the tally burns it [LSJ 20070927]. */
+  preReferendum?: boolean;
+  referendumCalled?: boolean;
+  awaitingReferendum?: boolean;
+  cardInLimbo?: boolean;
   /** A success effect is awaiting card-owned choices; the action tail must
    * wait until those choices (including redirected draws) have finished. */
   pendingSuccessChoices?: { entered?: boolean; continued?: boolean; rerun?: boolean };
@@ -7550,6 +7559,24 @@ export function findMinion(state: GameState, id: MinionId): MinionState | null {
     if (frame.kind !== "action") continue;
     const pseudo = frame.pseudoMinions?.[id];
     if (pseudo) return pseudo;
+  }
+  return null;
+}
+
+/**
+ * The action underway for everything a card or a view asks: the innermost action frame, EXCEPT while its own
+ * referendum sits above it. A political action's referendum is part of the action
+ * (docs/referendum-in-action-design.md), but every polling rule was written for "the action frame has popped"
+ * — the referendum is answered by the referendum frame (`callingMinion`, `caller`), as it always was.
+ */
+export function currentAction(state: GameState): ActionFrame | null {
+  for (let i = state.frames.length - 1; i >= 0; i--) {
+    const f = state.frames[i]!;
+    if (f.kind === "referendum") {
+      const below = state.frames.slice(0, i).reverse().find((g): g is ActionFrame => g.kind === "action");
+      if (below?.awaitingReferendum && below.actionId === f.actionId) return null;
+    }
+    if (f.kind === "action") return f;
   }
   return null;
 }

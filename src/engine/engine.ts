@@ -177,6 +177,7 @@ import {
   newCycle,
   blockPair,
   standingSeats,
+  currentAction,
   turnSeatOf,
 } from "./state.ts";
 
@@ -593,11 +594,8 @@ export class VtesEngine implements EngineOps {
   }
 
   action(): ActionFrame | null {
-    for (let i = this.state.frames.length - 1; i >= 0; i--) {
-      const f = this.state.frames[i];
-      if (f && f.kind === "action") return f;
-    }
-    return null;
+    // Not the political action waiting under its own referendum (state.ts `currentAction`).
+    return currentAction(this.state);
   }
 
   /** Whose game turn it is (the turn frame sits at the bottom of the
@@ -3569,6 +3567,15 @@ export class VtesEngine implements EngineOps {
           else this.openActionAfterResolution(top, top.resolvedSuccess === true, true);
           continue;
         }
+        if (top.step === "afterResolution" && top.awaitingReferendum) {
+          // The action's referendum has left the stack: the card in limbo
+          // is in the ash heap by now (the tally) or back in hand (a
+          // cancel), and the after-resolution window may open.
+          delete top.awaitingReferendum;
+          this.burnLimboCard(top);
+          this.openActionAfterResolution(top, top.resolvedSuccess === true, true);
+          continue;
+        }
         if (top.step === "afterResolution" && cycleQuiescent(top.cycle)) {
           // A pre-referendum ambush (Yawp Court) may queue combat during
           // this window, after the earlier action-resolution queue drained.
@@ -3585,6 +3592,10 @@ export class VtesEngine implements EngineOps {
           // The post-resolution impulse is over. THIS is where the window
           // closes — `resolveActionInner` only opens it — so anything that
           // acts on what was played in it belongs here.
+          if (top.preReferendum) {
+            this.callActionReferendum(top);
+            continue;
+          }
           if (top.continueUnblocked) {
             this.continueActionUnblocked(top);
             continue;
@@ -6925,6 +6936,12 @@ export class VtesEngine implements EngineOps {
       // Yoruba Shrine forces a FAILURE — the referendum still resolves, so
       // a title-granting card still burns (p. 27); not a cancellation.
       rf.passed = !rf.forcedFail && f > a;
+      // The political action card leaves limbo for the ash heap as the votes are tallied — before
+      // `referendum.afterResolution`, where Echo of Harmonies looks for it [LSJ 20020911].
+      if (rf.variant === "political") {
+        const owner = this.state.frames.find((fr): fr is ActionFrame => fr.kind === "action" && fr.actionId === rf.actionId);
+        if (owner) this.burnLimboCard(owner);
+      }
     }
     // "Only usable after resolution of a political action whose referendum
     // PASSED" — an impulse before the frame leaves the stack, offered only
@@ -16013,6 +16030,9 @@ export class VtesEngine implements EngineOps {
       // Erciyes Fragments belongs to the prey it was taken from).
       const home = rf.cardOwner ?? rf.caller;
       this.returnCardToHand(home, rf.cardInstanceId, rf.cardName);
+      // Back from limbo, so the action has nothing left to burn.
+      const owner = this.state.frames.find((fr): fr is ActionFrame => fr.kind === "action" && fr.actionId === rf.actionId);
+      if (owner) delete owner.cardInLimbo;
       // "(discard down afterward)" — p. 7's standing rule spelled out on
       // the card: a hand over its size sheds one, chosen by its OWNER,
       // who need not be the Methuselah who played the cancel.
@@ -19699,7 +19719,11 @@ export class VtesEngine implements EngineOps {
     } else if (af.card && !entered) {
       // The action card is burned at resolution — successful or blocked
       // (p. 27). It was already out of hand (set aside at announcement).
-      this.burnActionCard(af);
+      // A successful POLITICAL action card played from hand is in limbo
+      // during its referendum instead [LSJ 20070927] [LSJ 20050324]: the
+      // tally burns it (docs/referendum-in-action-design.md §3).
+      if (success && this.callsReferendumFromHandCard(af)) af.cardInLimbo = true;
+      else this.burnActionCard(af);
     }
     this.emit({ type: "ActionResolved", actionId: af.actionId, success });
     // "…for the remainder of the action" (Gestalt [SAN]).
@@ -19829,12 +19853,62 @@ export class VtesEngine implements EngineOps {
     return true;
   }
 
+  /** What calls this action's referendum, if it is a political action: a card in play that granted it
+   *  (`referendumSource`) or the political action card itself. The one place the question is asked. */
+  private actionReferendumSource(af: ActionFrame): NonNullable<ActionFrame["referendumSource"]> | null {
+    return af.referendumSource ??
+      (af.card && this.handler(af.card.instance.name).isPoliticalAction
+        ? { cardName: af.card.instance.name, cardInstanceId: af.card.instance.id, handlerMode: af.card.mode, params: af.card.params }
+        : null);
+  }
+
+  /** The political action card played from hand is the referendum's own card (no card in play granted it). */
+  private callsReferendumFromHandCard(af: ActionFrame): boolean {
+    return !af.referendumSource && !!af.card && this.handler(af.card.instance.name).isPoliticalAction === true;
+  }
+
+  /** The card in limbo reaches the ash heap (at the tally, or when no referendum comes after all). */
+  private burnLimboCard(af: ActionFrame): void {
+    if (!af.cardInLimbo) return;
+    delete af.cardInLimbo;
+    this.burnActionCard(af);
+  }
+
+  /** "Before the referendum" is over: call it on top of this frame, or — an ambush took the actor out of the
+   *  ready region [LSJ 20060902] — call none and go on to the after-resolution window. */
+  private callActionReferendum(af: ActionFrame): void {
+    delete af.preReferendum;
+    af.referendumCalled = true;
+    const success = af.resolvedSuccess === true;
+    if (this.pushActionReferendum(af, success)) {
+      af.awaitingReferendum = true;
+      return;
+    }
+    this.burnLimboCard(af);
+    this.openActionAfterResolution(af, success, true);
+  }
+
   private openActionAfterResolution(af: ActionFrame, success: boolean, resumeAfterBloodHunt = false): void {
     // "The game continues until only one Methuselah is left": an action that just ousted the last rival opens no
     // window (Dreams of the Sphinx was offered with one Methuselah standing). The action finishes and the oust
     // check ends the game with the last-standing point.
     if (standingSeats(this.state).length <= 1) {
       this.finishAction(af, success);
+      return;
+    }
+    // A successful political action's referendum is PART of its resolution
+    // [LSJ 20100112] [PIB 20121028]: "before the referendum" (Yawp Court)
+    // first, then the referendum with this frame still on the stack, and
+    // only after it the after-resolution window
+    // (docs/referendum-in-action-design.md §3).
+    if (success && !af.referendumCalled && this.actionReferendumSource(af)) {
+      af.step = "afterResolution";
+      af.preReferendum = true;
+      if (this.anyPlayIn("action.beforeReferendum")) {
+        cycleRewind(af.cycle);
+        return;
+      }
+      this.callActionReferendum(af);
       return;
     }
     if (af.step !== "afterResolution" || resumeAfterBloodHunt) {
@@ -19960,55 +20034,8 @@ export class VtesEngine implements EngineOps {
    * `resolveActionInner` so the after-resolution window can sit between
    * the two (docs/after-resolution-design.md §2).
    */
-  private finishAction(af: ActionFrame, success: boolean): void {
-    // Wake effects last "for the duration of the action" (p. 44).
-    for (const seat of this.state.seats) {
-      for (const m of seat.minions) {
-        m.awake = false;
-        delete m.wakeLimit;
-      }
-    }
-    this.pop();
-    // "When one of them bleeds successfully" (Chain of Command).
-    const commanded = af.actionKind === "bleed" && success ? findMinion(this.state, af.acting) : null;
-    if (commanded?.commandGroup !== undefined) {
-      this.emit({ type: "CommandBleedSucceeded", group: commanded.commandGroup });
-    }
-    this.drawAfterAction(af);
-    this.startForcedRepeat(af);
-    // High Orun's extra card goes back as the action ends.
-    this.expireHandSizeBonus(af.handSizeBonus);
-    // High Aye: "if the action succeeds, you may discard up to two cards"
-    // — after resolution and every combat [LSJ 20060426].
-    if (success) {
-      for (const d of af.discardOnSuccess ?? []) {
-        if (getSeat(this.state, d.seat).hand.length === 0) continue;
-        this.raiseChoice({ seat: d.seat, cardName: d.cardName, cardId: d.cardId, key: "successDiscard",
-          params: { left: String(d.count), taken: "0" }, optional: false });
-      }
-    }
-    // "…or this card if you don't burn at least 1 pool" (Major Boon) — the
-    // bleed was reduced to nothing, or did not succeed at all. Here because
-    // every way out of an action passes through this function.
-    // docs/boons-design.md §3
-    const boon = af.bleedBoonCard;
-    if (boon !== undefined && !af.bleedBoonPaid && this.allEntries().some((e) => e.entry.card.id === boon)) {
-      this.burnPermanent(boon);
-    }
-    // "Ⓓ Diablerize a vampire in torpor" (Cloak of Blood, Stealing Years) —
-    // queued for the same reason the combats above are: the diablerie's fifth
-    // step PUSHES A REFERENDUM (the blood hunt, p. 35), and a frame pushed
-    // while the action frame is still on the stack is discarded with it. The
-    // card's own effects run at resolution; the resolution itself waits until
-    // the action is off the stack. docs/torpor-prey-design.md §2
-    if (af.pendingDiablerie) {
-      const { diablerist, victim } = af.pendingDiablerie;
-      const d = findMinion(this.state, diablerist);
-      const v = findMinion(this.state, victim);
-      // Either can have left play in between, and a victim who has left
-      // torpor cannot be diablerised at all (p. 24).
-      if (d && v && v.inTorpor) this.startDiablerieWithInterrupt(diablerist, victim);
-    }
+  /** Push a successful political action's referendum; false when there is none to call. */
+  private pushActionReferendum(af: ActionFrame, success: boolean): boolean {
     // A successful political action calls its referendum (p. 27) — the
     // terms are chosen only now, the one exception to
     // details-at-announcement (p. 25).
@@ -20016,11 +20043,7 @@ export class VtesEngine implements EngineOps {
     // play that granted the action ("vampires can call a referendum to
     // burn this card") — which has no `af.card` at all, so the old gate
     // could never see it (docs/pool-drain-design.md §6).
-    const refSource =
-      af.referendumSource ??
-      (af.card && this.handler(af.card.instance.name).isPoliticalAction
-        ? { cardName: af.card.instance.name, cardInstanceId: af.card.instance.id, handlerMode: af.card.mode, params: af.card.params }
-        : null);
+    const refSource = this.actionReferendumSource(af);
     // A pre-referendum ambush cancels the referendum if the acting
     // vampire left the ready region, even if they returned before now.
     const actor = findMinion(this.state, af.acting);
@@ -20096,7 +20119,65 @@ export class VtesEngine implements EngineOps {
       // A card may seed per-seat bonus votes for this referendum ("each
       // Malkavian gets +1 vote", p. 28) before polling begins.
       this.handler(refFrame.handlerName ?? cardName).referendumSetup?.(refFrame, this.state);
+      return true;
     }
+    return false;
+  }
+
+  private finishAction(af: ActionFrame, success: boolean): void {
+    // Never lose the card in limbo: a referendum that left the stack without a tally or a cancel.
+    this.burnLimboCard(af);
+    // Wake effects last "for the duration of the action" (p. 44).
+    for (const seat of this.state.seats) {
+      for (const m of seat.minions) {
+        m.awake = false;
+        delete m.wakeLimit;
+      }
+    }
+    this.pop();
+    // "When one of them bleeds successfully" (Chain of Command).
+    const commanded = af.actionKind === "bleed" && success ? findMinion(this.state, af.acting) : null;
+    if (commanded?.commandGroup !== undefined) {
+      this.emit({ type: "CommandBleedSucceeded", group: commanded.commandGroup });
+    }
+    this.drawAfterAction(af);
+    this.startForcedRepeat(af);
+    // High Orun's extra card goes back as the action ends.
+    this.expireHandSizeBonus(af.handSizeBonus);
+    // High Aye: "if the action succeeds, you may discard up to two cards"
+    // — after resolution and every combat [LSJ 20060426].
+    if (success) {
+      for (const d of af.discardOnSuccess ?? []) {
+        if (getSeat(this.state, d.seat).hand.length === 0) continue;
+        this.raiseChoice({ seat: d.seat, cardName: d.cardName, cardId: d.cardId, key: "successDiscard",
+          params: { left: String(d.count), taken: "0" }, optional: false });
+      }
+    }
+    // "…or this card if you don't burn at least 1 pool" (Major Boon) — the
+    // bleed was reduced to nothing, or did not succeed at all. Here because
+    // every way out of an action passes through this function.
+    // docs/boons-design.md §3
+    const boon = af.bleedBoonCard;
+    if (boon !== undefined && !af.bleedBoonPaid && this.allEntries().some((e) => e.entry.card.id === boon)) {
+      this.burnPermanent(boon);
+    }
+    // "Ⓓ Diablerize a vampire in torpor" (Cloak of Blood, Stealing Years) —
+    // queued for the same reason the combats above are: the diablerie's fifth
+    // step PUSHES A REFERENDUM (the blood hunt, p. 35), and a frame pushed
+    // while the action frame is still on the stack is discarded with it. The
+    // card's own effects run at resolution; the resolution itself waits until
+    // the action is off the stack. docs/torpor-prey-design.md §2
+    if (af.pendingDiablerie) {
+      const { diablerist, victim } = af.pendingDiablerie;
+      const d = findMinion(this.state, diablerist);
+      const v = findMinion(this.state, victim);
+      // Either can have left play in between, and a victim who has left
+      // torpor cannot be diablerised at all (p. 24).
+      if (d && v && v.inTorpor) this.startDiablerieWithInterrupt(diablerist, victim);
+    }
+    // A save taken in the old after-resolution window (before 2026-12-31) has not called its referendum yet:
+    // it is called here, after the pop, as it used to be (docs/referendum-in-action-design.md §4).
+    if (!af.referendumCalled) this.pushActionReferendum(af, success);
     // "After action resolution, if that action was successful": the
     // referendum is part of the action, so the unlock waits for it
     // [LSJ 20090216]; it needs the card no longer [ANK 20250120].
@@ -20191,7 +20272,7 @@ export class VtesEngine implements EngineOps {
           top.step === "announce"
             ? "action.announce"
             : top.step === "afterResolution"
-              ? "action.afterResolution"
+              ? (top.preReferendum ? "action.beforeReferendum" : "action.afterResolution")
               : "action.effects";
         const seat = cycleSeat(top.cycle);
         if ((top.bleedBoonApplied || top.bleedWouldSucceedOnly) && top.step === "C") {

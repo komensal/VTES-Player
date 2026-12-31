@@ -8,7 +8,7 @@
 import type { DecisionPoint, LegalOption } from "./options.ts";
 import type { ActionKind, CardInstance, CardInstanceId, CombatStep, GameState, MinionId, MinionState, PermanentInPlay, Range, SeatId, Strike } from "./state.ts";
 import { combatStrikeStrength, currentBleed, currentIntercept, currentStealth, openHandsFor } from "./derived.ts";
-import { resolvePerSeat } from "./state.ts";
+import { currentAction, resolvePerSeat } from "./state.ts";
 
 /** One announced strike, as the table sees it (docs/value-search-bot-design.md §9). */
 export interface StrikeView {
@@ -601,7 +601,7 @@ export function viewFromMasked(state: GameState, redacted: GameState, seat: Seat
   // The innermost action, and the numbers that decide a block. Read off
   // the REAL state rather than the redacted copy: these are derived sums
   // over the event log, and every term in them was played face up.
-  const af = innermostFrame(state, "action");
+  const af = currentAction(state) ?? undefined;
   const action =
     af && af.kind === "action"
       ? {

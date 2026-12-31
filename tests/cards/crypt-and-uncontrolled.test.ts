@@ -376,8 +376,8 @@ describe("Yawp Court (102199)", () => {
     ]);
     const id = "ability:Yawp Court:yc:ambush:W";
     expect(walkTo(engine, id)).toBe(true);
-    // The window is action.afterResolution — before the referendum.
-    expect(engine.decision()!.window).toBe("action.afterResolution");
+    // "Before the referendum" is its own window since 2026-12-31 (docs/referendum-in-action-design.md §3).
+    expect(engine.decision()!.window).toBe("action.beforeReferendum");
     expect(state.frames.some((f) => f.kind === "referendum")).toBe(false);
     runTrace(engine, [["Bob", id]]);
     expect(find(state, "W").locked).toBe(true);
