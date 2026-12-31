@@ -3126,6 +3126,10 @@ export function vampireVotes(
         ? getSeat(state, p.controller ?? m.controller).minions.filter((x) =>
             x.kind === "vampire" && isReady(x) && isBlackHand(x)).length
         : 0) +
+      (p.statics.votesPerOtherTitled && m.title === null
+        ? state.seats.filter((s) => s.id !== m.controller).flatMap((s) => s.minions).filter((x) =>
+            x.kind === "vampire" && isReady(x) && x.title !== null).length
+        : 0) +
       (p.statics.votesPerReadyUniqueInfernal
         ? getSeat(state, m.controller).minions.filter((x) =>
             x.kind === "vampire" && isReady(x) && x.nonUnique !== true && isInfernal(x)).length

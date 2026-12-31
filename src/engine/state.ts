@@ -1683,10 +1683,18 @@ export interface PermanentStatics {
    *  Vidal Jarbeaux (clan, sect or non-infernal trait, each once a game). */
   impersonatesRequirements?: "all" | "once";
   /** "<This vampire> can play cards requiring a prince as if he were a
-   *  prince" (Addison Payne). Read by `meetsOwnRequirements` for a card's
-   *  own `requiresTitle` clause — the playing vampire's title only; a card
-   *  that needs a prince the CONTROLLER controls is not about the vampire. */
+   *  prince" (Addison Payne, Karl Schrekt). Read by `meetsRequirements` for
+   *  a card's own `requiresTitle` clause — the playing vampire's title only;
+   *  a card that needs a prince the CONTROLLER controls is not about the
+   *  vampire. */
   playsAsTitle?: VampireTitle[];
+  /** "Can play cards requiring a Tremere as if he were a Tremere"
+   *  (Abraham Mellon). Same reader as `playsAsTitle`. */
+  playsAsClan?: string[];
+  /** "While he has no title, he gets +1 vote for each ready titled vampire
+   *  controlled by other Methuselahs" (Gerald Windham). Votes, no title
+   *  [ANK 20190725]. */
+  votesPerOtherTitled?: boolean;
   /** "Red List." printed on a card in play. */
   printedRedList?: boolean;
   /** "If a minion controlled by your prey would be burned, instead remove it

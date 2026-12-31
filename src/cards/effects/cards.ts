@@ -41949,7 +41949,8 @@ export const cryptSpecs: CardSpec[] = [
       flatCrypt(200486, "Fustuk (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200487, "Gabi (G6)", { opposingNoDodgeFirstRound: true }),
       flatCrypt(200488, "Gabriel de Cambrai (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-    flatCrypt(200489, "Gabrielle di Righetti (G5)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+    // The +1 stealth belongs to the steal action, not to her.
+    cryptPerm(200489, "Gabrielle di Righetti (G5)", { grantedAction: { do: "burnBlood", amount: 2, steal: true, stealth: 1, directed: true, anyMinion: true } }),
     flatCrypt(200490, "Gabrin (G2)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200491, "Gaël Pilet (G2)", { interceptCap: 1 }),
     flatCrypt(200492, "Ganesh (G5)", { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Giovanni"]}}}] }), // fala 46 wierna (300) statics
@@ -41966,7 +41967,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200504, "Genina, The Red Poet (G3)", { stealth: 1 }), // fala 46 wierna (300) statics
     cryptPerm(200505, "Gentha Shale (G4)", { statics: { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Ministry"]}}}] } }), // fala 46 wierna (300) cryptPerm Gehenna
       cryptPerm(200507, "Gerald FitzGerald (G5)", {}), // fala 46 wierna (300) cryptPerm
-    flatCrypt(200508, "Gerald Windham (G5)", { stealth: 1 }), // fala 46 wierna (300) statics
+    flatCrypt(200508, "Gerald Windham (G5)", { stealth: 1, votesPerOtherTitled: true }), // ANK 20190725: votes, no title
       cryptPerm(200510, "Gerard Rafin (G3)", { phaseActs: [{ window: "unlock", do: { kind: "peekHand", of: "prey", random: true } }] }),
       flatCrypt(200511, "Gharston Roland (G4)", {}), // fala 47 wierna (300) vanilla
       rushCrypt(200512, "Ghede (G6)", { targets: "minion", othersOnly: true }, { playCostMod: { amount: -1, pays: "blood", cardTypes: ["combat"], requiresDiscipline: ["ser"], minions: "bearer" } }),
@@ -42781,10 +42782,14 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201617, "Gilbert Duane (G6)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201618, "Okulos (G7)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201619, "Victoria Ash (G7)", { bleed: 1 }), // fala 32 wierna (421)
-    flatCrypt(201621, "Karl Schrekt (G6)", { intercept: 1 }), // fala 32 wierna (421)
+    flatCrypt(201621, "Karl Schrekt (G6)", { intercept: 1, playsAsTitle: ["justicar"] }),
     cryptPerm(201622, "Len Konopka (G3)", { influenceTransfers: 1 }),
-    flatCrypt(201633, "Maila (G6)", { stealth: 1 }), // fala 32 wierna (421)
-    condCrypt(201634, "Abraham Mellon (G6)", [{ handSize: 1 }]), // fala 32 wierna (421)
+    // "If Maila is ready during your turn …": once per turn [ANK 20230122].
+    cryptPerm(201633, "Maila (G6)", {
+      requiresReady: true,
+      discardFor: { cardTypes: ["politicalAction"], when: "ownTurn", grant: "stealth", amount: 1, oncePerTurn: true, ownActor: true },
+    }),
+    condCrypt(201634, "Abraham Mellon (G6)", [{ handSize: 1 }], { playsAsClan: ["Tremere"] }),
     flatCrypt(201635, "Adelino Da Silva (G6)", { rescueDiscount: { amount: 2, olderOnly: true } }),
     rushCrypt(201636, "Adisa (G6)", { targets: "minion", othersOnly: true, allyOrYounger: true }, {}, { skipUnlockAfterHunt: true }),
     cryptPerm(201637, "Ayse Dhanial (G6)", { phaseActs: [{ window: "discard", discardAction: true, do: { kind: "moveBlood", from: "bank", to: "self" } }] }),
@@ -52851,6 +52856,32 @@ const mithrasG3: CardHandler = {
   },
 };
 
+/** "During a referendum she calls, Diana can burn 1 blood to cancel a
+ *  reaction card as it is played (cost is still paid)." */
+const dianaIadanza: CardHandler = {
+  ...compileSpec(cryptSpecs.find(s => s.name === "Diana Iadanza (G7)")!),
+  abilityInAsPlayed: true,
+  abilityOptions(entry, owner, ctx) {
+    if (ctx.window !== "card.asPlayed" || !owner.minion || !ctx.referendum || !ctx.pendingCard) return [];
+    const diana = findMinion(ctx.state, owner.minion);
+    const pending = ctx.pendingCard;
+    if (!diana || !isReady(diana) || diana.controller !== ctx.seat || diana.blood < 1 ||
+        ctx.referendum.callingMinion !== diana.id || pending.canceled || !pending.isReaction) return [];
+    return [{
+      id: `ability:Diana Iadanza (G7):${entry.card.id}:cancelReaction`,
+      kind: "useAbility",
+      label: `Diana Iadanza: burn 1 blood to cancel ${pending.card.name}`,
+      source: entry.card.id,
+      params: { act: "cancelReaction" },
+    }];
+  },
+  useAbility(_entry, owner, choice, ops) {
+    if (choice.params["act"] !== "cancelReaction" || !owner.minion) return;
+    ops.emit({ type: "BloodBurned", minion: owner.minion, amount: 1 });
+    ops.cancelPendingCard(false);
+  },
+};
+
 /** The phase-limited self-unlocks of Nu and Ibn Khaldun. Their printed
  * abilities do not require readiness, so a controlled vampire in torpor can
  * use them too. The existing per-phase latch is reset in each unlock sweep. */
@@ -60223,6 +60254,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     nitidas,
     nahir,
     mithrasG3,
+    dianaIadanza,
     flamingCandle,
     giantsBlood,
     golcondaInnerPeace,

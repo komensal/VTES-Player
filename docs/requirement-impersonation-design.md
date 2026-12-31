@@ -16,3 +16,12 @@ RTR 20070707), G00072 (LSJ 20050119), LSJ 20050526, ANK 20180723.
   never offered to Mata Hari/Vidal.
 - Vidal's spend is recorded in `playCard` after `CardPlayed`, via
   `handler.impersonatedKinds`. Not applicable: LSJ 20071109/20110611/20050225.
+
+## Clan and title stand-ins (Abraham Mellon, Karl Schrekt, Addison Payne)
+
+"<Vampire> can play cards requiring a <clan or title> as if he were one":
+statics `playsAsClan` / `playsAsTitle`, read by `meetsRequirements`
+(`relaxForRole`), never with `strict` [LSJ 20050119]. Standing in for a
+justicar or prince also meets a printed Camarilla requirement [LSJ
+20050128]. These cards print no "you", so they do NOT count for master
+cards the Methuselah plays, unlike Mata Hari (rules-judge 2026-12-31).

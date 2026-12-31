@@ -2657,7 +2657,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6029.200006 Abebe (G4) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6030.200007 Abid bin Haji, Scholar of Mirrors (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6031.200008 Abiku (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6032.201634 Abraham Mellon (G6) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6032.201634 Abraham Mellon (G6) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6033.200009 Abu Nuwasi (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6034.200010 Accorri Giovanni (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6035.200011 Adana de Sforza (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3002,7 +3002,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6374.200339 Devin Bisley (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6375.200340 Devyn (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6376.200341 Dhita Choudhair (G6) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6377.201694 Diana Iadanza (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6377.201694 Diana Iadanza (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6378.200342 Diana Vick (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6379.200343 Didi Meyers (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6380.200344 Diego Giovanni (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3097,7 +3097,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6469.200434 Erlik (G3) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6470.200435 Ermenegildo, The Rake (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6471.200436 Esau (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6472.200437 Esoara (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6472.200437 Esoara (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6473.200438 Ethan Locke (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6474.200439 Étienne Fauberge (G3) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6475.200440 Etrius (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3151,7 +3151,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6523.200487 Gabi (G6) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6524.200488 Gabriel de Cambrai (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6525.201527 Gabriel Tremblay (G6) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6526.200489 Gabrielle di Righetti (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6526.200489 Gabrielle di Righetti (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6527.200490 Gabrin (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6528.200491 Gaël Pilet (G2) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6529.200492 Ganesh (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3170,7 +3170,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6542.200505 Gentha Shale (G4) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6543.200506 George Frederick (G2) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6544.200507 Gerald FitzGerald (G5) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6545.200508 Gerald Windham (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6545.200508 Gerald Windham (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6546.200509 Gerard (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6547.200510 Gerard Rafin (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6548.200511 Gharston Roland (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3341,7 +3341,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6713.200671 Jane Sims (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6714.200672 Janet Langer (G5) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6715.200673 Janey Pickman (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6716.200674 Janine (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6716.200674 Janine (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6717.200675 Jann Berger (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6718.200676 Janni (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6719.200677 Jara Drory (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3421,7 +3421,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6793.200753 Karen Suadela (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6794.200754 Karif al Numair (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6795.200755 Karl (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6796.201621 Karl Schrekt (G6) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6796.201621 Karl Schrekt (G6) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6797.200756 Karmenita Yoryari (G6) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6798.200757 Karsh (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6799.200758 Karsh (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3568,11 +3568,11 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6940.200896 Madame Guil (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6941.200897 Madeleine Giovanni (G6) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6942.200898 Magdelena Schaefer (G2) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6943.201633 Maila (G6) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6943.201633 Maila (G6) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6944.200899 Makarios, The Seducer (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6945.200900 Malabranca (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6946.200901 Malachai (G6) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6947.200902 Malcolm (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6947.200902 Malcolm (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6948.200903 Maldavis (G3) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6949.200904 Maldavis (G3) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6950.200905 Malgorzata (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -5987,7 +5987,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8782.200501|Genevieve — verify ruling against engine: "Her votes and ballots must be cast on the same side (for or against). [RBK gaining-votes] [LSJ 20051113-2]" ([RBK gaining-votes], [LSJ 20051113-2])
 - [ ] 8783.200503|Gengis — verify ruling against engine: "'[MERGED] Is Anarch. If the base version was the one in play, it changes sect as it is merged. [ANK 20180524]'" ([MERGED], [ANK 20180524])
 - [ ] 8784.200504|Genina, The Red Poet — verify ruling against engine: "She cannot play {101075|Lay Low}. [ANK 20220810]" ([ANK 20220810])
-- [ ] 8785.200508|Gerald Windham — verify ruling against engine: "His ability gives him votes but no title. [ANK 20190725]" ([ANK 20190725])
+- [x] 8785.200508|Gerald Windham — verify ruling against engine: "His ability gives him votes but no title. [ANK 20190725]" ([ANK 20190725])
 - [ ] 8786.200521|Giovanni del Georgio — verify ruling against engine: "His special is an undirected action [ANK 20180202] [LSJ 20010627]" ([ANK 20180202], [LSJ 20010627])
 - [x] 8787.200528|Goratrix — verify ruling against engine: "Can steal 2 blood or life. [ANK 20190701]" ([ANK 20190701])
 - [ ] 8788.200529|Goratrix — verify ruling against engine: "'[MERGED] Is Camarilla. If the base version was the one in play, it changes sect as it is merged. If it had an anarch" ([MERGED])
@@ -6255,10 +6255,10 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 9050.201585|Elen Kamjian — verify ruling against engine: "If her ability makes a bleed mandatory but she has performed a bleed already this turn, she is stuck and cannot act. [ANK"
 - [x] 9051.201608|Nonu Dis — verify ruling against engine: "His ability can be used only once per master phase. [ANK 20220617]" ([ANK 20220617])
 - [x] 9052.201613|Theo Bell — verify ruling against engine: "Can be merged with {201363|Theo Bell (G2 ADV)} if you get to control one (eg. {100852|Graverobbing}). [ANK 20220805-2]" ([ANK 20220805-2])
-- [ ] 9053.201621|Karl Schrekt — verify ruling against engine: "If Karl changes sect, he is still considered Camarilla when playing a card requiring a Justicar.  (e.g. he can vote when"
-- [ ] 9054.201621|Karl Schrekt — verify ruling against engine: "When he changes Sects, he can't play votes that "requires a titled camarilla Vampire" (e.g. {102270|Camarilla's Iron Fist})"
+- [x] 9053.201621|Karl Schrekt — verify ruling against engine: "If Karl changes sect, he is still considered Camarilla when playing a card requiring a Justicar.  (e.g. he can vote when"
+- [x] 9054.201621|Karl Schrekt — verify ruling against engine: "When he changes Sects, he can't play votes that "requires a titled camarilla Vampire" (e.g. {102270|Camarilla's Iron Fist})"
 - [x] 9055.201627|Evan Klein — verify ruling against engine: "Actions from minions of the same controller targeting him are undirected, so they are not affected by his ability. [LSJ"
-- [ ] 9056.201633|Maila — verify ruling against engine: "Her ability can only be used once during each of your turns. [RBK wording-templates] [ANK 20230122]" ([RBK wording-templates], [ANK 20230122])
+- [x] 9056.201633|Maila — verify ruling against engine: "Her ability can only be used once during each of your turns. [RBK wording-templates] [ANK 20230122]" ([RBK wording-templates], [ANK 20230122])
 - [ ] 9057.201641|The Guardian — verify ruling against engine: "When using his ability, the opponent is the acting minion and play their combat effects first. [ANK 20221102]" ([ANK 20221102])
 - [ ] 9058.201648|Regina Blake — verify ruling against engine: "She can use her ability to pay for equipments that are locations while in play (eg. {101345|Palatial Estate}). [LSJ 20080107]" ([LSJ 20080107])
 - [x] 9059.201726|Parijat, the Dark Oracle — verify ruling against engine: "'If a card forces a block attempt (eg, {101706|Second Tradition: Domain}), burning the top of their library is part of"

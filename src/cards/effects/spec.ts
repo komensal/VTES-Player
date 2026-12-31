@@ -7124,6 +7124,9 @@ export interface CardSpec {
       oncePerCombat?: boolean;
       oncePerTurn?: boolean;
       oncePerAction?: boolean;
+      /** The stealth goes to any acting minion the controller has ("give
+       *  a minion you control +1 stealth", Maila), not only the bearer. */
+      ownActor?: boolean;
     };
     /** "\<This vampire\> can \<do Y\> as a \[+N stealth\] \[Ⓓ\] action
      *  \[that costs 1 blood\]" — six crypt cards, one clause

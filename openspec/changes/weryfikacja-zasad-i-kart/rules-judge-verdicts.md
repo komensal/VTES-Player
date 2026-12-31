@@ -410,3 +410,10 @@ Question: "During your unlock phase, you can move 2 blood from him to a vampire 
 Verdict: He moves what he has (up to 2). Damage is a minion's only when it is its strike or an effect that says the minion inflicts it; referendum, event, master, retainer and other environmental damage is not reduced.
 Citations: V5 rulebook glossary "Target" (as many counters as possible); online rulebook "Environmental damage"; [RTR 19970630].
 Test: tests/cards/library-verify-wave-551.test.ts — "with 1 blood moves 1; with none nothing is offered"; "a Baali's strikes do him no damage; another clan's do".
+
+### v0.18.26 | 6032.201634 Abraham Mellon, 6796.201621 Karl Schrekt
+judge: opus
+Question: "Abraham can play cards requiring a Tremere as if he were a Tremere" / "Karl can play cards requiring a justicar as if he were a justicar" — do they satisfy the requirement of a master card their Methuselah plays?
+Verdict: Confidence: SURE. No. Masters are played by the Methuselah and neither card prints "you" (Mata Hari's does); in-play effects also read the real clan and title.
+Citations: printed text 201634, 201621, 200955; rulebook p. 8 (Master Cards); G00073.
+Test: tests/cards/library-verify-wave-555.test.ts — "is offered a Tremere card; another Malkavian is not" (minion cards only).

@@ -613,12 +613,35 @@ function relaxSpec(spec: CardSpec, kinds: string[]): { spec: CardSpec; hit: bool
 export function meetsRequirements(m: MinionState, spec: CardSpec, strict = false): boolean {
   if (meetsOwnRequirements(m, spec)) return true;
   if (strict) return false;
+  const role = relaxForRole(m, spec);
+  if (role && meetsOwnRequirements(m, role)) return true;
   const kinds = impersonatedKinds(m, spec);
   if (kinds.length === 0) return false;
   // Only Vidal's impersonation is spent; Mata Hari's is every time.
   if (m.attached.find((e) => e.card.id === m.id)?.statics.impersonatesRequirements !== "once") return true;
   const used = m.impersonationUsed ?? [];
   return !kinds.some((k) => used.includes(k));
+}
+
+/** "Can play cards requiring a \<clan or title\> as if he were one" (Abraham
+ *  Mellon, Karl Schrekt, Addison Payne): `spec` without the requirement the
+ *  vampire's own card lets it stand in for, or null when it has none. A
+ *  justicar or prince is a Camarilla title, so standing in for one also
+ *  meets a printed Camarilla requirement [LSJ 20050128, Karl]. Never for a
+ *  card not played normally [LSJ 20050119, G00072] (the caller's `strict`). */
+function relaxForRole(m: MinionState, spec: CardSpec): CardSpec | null {
+  if (m.kind !== "vampire" || m.asAlly) return null;
+  const own = m.attached.find((e) => e.card.id === m.id)?.statics;
+  const title = own?.playsAsTitle?.some((t) => spec.requiresTitle?.includes(t)) ?? false;
+  const clan = own?.playsAsClan?.some((c) => spec.requiresClan?.includes(c)) ?? false;
+  if (!title && !clan) return null;
+  const out: CardSpec = { ...spec };
+  if (title) {
+    delete out.requiresTitle;
+    if (out.requiresSect?.includes("camarilla")) delete out.requiresSect;
+  }
+  if (clan) delete out.requiresClan;
+  return out;
 }
 
 /** A vampire treated as a mortal ally has no clan, sect, title or capacity
@@ -629,9 +652,8 @@ function asAllyReads(m: MinionState): MinionState {
 
 function meetsOwnRequirements(minion: MinionState, spec: CardSpec): boolean {
   const m = asAllyReads(minion);
-  const playsAsTitle = m.attached.some((p) => p.statics.playsAsTitle?.some((t) => spec.requiresTitle?.includes(t)));
   if (spec.requiresTitle && (m.title === null || !spec.requiresTitle.includes(m.title)) &&
-      !playsAsTitle && !(m.title === "imperator" && spec.name === "Blood Hunt")) {
+      !(m.title === "imperator" && spec.name === "Blood Hunt")) {
     return false;
   }
   if (spec.requiresTitle && !spec.requiresTitle.includes("magaji") &&
@@ -27939,7 +27961,9 @@ function addCryptAbilities(
       // block, so each is gated separately; the rest always apply.
       const grants: Array<{ key: string; label: string }> = [];
       if (sale.grant === "interceptOrStealth" || sale.grant === "intercept" || sale.grant === "stealth") {
-        if (sale.grant !== "intercept" && af && bearer.id === af.acting && stealthIsNeeded(ctx, af.actionId)) {
+        const stealthFits = af !== null && (bearer.id === af.acting ||
+          (sale.ownActor === true && findMinion(ctx.state, af.acting)?.controller === controller));
+        if (sale.grant !== "intercept" && af && stealthFits && stealthIsNeeded(ctx, af.actionId)) {
           grants.push({ key: "stealth", label: `+${sale.amount} stealth` });
         }
         if (
