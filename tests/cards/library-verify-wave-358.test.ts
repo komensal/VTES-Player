@@ -202,13 +202,15 @@ describe("Reins of Power rulings", () => {
     const state = threeSeatGame();
     Object.assign(state.seats[0]!.minions[0]!, { title: "prince" });
     state.seats[0]!.minions.push(makeMinion("V2", "Alice", { capacity: 5, blood: 3 }));
-    state.seats[0]!.hand.push({ id: "au1", name: "Anarchist Uprising" });
+    // Called by a card IN PLAY (Anarch Revolt), so Alice's one political-card vote is free for the burned copy:
+    // a referendum called by a political card from hand already gives its caller that vote (p. 28).
+    state.seats[0]!.permanents.push({ card: { id: "ar", name: "Anarch Revolt" }, controller: "Alice", owner: "Alice",
+      locked: false, usedThisPhase: false, statics: {}, tags: [] });
     state.seats[0]!.hand.push({ id: "r1", name: "Reins of Power" });
     state.seats[0]!.hand.push({ id: "r2", name: "Reins of Power" });
     const engine = new VtesEngine(state, testRegistry);
     runTrace(engine, [
-      ["Alice", "play:Anarchist Uprising:basic:V1"],
-      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "act:Anarch Revolt:ar:"],
       ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
       ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
       ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],

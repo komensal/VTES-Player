@@ -190,8 +190,12 @@ describe("Delaying Tactics (100519) — what it does after it cancels", () => {
     const dp = engineOver.decision()!;
     expect(dp.window).toBe("choice");
     expect(dp.seat).toBe("Alice");
-    const discard = dp.options.find((o) => o.id.includes(":discardDown:"))!;
+    // Asked under DELAYING TACTICS' name (the shared cancel used to name Telepathic Vote Counting whatever
+    // cancelled — Antigravity trial 2026-12-31).
+    const discard = dp.options.find((o) => o.id.includes(":handSizeDown:"))!;
     expect(discard).toBeDefined();
+    expect(discard.id.startsWith("choice:Delaying Tactics:")).toBe(true);
+    expect(dp.options.some((o) => o.id.includes("Telepathic Vote Counting"))).toBe(false);
     engineOver.choose(discard.id);
     expect(over.seats[0]!.hand).toHaveLength(7);
 

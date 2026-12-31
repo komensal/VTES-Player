@@ -85,3 +85,30 @@ allow. The game runner is already running in another window; never start or stop
 
 7. Do NOT edit any code, config or test, do not commit, do not run other npm scripts. Only `next`, `answer`
    and `rules:lookup`.
+
+## What the reports of table 1 found (checked 2026-12-31)
+
+Each entry in `reports/antigravity-archetypes/notes.md` was checked against the rulebook and the rulings. Fixed,
+with tests in `tests/cards/antigravity-trial-fixes.test.ts` (each fails on the old code):
+
+- the discard phase ended when its default action was spent, skipping Powerbase: Los Angeles' lock, Fiendish
+  Tongue's unlock and Dreams of the Sphinx;
+- four hand-written cards (Organized Resistance, Blade Clot, Lay Low, The Platinum Protocol) answered no Anarch
+  requirement, so Powerbase: Los Angeles' discard rider skipped them;
+- Ashur Tablets put a card in hand without the discard down of p. 7 (a hand stuck at 8);
+- a vampire that called a referendum in its own turn could call none in another Methuselah's turn (Enkil Cog);
+- the caller of a card-called referendum could also burn a political card from hand (p. 28: 1 vote at most);
+- Parity Shift's term preview read the wrong key, so the bot saw no loser;
+- the action that ousted the last rival still opened the after-resolution window;
+- Delaying Tactics' discard down was asked under Telepathic Vote Counting's name;
+- the LLM player was not told the texts of a search's candidates (Fortschritt Library).
+
+Not bugs (the engine follows the card or the rulebook): Thing (Ángel Guerrero is Tzimisce), Villein at 0 blood,
+Deep Ecology without being the target, Enkil Cog on a locked vampire, Instantaneous Transformation on an unlocked
+one, Taste of Vitae at full capacity, the block re-offered after a failed attempt, Lutz hunting after his rescue,
+Blood Weakens' timing and its end on an oust, Fortschritt Library's discard to 6, the political-card vote, Zillah's
+Valley's cost, Mr. Winthrop.
+
+Still open: a political action's referendum belongs INSIDE the action's resolution, with its card in limbo
+[LSJ 20100112] [LSJ 20070927]; the engine burns the card and opens the after-resolution window first. A kernel
+change, with its own design doc. Neonate Breach's vote preview counts a floor, not the board.

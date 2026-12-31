@@ -160,12 +160,19 @@ describe("Ancient Influence (100064) — once per game", () => {
     const state = threeSeatGame();
     Object.assign(state.seats[0]!.minions[0]!, { title: "prince" });
     state.seats[0]!.minions.push(makeMinion("V2", "Alice", { capacity: 5, blood: 3 }));
-    state.seats[0]!.hand.push({ id: "au1", name: "Anarchist Uprising" });
+    // Called by a card IN PLAY (Anarch Revolt), so Alice's one political-card vote is free for the burned copy:
+    // a referendum called by a political card from hand already gives its caller that vote (p. 28).
+    state.seats[0]!.permanents.push({ card: { id: "ar", name: "Anarch Revolt" }, controller: "Alice", owner: "Alice",
+      locked: false, usedThisPhase: false, statics: {}, tags: [] });
     state.seats[0]!.hand.push({ id: "ai1", name: "Ancient Influence" });
     state.seats[0]!.hand.push({ id: "ai2", name: "Ancient Influence" });
     const engine = new VtesEngine(state, testRegistry);
     runTrace(engine, [
-      ...politicalActionTrace("play:Anarchist Uprising:basic:V1"),
+      // No card.asPlayed window: the referendum is granted by a card in play.
+      ["Alice", "act:Anarch Revolt:ar:"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
       ["Alice", "vote:card:ai1:for"],
       ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
     ]);

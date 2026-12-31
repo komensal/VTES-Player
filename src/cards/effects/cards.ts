@@ -15534,7 +15534,8 @@ export const cardSpecs: CardSpec[] = [
     // opposite way round from a plain allocate-burn. Declared here rather
     // than inferred from the terms for exactly that reason.
     referendumEffect: "burn",
-    referendumSeats: { losers: { key: "chosen", each: 3 }, gainers: { key: "alloc" } },
+    // The bespoke terms store the chosen seat as `victim` (terms:<victim>:<alloc>).
+    referendumSeats: { losers: { key: "victim", each: 3 }, gainers: { key: "alloc" } },
     requiresTitle: ["prince", "justicar"],
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [] }], // bespoke terms
@@ -46511,6 +46512,9 @@ const heavensGate: CardHandler = {
 const bladeClot: CardHandler = {
   name: "Blade Clot",
   bloodCost: 0,
+  // Printed "Requires an anarch": a hand-rolled handler answers no sect unless it says so, and every "card requiring an
+  // Anarch" reader (Powerbase: Los Angeles' discard rider, Garibaldi-Meucci Museum) then misses it (audit 2026-12-31).
+  requiresSects: () => ["anarch"],
   costTypes: () => ["actionModifier"],
   handChoiceIgnoresOutOfTurnLimit: true,
   options: () => [],
@@ -46687,6 +46691,9 @@ const carltonVanWyk: CardHandler = {
 const layLow: CardHandler = {
   name: "Lay Low",
   bloodCost: 1,
+  // Printed "Requires an anarch": a hand-rolled handler answers no sect unless it says so, and every "card requiring an
+  // Anarch" reader (Powerbase: Los Angeles' discard rider, Garibaldi-Meucci Museum) then misses it (audit 2026-12-31).
+  requiresSects: () => ["anarch"],
   // Printed "Action Modifier / Combat" though it acts in a REFERENDUM window,
   // and the printed types still matter: a card that answers no type is
   // invisible to every play-cost modifier and every card that filters by type
@@ -51488,6 +51495,10 @@ const doggedPursuit: CardHandler = {
 const organizedResistance: CardHandler = {
   name: "Organized Resistance",
   bloodCost: 0,
+  // Printed "Requires a baron": a hand-rolled handler answers no sect unless it says so, and every "card requiring an
+  // Anarch" reader (Powerbase: Los Angeles' discard rider, Garibaldi-Meucci Museum) then misses it (audit 2026-12-31).
+  // "A card requiring a Baron is a card requiring an Anarch" [LSJ 20050128] [LSJ 20080603].
+  requiresSects: () => ["anarch"],
   // Printed Reaction; hand-rolled, so it must say so itself. This also
   // makes "reaction cards cost +1" (Unleashing the Bestial Soul) reach it.
   isReactionCard: true,
@@ -52015,6 +52026,8 @@ const toreadorGrandBall: CardHandler = {
  */
 const telepathicVoteCounting: CardHandler = {
   ...compileSpec(specByName("Telepathic Vote Counting")),
+  // Since 2026-12-31 the cancel asks through the engine's own hand-size choice, under the CANCELLING card's
+  // name; this answers only a `discardDown` frame raised before then and kept in a saved game.
   choiceOptions(frame, state) {
     if (frame.key !== "discardDown") return [];
     return getSeat(state, frame.seat).hand.map((c) => ({
@@ -53629,6 +53642,10 @@ const ashurTablets: CardHandler = {
     if (selected[0]) ops.takeFromAshHeap(frame.seat, selected[0]);
     for (const id of selected.slice(1)) ops.ashToLibrary(frame.seat, id, "bottom");
     if (selected.length > 1) ops.shuffleLibrary(frame.seat);
+    // "Whenever an effect [...] adds or removes cards from your hand, immediately discard down to or draw up to
+    // match your hand size" (rulebook p. 7): the card moved to hand puts it one over, and nothing else ever
+    // brought it back (Antigravity trial 2026-12-31: a hand stuck at 8 for the rest of the game).
+    if (selected[0]) ops.discardDownToHandSize(frame.seat, frame.cardName, frame.cardId);
   },
 };
 
@@ -54742,6 +54759,9 @@ const wasserschloss: CardHandler = {
 const platinumProtocol: CardHandler = {
   name: "The Platinum Protocol",
   bloodCost: 0,
+  // Printed "Requires an Anarch": a hand-rolled handler answers no sect unless it says so, and every "card requiring an
+  // Anarch" reader (Powerbase: Los Angeles' discard rider, Garibaldi-Meucci Museum) then misses it (audit 2026-12-31).
+  requiresSects: () => ["anarch"],
   isActionCard: true,
   // "In the hand, library, or ash heap, the card is considered to require any and/or all Disciplines listed on it"
   // [LSJ 20011204-3] [PIB 20130704]. Once played it requires only the ones used; this hook is given no minion, so

@@ -72,6 +72,9 @@ export function visibleCardNames(options: LegalOption[], view: PlayerView): stri
   const handNames = new Set(hand.map((card) => card.name));
   for (const option of options) {
     if (option.kind === "playCard" && handNames.has(option.name)) add(option.name);
+    // A search's candidates (Fortschritt Library, The Rising, Ashur Tablets) are named only on the option: the
+    // engine backfills `card` with the picked card's NAME (options.ts). Without it the model chose blind.
+    if (option.kind === "answerChoice" && option.card) add(option.card);
   }
   for (const card of hand) add(card.name);
 

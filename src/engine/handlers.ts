@@ -1009,7 +1009,8 @@ export interface EngineOps {
   changeVotes(minion: MinionId, inFavor: boolean, forceCast?: boolean): void;
   /** "Cancel the referendum" — it never resolves, and the calling card
    *  goes back to its owner's hand rather than burning. */
-  cancelReferendum(): void;
+  /** `by`: the cancelling card, whose name the referendum card's owner sees on the discard-down choice. */
+  cancelReferendum(by?: { name: string; id: CardInstanceId }): void;
   /** "…have the referendum fail" — it DOES resolve, as a failure. */
   failReferendum(): void;
   /** Whether the political action card that called the current referendum

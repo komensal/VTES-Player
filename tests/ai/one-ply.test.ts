@@ -100,10 +100,10 @@ describe("comparePlayWithPass on real positions", () => {
   });
 
   it("calls a card that leaves a trace on the action in flight a difference (negative control)", () => {
-    // Seed 4, 747: Alice plays Seduction (a vampire cannot block this action) in
+    // Seed 4, 653 (747 before the 2026-12-31 rules fixes): Alice plays Seduction (a vampire cannot block this action) in
     // an action where nobody would have blocked anyway. The far horizon sees
     // nothing, the near one sees the restriction, so it is NOT the same.
-    const { rec } = stepAt(4, 747);
+    const { rec } = stepAt(4, 653);
     const played = rec.options.find((o) => o.id === rec.chosen)!;
     expect(played.kind === "playCard" && played.name).toBe("Seduction");
     const r = comparePlayWithPass(rec.masked, rec.dp, played as Extract<LegalOption, { kind: "playCard" }>, registry);

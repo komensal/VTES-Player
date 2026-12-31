@@ -12286,7 +12286,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             if (e.barRepeat) ops.barRepeatAction(e.barRepeat);
             const rf0 = ops.state.frames.find((f) => f.kind === "referendum");
             const caller = rf0?.kind === "referendum" ? rf0.callingMinion : null;
-            ops.cancelReferendum();
+            ops.cancelReferendum({ name: play.card.name, id: play.card.id });
             if (e.unlockCaller && caller) {
               ops.emit({ type: "MinionUnlocked", minion: caller });
             }

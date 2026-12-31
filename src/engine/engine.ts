@@ -1195,6 +1195,11 @@ export class VtesEngine implements EngineOps {
               p.performedActions = [];
               p.usedThisTurn = false;
             }
+            // "A vampire cannot perform more than one political action each turn" (p. 24): each Methuselah's turn,
+            // not only its controller's. Cleared here for EVERY seat; the controller's unlock sweep cleared it only
+            // for the turn seat, so a vampire that called a referendum in its own turn could call none in another
+            // Methuselah's turn (Enkil Cog, Madness Network).
+            m.calledPoliticalThisTurn = false;
           }
           // Cards on uncontrolled minions grant actions too.
           for (const u of seat.uncontrolled) {
@@ -5959,6 +5964,37 @@ export class VtesEngine implements EngineOps {
     this.beingOusted = [];
   }
 
+  /** The discard-phase options other than discarding and `pass`: Fiendish Tongue's unlock, events, and the
+   *  abilities usable in the phase (Powerbase: Los Angeles, Dreams of the Sphinx). */
+  private discardPhaseExtras(tf: TurnFrame): LegalOption[] {
+    const options: LegalOption[] = [];
+    // "…can burn 1 blood during your next discard phase to unlock"
+    // (Fiendish Tongue). A built-in, because the card that granted it
+    // was burnt at resolution and there is nothing in play to enumerate
+    // from. It does NOT consume the discard phase action: the card does
+    // not say "discard phase action" (docs/last-buildable-design.md §1).
+    for (const m of getSeat(this.state, tf.seat).minions) {
+      if (!m.discardPhaseUnlock || !m.locked || !isReady(m) || m.blood < 1) continue;
+      options.push({
+        id: `unlock:discard:${m.id}`,
+        kind: "burnForUnlock",
+        label: `${m.name}: burn 1 blood to unlock`,
+        minion: m.id,
+      });
+    }
+    // EVENTS: "you may use a discard phase action to put an event
+    // card into play" (p. 37). Hand cards are enumerated in the
+    // master window and had never been enumerated here, because
+    // until events there was nothing in hand to play in this phase.
+    options.push(...this.handlerOptions(tf.seat, "turn.discard"));
+    options.push(...this.abilityOptionsFor(tf.seat, "turn.discard"));
+    return options;
+  }
+
+  private discardPhaseHasMore(tf: TurnFrame): boolean {
+    return this.discardPhaseExtras(tf).length > 0;
+  }
+
   /** The game is over: "at the end of the game" cards answer (Gambit
    *  Accepted), then it ends — whichever way it ended.
    *
@@ -7540,7 +7576,7 @@ export class VtesEngine implements EngineOps {
       // (docs/vote-changing-design.md §3.1).
       const { votes, ...bonus } = vampireVotes(this.state, rf, m);
       if (votes + Math.max(bonus.for, bonus.against) <= 0) continue;
-      both(m.id, votes, `${m.name} (${m.title ?? "titled by a card"})`, m, bonus);
+      both(m.id, votes, `${m.name} (${m.title ?? "votes from a card, not a title"})`, m, bonus);
     }
     if (this.state.edge === seat && !rf.usedSources.includes("edge")) {
       // "…burning the Edge is worth 1 ADDITIONAL vote" (Eat the Rich) — the
@@ -7602,17 +7638,14 @@ export class VtesEngine implements EngineOps {
     // referendum has none either: the chosen card was not played to call
     // it, so it provides no +1 vote [LSJ 20080219] (7225.100265) — Bujo's
     // own printed +3 is the grant (see the Bujo handler).
-    if (
-      rf.variant === "political" &&
-      !rf.fromCardInPlay &&
-      rf.handlerName !== "Bujo" &&
-      seat === rf.caller &&
-      !rf.usedSources.includes("caller") &&
-      !cardVoteSpent
-    ) {
+    const callerOfCard = rf.variant === "political" && !rf.fromCardInPlay && rf.handlerName !== "Bujo" && seat === rf.caller;
+    if (callerOfCard && !rf.usedSources.includes("caller") && !cardVoteSpent) {
       both("caller", 1, `${rf.cardName} (calling card)`);
     }
-    if (!cardVoteSpent) {
+    // "If a political action card was used to call the referendum, that card provides 1 vote for the acting
+    // vampire's controller. [...] Each Methuselah can gain no more than 1 vote from political action cards" (p. 28):
+    // the caller's one card vote IS the calling card, so it may not burn another from hand (FAQ, same reading).
+    if (!cardVoteSpent && !callerOfCard) {
       for (const card of getSeat(this.state, seat).hand) {
         const h = this.registry[card.name];
         if (!h?.isPoliticalAction) continue;
@@ -15953,7 +15986,7 @@ export class VtesEngine implements EngineOps {
    * `ReferendumResolved` and without `applyReferendum`, so a title-granting
    * card does not burn (p. 27) — it goes back to hand instead.
    */
-  cancelReferendum(): void {
+  cancelReferendum(by?: { name: string; id: CardInstanceId }): void {
     const rf = this.referendum();
     if (!rf) return;
     // NOT `this.pop()`: this runs while the cancelling card's own cardPlay
@@ -15983,13 +16016,10 @@ export class VtesEngine implements EngineOps {
       // "(discard down afterward)" — p. 7's standing rule spelled out on
       // the card: a hand over its size sheds one, chosen by its OWNER,
       // who need not be the Methuselah who played the cancel.
+      // Asked under the CANCELLING card's name (Delaying Tactics, Telepathic Vote Counting...): this used to
+      // name Telepathic Vote Counting whatever cancelled.
       if (cardsTowardHandSize(this.state, home) > this.handSizeOf(home)) {
-        this.raiseChoice({
-          seat: home,
-          cardName: "Telepathic Vote Counting",
-          cardId: rf.cardInstanceId,
-          key: "discardDown",
-        });
+        this.discardDownToHandSize(home, by?.name ?? rf.cardName, by?.id ?? rf.cardInstanceId);
       }
     }
   }
@@ -19800,6 +19830,13 @@ export class VtesEngine implements EngineOps {
   }
 
   private openActionAfterResolution(af: ActionFrame, success: boolean, resumeAfterBloodHunt = false): void {
+    // "The game continues until only one Methuselah is left": an action that just ousted the last rival opens no
+    // window (Dreams of the Sphinx was offered with one Methuselah standing). The action finishes and the oust
+    // check ends the game with the last-standing point.
+    if (standingSeats(this.state).length <= 1) {
+      this.finishAction(af, success);
+      return;
+    }
     if (af.step !== "afterResolution" || resumeAfterBloodHunt) {
       // The step has to be set BEFORE probing: a card's own usable rule
       // asserts it is in this window, so asking first would always answer
@@ -20523,21 +20560,8 @@ export class VtesEngine implements EngineOps {
         // was burnt at resolution and there is nothing in play to enumerate
         // from. It does NOT consume the discard phase action: the card does
         // not say "discard phase action" (docs/last-buildable-design.md §1).
-        for (const m of getSeat(this.state, tf.seat).minions) {
-          if (!m.discardPhaseUnlock || !m.locked || !isReady(m) || m.blood < 1) continue;
-          options.push({
-            id: `unlock:discard:${m.id}`,
-            kind: "burnForUnlock",
-            label: `${m.name}: burn 1 blood to unlock`,
-            minion: m.id,
-          });
-        }
-        // EVENTS: "you may use a discard phase action to put an event
-        // card into play" (p. 37). Hand cards are enumerated in the
-        // master window and had never been enumerated here, because
-        // until events there was nothing in hand to play in this phase.
-        options.push(...this.handlerOptions(tf.seat, "turn.discard"));
-        options.push(...this.abilityOptionsFor(tf.seat, "turn.discard"));
+        // Built in discardPhaseExtras, which also tells a discard whether the phase may end by itself.
+        options.push(...this.discardPhaseExtras(tf));
         return this.dp(tf.seat, "turn.discard", options);
       }
     }
@@ -23066,7 +23090,11 @@ export class VtesEngine implements EngineOps {
           this.emit({ type: "PoolBurned", seat: tf.seat, amount: discardTax });
         }
         this.discardCard(tf.seat, option.card);
-        if ((tf.discardActionsLeft ?? 0) <= 0) {
+        // Out of discard phase actions, the phase ends by itself ONLY when nothing else is left to do in it: "During
+        // your discard phase, you can lock this location to get +1 discard phase action" (Powerbase: Los Angeles)
+        // is still open after the default action is spent, and so are Fiendish Tongue's unlock and Dreams of the
+        // Sphinx. Otherwise the window stays and `pass` ends the phase.
+        if ((tf.discardActionsLeft ?? 0) <= 0 && !this.discardPhaseHasMore(tf)) {
           // `endTurn` rewrites the TOP frame. If the replacement draw raised
           // a choice, that is not this frame — wait for it to resolve.
           if (this.top() === tf) this.endTurn(tf);

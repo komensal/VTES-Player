@@ -206,7 +206,7 @@ What is still open, recorded so the next survey does not re-derive it:
 
 | Card | id | Retrofit |
 |---|---|---|
-| **Telepathic Vote Counting** | 101951 | Its `choiceOptions`/`applyChoice` pair is a card-owned discard-down, written before the engine had one. `HAND_SIZE_DOWN` now answers exactly that question generically (docs/temporary-hand-size-design.md §4), so the card could drop its hook — but its discard-down fires because a card came BACK to the hand, not because the size fell, so the retrofit is a real (small) change of trigger and not a deletion. Supported and green: the Platinum Protocol precedent. |
+| **Telepathic Vote Counting** | 101951 | DONE 2026-12-31: the shared cancel now asks through `HAND_SIZE_DOWN` under the cancelling card's name (Delaying Tactics was answered as Telepathic Vote Counting). The card keeps its old `discardDown` pair only for a frame raised before then in a saved game. |
 | **Pit of Contemplation** | 102291 | Its "Hecata you control can add 1 counter as a +1 stealth action" is hand-rolled; `permanent.counterGrant` now expresses it as data, and the option ids already agree (`:counter:`). Supported and green, so rewriting it is a separate checkable change — the Platinum Protocol precedent. |
 | **The Platinum Protocol** | 102232 | Still bespoke where `CardSpec.multiDiscipline` would do it. Same reason. |
 | **War Ghoul** | 102144 | Its enter-play burn is hand-rolled where `ally.enterPlayBurn` now expresses it (built for the four Vozhd, same reading). Same reason. |

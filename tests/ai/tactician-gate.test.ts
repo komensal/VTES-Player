@@ -163,7 +163,7 @@ describe("the gate on real positions", () => {
     expect(strategist(quiet.t, quiet)).toBe("pass");
     expect(requests).toBe(0);
     // A position where a card matters does ask.
-    const busy = at({ seed: 4, at: 747 });
+    const busy = at({ seed: 4, at: 653 });
     strategist(busy.t, busy);
     expect(requests).toBe(1);
   });
@@ -219,9 +219,9 @@ describe("the gate on real positions", () => {
   });
 
   it("never throws away a card the one-ply comparison cannot weigh (stealth and its kind)", () => {
-    // Seed 4, 747: Seduction (a vampire cannot block this action), in an
+    // Seed 4, 653 (747 before the 2026-12-31 rules fixes): Seduction (a vampire cannot block this action), in an
     // action nobody would have blocked: the all-pass settle cannot see it.
-    const p = at({ seed: 4, at: 747 });
+    const p = at({ seed: 4, at: 653 });
     const seduction = plays(p.dp).find((c) => c.name === "Seduction")!;
     expect(seduction).toBeDefined();
     expect(judgePlay(p.masked, p.dp, seduction, registry)).not.toBe("nothing");
