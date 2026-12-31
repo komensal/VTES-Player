@@ -2649,6 +2649,14 @@ export interface PermanentStatics {
   /** "Any vampire casting votes or ballots against a referendum called by
    *  X burns N blood once results are tallied" (Hartmut Stover). */
   againstVotersBurn?: number;
+  /** "Methuselahs casting (including controlling a minion casting) votes or
+   *  ballots against a referendum called by X burn N pool once results are
+   *  tallied" (Marcos Belegrad). Once per Methuselah. */
+  againstVoterSeatsBurnPool?: number;
+  /** A card in play: every minion of this clan gets this much stealth (Loup). */
+  clanStealth?: { clan: string; amount: number };
+  /** "Burn this card … after a <clan> performs a successful action" (Loup). */
+  burnAfterClanSuccess?: string;
   /** "If a card named X you play is canceled, you can move that card from
    *  your ash heap to your library" (Victor Donaldson). */
   recoverCanceledCard?: string;

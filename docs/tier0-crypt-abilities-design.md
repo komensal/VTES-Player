@@ -16,3 +16,15 @@ existing primitives, no loop changes.
   [RTR 19970630] only strikes and effects that name the minion have a
   source; environmental and retainer damage is not reduced. `unlockGiveBlood`
   moves up to 2 blood, once per unlock phase (rules-judge, v0.18.22).
+
+## Wave 556 (v0.18.27)
+
+- **François Villon (G2)** — `grantedAction.upTo`: the amount stolen (1..2) is
+  a choice raised at resolution (`stealUpTo`). The old always-on +1 stealth was
+  not printed.
+- **François Villon (G6)** — a `phaseActs` unlock-phase lock, once a phase;
+  "a younger vampire" is not limited to ready ones or to other Methuselahs.
+- **Marcos Belegrad** — `againstVoterSeatsBurnPool`: the same post-tally step
+  as Scorn of Adonis, read from the calling vampire.
+- **Loup** — was only "+1 stealth". Now a card in play on the playing seat:
+  `clanStealth`, `burnAfterClanSuccess`, `burnAtEndOfTurn`; one a turn by name.

@@ -2305,7 +2305,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2267 102270 Camarilla's Iron Fist (Political Action)
 - [x] 3.2268 102271 Confiscation (Political Action)
 - [ ] 3.2269 102272 Lasombra Justicar (Political Action)
-- [ ] 3.2270 102273 Loup (Action Modifier)
+- [x] 3.2270 102273 Loup (Action Modifier)
 - [x] 3.2271 102274 Amici Noctis (Action Modifier)
 - [x] 3.2272 102275 Arms of Ahriman (Combat)
 - [x] 3.2273 102276 Expulsion (Political Action)
@@ -2892,7 +2892,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6264.200233 Caitlin (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6265.200234 Calebos (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6266.200235 Calebros, The Martyr (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6267.200236 Caliban (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6267.200236 Caliban (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6268.200237 Callirus (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6269.200238 Calvin Cleaver (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6270.200239 Cameron (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2949,7 +2949,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6321.201514 Conchita Morales (G5) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6322.200288 Conrad Adoula (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6323.200289 Constanza Vinti (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6324.200290 Corine Marcón (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6324.200290 Corine Marcón (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6325.200291 Cornelius Ottavio (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6326.200292 Count Germaine (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6327.200293 Count Germaine (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2999,7 +2999,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6371.200336 Denette Stensen (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6372.200337 DeSalle (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6373.200338 Desiree Narayan, Anarch Historian (G6) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6374.200339 Devin Bisley (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6374.200339 Devin Bisley (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6375.200340 Devyn (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6376.200341 Dhita Choudhair (G6) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6377.201694 Diana Iadanza (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3076,7 +3076,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6448.200412 Elisabetta Romano (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6449.200413 Elizabeth Conde (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6450.200414 Elizabeth Dimitros (G3) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6451.200415 Elizabeth Westcott (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6451.200415 Elizabeth Westcott (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6452.200416 Ellen Fence, the Tracker (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6453.200417 Ellison Humboldt (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6454.200418 Ember Wright (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3139,8 +3139,8 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6511.200475 Francis Milliner (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6512.200476 Francisco Domingo de Polonia (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6513.200477 Franciscus (G2) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6514.200478 François Villon (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6515.201696 François Villon (G6) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6514.200478 François Villon (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6515.201696 François Villon (G6) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6516.200480 Frank Litzpar (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6517.200481 Frank Weisshadel (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6518.200482 Freddy Gage (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3270,7 +3270,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6642.200600 Homa (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6643.200601 Honest Abe (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6644.200602 Honorine Ateba (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6645.200603 Horatio (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6645.200603 Horatio (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6646.200604 Horatio Ballard (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6647.200605 Horde, The (G6) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6648.200606 Horrock (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3513,12 +3513,12 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6885.200841 Lisé (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6886.200842 Lisette Vizquel (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6887.200843 Lithrac (G2) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6888.200844 Little Tailor of Prague (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6888.200844 Little Tailor of Prague (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6889.200845 Little Willie (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6890.200847 Lizette (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6891.200848 Lodin (Olaf Holte) (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6892.200849 Lolita (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6893.200850 Lolita Houston (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6893.200850 Lolita Houston (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6894.200851 Loonar (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6895.200852 Lord Aaron Wesley Wilkshire (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6896.200853 Lord Ashton (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3584,7 +3584,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6956.200912 Marcia Felicia Licinia (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6957.200913 Marciana Giovanni, Investigator (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6958.200914 Marconius (G2) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6959.201702 Marcos Belegrad (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6959.201702 Marcos Belegrad (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6960.200915 Marcus Vitel (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6961.200916 Marcus Vitel (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6962.200917 Margaret Milliner (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -5215,7 +5215,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8010.101302|Nosferatu Putrescence — verify ruling against engine: "Can be played by a minion of a Methuselah not involved in the current combat. [ANK 20181101]" ([ANK 20181101])
 - [x] 8011.101305|NRA PAC — verify ruling against engine: "Does not affect equip actions performed prior to its arrival in play. [LSJ 20061218]" ([LSJ 20061218])
 - [x] 8012.101305|NRA PAC — verify ruling against engine: "The minions who performed an equip action when it was in play unlock at the end of turn regardless of whether NRA PAC"
-- [ ] 8013.101306|NSA Trio — verify ruling against engine: "Only applies once each turn for the first eligible combat. [LSJ 20050215]" ([LSJ 20050215])
+- [x] 8013.101306|NSA Trio — verify ruling against engine: "Only applies once each turn for the first eligible combat. [LSJ 20050215]" ([LSJ 20050215])
 - [x] 8014.101309|Obedience — verify ruling against engine: "The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [LSJ 20070709]" ([LSJ 20070709])
 - [x] 8015.101309|Obedience — verify ruling against engine: "Actions without card (provided by the rulebook) are not "the same" as actions provided by cards (played or in play). [LSJ"
 - [x] 8016.101309|Obedience — verify ruling against engine: "'Actions without card (provided by the rulebook) can be repeated if they have different targets. Equipping from a minion"
@@ -5865,7 +5865,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8660.102256|One With the Land — verify ruling against engine: "'[PRO] The strike restriction applies again if a second block happens on the same action (e.g. after [PRO] {100771|Form" ([PRO], [PRO])
 - [x] 8661.102263|Unleashing the Bestial Soul — verify ruling against engine: "An opponent can play a reaction to wake as the card is played, before its effects apply. [ANK 20231028]" ([ANK 20231028])
 - [x] 8662.102270|Camarilla's Iron Fist — verify ruling against engine: "Cannot allocate 5 points to a single Methuselah, nor any point to the methuselah gaining pool. Cannot be played if there"
-- [ ] 8663.102273|Loup — verify ruling against engine: "Can be used even if the stealth is not currently needed. [LSJ 20011214-2]" ([LSJ 20011214-2])
+- [x] 8663.102273|Loup — verify ruling against engine: "Can be used even if the stealth is not currently needed. [LSJ 20011214-2]" ([LSJ 20011214-2])
 - [x] 8664.102280|Shadow Cast — verify ruling against engine: "'[OBL] If the set of Methuselahs includes the controller of the vampire this card is on, the controller of the vampire" ([OBL])
 - [x] 8665.102283|Touch of Oblivion — verify ruling against engine: "'[OBL] an opposing vampire is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]'" ([OBL], [LSJ 20090622-2])
 - [x] 8666.102293|Bone Shambler - verify ruling against engine: "A copy that was recruited this turn can be locked to grant the bleed bonus. [ANK 20180517]" ([ANK 20180517])
@@ -6057,7 +6057,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8852.200826|Leandro — verify ruling against engine: "'When a Methuselah decides to get no transfer, he can still use other effects that put blood on his uncontrolled vampires"
 - [ ] 8853.200840|Lisandro Giovanni — verify ruling against engine: "You can still use the burn options of cards with a requirement he could meet when you play them, but does not meet while"
 - [ ] 8854.200840|Lisandro Giovanni — verify ruling against engine: "Cannot be treated as a Ventrue antitribu nor a Samedi while uncontrolled or in the crypt (eg. {100424|Coroner's Contact}"
-- [ ] 8855.200844|Little Tailor of Prague — verify ruling against engine: "His ability works on allies recruited in a non-standard way (eg. {101401|Piper}). [ANK 20210913] [LSJ 20090116]" ([ANK 20210913], [LSJ 20090116])
+- [x] 8855.200844|Little Tailor of Prague — verify ruling against engine: "His ability works on allies recruited in a non-standard way (eg. {101401|Piper}). [ANK 20210913] [LSJ 20090116]" ([ANK 20210913], [LSJ 20090116])
 - [ ] 8856.200852|Lord Aaron Wesley Wilkshire — verify ruling against engine: "The methusalem playing the frenzy card chooses if the cost is paid in blood or pool. [LSJ 20060831]" ([LSJ 20060831])
 - [ ] 8857.200856|Lord Tremere — verify ruling against engine: "His unlocking ability can be used when he is in torpor. [LSJ 20011022] [LSJ 20100902-2]" ([LSJ 20011022], [LSJ 20100902-2])
 - [ ] 8858.200858|Lorenzo Detuono — verify ruling against engine: "Cannot use his ability after {100043|Amaranth} resolves. [ANK 20210705]" ([ANK 20210705])

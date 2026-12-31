@@ -6904,7 +6904,14 @@ export class VtesEngine implements EngineOps {
     // passes". Charged per Methuselah, once, however many against-votes
     // they cast, and read off `v.seat` so "including controlling a minion
     // casting" is covered by construction.
-    for (const pt of rf.postTally ?? []) {
+    // Marcos Belegrad prints the same toll on every referendum he calls.
+    const printedCaller = rf.variant === "bloodHunt" || !rf.callingMinion ? null : findMinion(this.state, rf.callingMinion);
+    const printedToll = printedCaller?.attached.reduce((n, p) => n + (p.statics.againstVoterSeatsBurnPool ?? 0), 0) ?? 0;
+    const postTally = [
+      ...(rf.postTally ?? []),
+      ...(printedToll > 0 ? [{ kind: "burnPoolVotedAgainst" as const, amount: printedToll }] : []),
+    ];
+    for (const pt of postTally) {
       if (pt.kind === "burnPoolVotedAgainst") {
         const seats = new Set(rf.votes.filter((v) => !v.inFavor).map((v) => v.seat));
         for (const seat of seats) {
@@ -8754,6 +8761,13 @@ export class VtesEngine implements EngineOps {
     }
     if (success) this.emit({ type: "MinionActionSucceeded", minion: af.acting });
     const actor = findMinion(this.state, af.acting);
+    // "Burn this card … after a Toreador performs a successful action" (Loup).
+    if (success && actor) {
+      const done = this.allEntries()
+        .filter(({ entry }) => entry.statics.burnAfterClanSuccess !== undefined && entry.statics.burnAfterClanSuccess === actor.clan)
+        .map(({ entry }) => entry.card.id);
+      for (const id of done) if (this.findEntry(id)) this.burnPermanent(id);
+    }
     const spent = (actor?.attached ?? [])
       .filter((p) => p.statics.burnAfterBearerAction && p.card.id !== af.card?.instance.id)
       .map((p) => p.card.id);

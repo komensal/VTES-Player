@@ -1710,6 +1710,12 @@ export function currentStealth(state: GameState, actionId: ActionId): number {
     const acting = actingMinionOf(state, actionId) ?? findMinion(state, announced.acting);
     if (acting) {
       stealth += acting.turnStealth ?? 0;
+      // "Toreador get +1 stealth" (Loup): a card in play, any Methuselah's minion.
+      for (const s of state.seats) {
+        for (const p of s.permanents) {
+          if (p.statics.clanStealth && acting.clan === p.statics.clanStealth.clan) stealth += p.statics.clanStealth.amount;
+        }
+      }
       if (state.frames.some((f) => f.kind === "action" && f.actionId === actionId && f.directed)) {
         for (const p of acting.attached) stealth += p.statics.directedStealth ?? 0;
         for (const s of state.seats) {

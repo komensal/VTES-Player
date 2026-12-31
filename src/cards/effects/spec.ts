@@ -7384,6 +7384,9 @@ export interface CardSpec {
        *  equipment"): using any of them uses them all for the turn
        *  (Annazir, ANK 20220615). */
       oneAbility?: boolean;
+      /** `burnBlood`: "up to N": the amount (1..`amount`) is chosen at
+       *  resolution (François Villon). */
+      upTo?: boolean;
       /** Target filters shared by the minion-targeting arms. */
       younger?: boolean;
       minCapacity?: number;

@@ -27456,9 +27456,13 @@ export const cardSpecs: CardSpec[] = [
     name: "Loup",
     cardType: "actionModifier",
     bloodCost: 0,
+    // "Only one Loup can be played each turn. Put this card in play. Toreador
+    // get +1 stealth. Burn this card at the end of the turn or after a
+    // Toreador performs a successful action." Bespoke handler below. Usable
+    // when the stealth is not needed [LSJ 20011214-2].
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, usable: ["evenIfNotNeeded"], effects: [{ kind: "modifyStealth", amount: 1 }] }
     ],
   },
 
@@ -41943,7 +41947,11 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200475, "Francis Milliner (G4)", { conditional: [{strength: 1, inCombatWith: {kind: "vampire", clans: ["Toreador", "Toreador antitribu"]}}] }), // fala 46 wierna (300) statics
     cryptPerm(200476, "Francisco Domingo de Polonia (G2)", { bleedForBlood: { blood: 1, amount: 1, limit: "turn" } }), // fala 46 wierna (300) statics
       cryptPerm(200477, "Franciscus (G2)", {}), // fala 46 wierna (300) cryptPerm
-    flatCrypt(200478, "François Villon (G2)", { bleed: 1, stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+    // "François may steal up to 2 blood from a younger vampire as a +1 stealth Ⓓ action. +1 bleed."
+    cryptPerm(200478, "François Villon (G2)", {
+      statics: { bleed: 1 },
+      grantedAction: { do: "burnBlood", amount: 2, upTo: true, steal: true, younger: true, stealth: 1, directed: true },
+    }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200482, "Freddy Gage (G5)", { bleed: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200485, "Frondator (G4)", { rescueDiscount: { amount: 1 } }),
       flatCrypt(200486, "Fustuk (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
@@ -42228,7 +42236,12 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200840, "Lisandro Giovanni (G3)", { stealth: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+) // fala 27 wierna (500)
     cryptPerm(200842, "Lisette Vizquel (G2)", { statics: { conditional: [{intercept: 1, actionKinds: ["diablerize"]}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(200843, "Lithrac (G2)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    flatCrypt(200844, "Little Tailor of Prague (G2)", { bleed: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+)
+    // "Allies and retainers requiring a Tzimisce or Vicissitude [vic] cost the Tailor -1 blood or pool."
+    // Not actionOnly: non-standard recruits count too [ANK 20210913].
+    flatCrypt(200844, "Little Tailor of Prague (G2)", {
+      bleed: 1,
+      playCostMod: { amount: -1, pays: "bloodOrPool", cardTypes: ["ally", "retainer"], requiresClan: ["Tzimisce"], requiresDiscipline: ["vic"], clanOrDiscipline: true, minions: "bearer" },
+    }),
     cryptPerm(200847, "Lizette (G4)", { preventSelfEachCombat: { amount: 1 }, bleedForBlood: { blood: 1, amount: 1 } }),
     cryptPerm(200848, "Lodin (Olaf Holte) (G5)", { preventSelfEachCombat: { amount: 1, opposingStrikeOnly: true } }),
     flatCrypt(200852, "Lord Aaron Wesley Wilkshire (G4)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+)
@@ -42817,11 +42830,16 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201693, "Annabelle Triabell (G6)", { stealth: 1 }), // fala 32 wierna (421)
     flatCrypt(201694, "Diana Iadanza (G7)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201695, "Dónal O'Connor (G6)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201696, "François Villon (G6)", { bleed: 1 }), // fala 32 wierna (421)
+    // "If François is ready during your unlock phase, he can burn 2 blood to lock a younger vampire. +1 bleed."
+    cryptPerm(201696, "François Villon (G6)", {
+      statics: { bleed: 1 },
+      phaseActs: [{ window: "unlock", bloodCost: 2, do: { kind: "lock", who: { of: "any", age: "younger", vampire: true, inTorporToo: true } } }],
+    }),
     flatCrypt(201697, "Ian Carfax (G7)", { intercept: 1 }), // fala 32 wierna (421)
     flatCrypt(201698, "Juliet Parr (G7)", { maneuverPerCombat: 1 }), // fala 32 wierna (421): przejrzane
     flatCrypt(201700, "Lucinde, Alastor (G7)", { bleed: 1 }), // fala 32 wierna (421)
-    flatCrypt(201702, "Marcos Belegrad (G7)", {}), // fala 32 wierna (421): przejrzane
+    // "Methuselahs casting … votes or ballots against a referendum called by Marcos burn 1 pool once results are tallied."
+    flatCrypt(201702, "Marcos Belegrad (G7)", { againstVoterSeatsBurnPool: 1 }),
     cryptPerm(201703, "Modius (G7)", { discardFor: { cardTypes: ["master"], when: "polling", grant: "votes", amount: 1 } }),
     flatCrypt(201704, "Molly MacDonald (G7)", { bleed: 1, strength: 1 }), // fala 32 wierna (421)
     cryptPerm(201705, "Nikolaus Vermeulen (G6)", { phaseActs: [{ window: "influence", inTorporToo: true, burnEdge: true, do: { kind: "toUncontrolled", from: "bank", clans: ["Nosferatu"] } }] }),
@@ -42977,6 +42995,7 @@ function condCrypt(
  * burns it (the Giant's Blood / Open War precedent).
  */
 const flamingCandleBase = compileSpec(specByName("Flaming Candle"));
+const loupBase = compileSpec(specByName("Loup"));
 /**
  * Eye of Hazimel (100678) — "If this equipment is burned, it inflicts 5
  * unpreventable environmental damage on the bearer." The bearer is read
@@ -43147,6 +43166,28 @@ const flamingCandle: CardHandler = {
       return [];
     }
     return flamingCandleBase.options?.(card, ctx) ?? [];
+  },
+};
+
+/** Loup (102273): one a turn across the table; the card itself grants the
+ *  stealth from play, so the compiled "+1 stealth" is not applied. */
+const loup: CardHandler = {
+  ...loupBase,
+  options(card, ctx) {
+    const tf = ctx.state.frames[0];
+    if (tf?.kind === "turn" && (tf.oncePerTurnCards ?? []).includes("Loup")) return [];
+    return loupBase.options?.(card, ctx) ?? [];
+  },
+  resolve(play, ops) {
+    const tf = ops.state.frames[0];
+    if (tf?.kind === "turn") (tf.oncePerTurnCards ??= []).push("Loup");
+    ops.putPermanentInPlay({
+      card: play.card,
+      seat: play.seat,
+      attachTo: null,
+      statics: { clanStealth: { clan: "Toreador", amount: 1 }, burnAtEndOfTurn: true, burnAfterClanSuccess: "Toreador" },
+      tags: [],
+    });
   },
 };
 
@@ -60256,6 +60297,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     mithrasG3,
     dianaIadanza,
     flamingCandle,
+    loup,
     giantsBlood,
     golcondaInnerPeace,
     archonInvestigation,

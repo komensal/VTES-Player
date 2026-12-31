@@ -23482,6 +23482,22 @@ export function compileSpec(printed: CardSpec): CardHandler {
     };
   }
   const granted = [spec.permanent?.grantedAction, ...(spec.permanent?.grantedActions ?? [])];
+  if (granted.some((g) => g?.upTo)) {
+    choiceByKey["stealUpTo"] = {
+      options: (frame) => Array.from({ length: Number(frame.params["max"]) }, (_, i) => String(i + 1)).map((n) => ({
+        id: `choice:${spec.name}:${frame.cardId}:stealUpTo:${n}`, kind: "answerChoice" as const,
+        label: `Steal ${n} blood`, params: { amount: n },
+      })),
+      apply: (frame, choice, ops) => {
+        const m = findMinion(ops.state, frame.params["target"]!);
+        const actor = findMinion(ops.state, frame.params["actor"]!);
+        const amount = Math.min(Number(choice.params["amount"]), m?.blood ?? 0);
+        if (!m || amount <= 0) return;
+        ops.emit({ type: "BloodBurned", minion: m.id, amount });
+        if (actor) ops.emit({ type: "BloodGained", minion: actor.id, amount });
+      },
+    };
+  }
   if (granted.some((g) => g?.do === "discardHandCards")) {
     choiceByKey["discardUpTo"] = {
       options: (frame, state) => getSeat(state, frame.seat).hand.map((c) => ({
@@ -25657,6 +25673,11 @@ function addCryptAbilities(
           if (!m) return;
           const amount = Math.min(ga.amount ?? 1, m.blood);
           if (amount <= 0) return;
+          if (ga.upTo && amount > 1) {
+            ops.raiseChoice({ seat, cardName: spec.name, cardId: entry.card.id, key: "stealUpTo",
+              params: { target: m.id, actor: af.acting, max: String(amount) }, optional: false });
+            return;
+          }
           ops.emit({ type: "BloodBurned", minion: m.id, amount });
           if (ga.steal) {
             const actor = findMinion(ops.state, af.acting);
