@@ -109,8 +109,20 @@ export function trialDeal(seed: number, index: number): TrialDeal {
 
 /** Deals on one rotating table: the seat under test sits in every place once. */
 export const TABLE_DEALS = TRAINING_SEATS.length;
-/** How many tables the listed precons make, no precon used twice. */
-export const MAX_TRIAL_TABLES = Math.floor((trialTablesPool.verified.length + trialTablesPool.next.length) / TABLE_DEALS);
+/** The decks the rotating tables are dealt from: `config/trial-tables.json`, or fixed tables a trial names
+ *  (`setTrialTablePool`, e.g. config/trial-tables-archetypes.json — the command line reads the file). */
+type DeckRef = { set: string; name: string };
+let tablePool: { verified: DeckRef[]; next: DeckRef[]; tables?: DeckRef[][] } = trialTablesPool;
+/** How many tables the listed precons make, no precon used twice. A live binding: `setTrialTablePool` updates it. */
+export let MAX_TRIAL_TABLES = Math.floor((trialTablesPool.verified.length + trialTablesPool.next.length) / TABLE_DEALS);
+
+/** Deal the rotating tables from FIXED tables of five decks each (any decks of the registry, the TWDA archetypes
+ *  included) instead of the precon pool. Their results never mix with the precon tables' (the version differs). */
+export function setTrialTablePool(tables: DeckRef[][]): void {
+  if (tables.length === 0 || tables.some((t) => t.length !== TABLE_DEALS)) throw new Error(`Every fixed table needs exactly ${TABLE_DEALS} decks.`);
+  tablePool = { verified: [], next: [], tables };
+  MAX_TRIAL_TABLES = tables.length;
+}
 
 /**
  * Deal number `index` of a trial on ROTATING TABLES (`config/trial-tables.json`):
@@ -122,8 +134,9 @@ export const MAX_TRIAL_TABLES = Math.floor((trialTablesPool.verified.length + tr
 export function trialTableDeal(seed: number, index: number): TrialDeal {
   const table = Math.floor(index / TABLE_DEALS);
   if (table >= MAX_TRIAL_TABLES) throw new Error(`There are precons for ${MAX_TRIAL_TABLES} tables only.`);
+  if (tablePool.tables) return { index, seed: mixSeed(seed, table), seat: TRAINING_SEATS[index % TABLE_DEALS]!, precons: [...tablePool.tables[table]!] };
   const rng = { rngState: mixSeed(seed, -1) };
-  const verified = [...trialTablesPool.verified], next = [...trialTablesPool.next];
+  const verified = [...tablePool.verified], next = [...tablePool.next];
   let precons: TrialDeal["precons"] = [];
   for (let t = 0; t <= table; t++) {
     precons = [];
@@ -136,7 +149,8 @@ export function trialTableDeal(seed: number, index: number): TrialDeal {
 /** The fingerprint of the rotating tables' pool: their results never mix with the random deals'. */
 export function trialTablesVersion(): string {
   let h = 2166136261;
-  for (const p of [...trialTablesPool.verified, { set: "", name: "" }, ...trialTablesPool.next]) for (const ch of `${p.set}|${p.name};`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const fixed = tablePool.tables ? [{ set: "fixed", name: "" }, ...tablePool.tables.flat()] : [];
+  for (const p of [...fixed, ...tablePool.verified, { set: "", name: "" }, ...tablePool.next]) for (const ch of `${p.set}|${p.name};`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   return `tables-${(h >>> 0).toString(16)}`;
 }
 

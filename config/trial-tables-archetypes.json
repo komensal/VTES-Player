@@ -1,0 +1,49 @@
+{
+  "_comment": "Antigravity trial on TWDA archetype decks (2026-12-31): two fixed tables of five, every style (wall, masters, stealth bleed, rush, votes). Played with scripts/agent-trial.mts --table-pool.",
+  "tables": [
+    [
+      {
+        "set": "📜 TWDA Archetypes · Gangrel",
+        "name": "Gangrel Death Star — wall / intercept, 33 wins 2023–2026 (list: War of Ages 2026, Milos Krstic)"
+      },
+      {
+        "set": "📜 TWDA Archetypes · Multi-clan",
+        "name": "Girls — masters / few actions, 21 wins 2015–2026 (list: Liga Asturiana I 2026, Noé Grigera Fernández)"
+      },
+      {
+        "set": "📜 TWDA Archetypes · Gangrel",
+        "name": "The Return of the Queen — stealth bleed, 14 wins 2015–2026 (list: Origins - Sunday 2026, Martin Weinmayer)"
+      },
+      {
+        "set": "📜 TWDA Archetypes · Multi-clan",
+        "name": "Anson Gun with Brujah — rush / combat, 11 wins 2009–2024 (list: 3rd Game of Malkav - Helsinki, Finland 2024, Jyri Puhakka)"
+      },
+      {
+        "set": "📜 TWDA Archetypes · Pander",
+        "name": "legacy of pander — votes, 5 wins 2007–2022 (list: Campeonato Cearense 2022 2022, Cicero Jannyson)"
+      }
+    ],
+    [
+      {
+        "set": "📜 TWDA Archetypes · Multi-clan",
+        "name": "Goratrix High Tower — wall / intercept, 21 wins 2012–2026 (list: François Villon 2026, Mailton Silva)"
+      },
+      {
+        "set": "📜 TWDA Archetypes · Multi-clan",
+        "name": "Weenie DEM — stealth bleed, 10 wins 2010–2025 (list: Army of Rats 2025, Gabriel Gomes de Oliveira)"
+      },
+      {
+        "set": "📜 TWDA Archetypes · Tzimisce",
+        "name": "Organized Bleed Resistance — combat wall, 10 wins 2024–2026 (list: Paulistão réunion 2026 2026, Filipe Bezerra)"
+      },
+      {
+        "set": "📜 TWDA Archetypes · Tremere antitribu",
+        "name": "Nephandus — masters / few actions, 10 wins 2010–2024 (list: Les anarchs ont pris Marseille 2023, Laurent Ribeyre)"
+      },
+      {
+        "set": "📜 TWDA Archetypes · Brujah",
+        "name": "Dmitra Calls the Shots — votes, 3 wins 2010–2022 (list: Origins - Forced Awakening 2022, Adam Hulse)"
+      }
+    ]
+  ]
+}

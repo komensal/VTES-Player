@@ -8,6 +8,8 @@
  *       the runner (a terminal of its own); it writes each decision to agent-io/request.md and waits.
  *       `--opponents <bench policy>` seats that policy (scripts/value/policies.ts) in the four other seats
  *       instead of plain Balanced, e.g. `--opponents value-search:<model>,replies=model`.
+ *       `--table-pool config/trial-tables-archetypes.json` deals FIXED tables of five decks (e.g. TWDA archetypes)
+ *       instead of the precons; use it with `--tables N`.
  *   npx tsx scripts/agent-trial.mts next
  *       prints the decision waiting for an answer (waits for one if there is none yet)
  *   npx tsx scripts/agent-trial.mts answer <number>
@@ -21,6 +23,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import path from "node:path";
 import type { LlmChatRequest, LlmChatResult } from "../src/ai/llm-types.ts";
 import { trialMain } from "./trial-cli.ts";
+import { setTrialTablePool } from "../src/ui/model-trial.ts";
 import { policyFromName } from "./value/policies.ts";
 
 const IO = path.resolve(process.cwd(), "agent-io");
@@ -149,6 +152,15 @@ async function main(argv: string[]): Promise<number> {
     const opponents = at >= 0 ? policyFromName(rest[at + 1] ?? "") : null;
     if (at >= 0) rest.splice(at, 2);
     if (opponents) console.log(`Opponents in the four other seats: ${opponents.name}`);
+    // `--table-pool <file>`: fixed tables of five decks ({ tables: [[{set, name} x5], ...] }) instead of the precons.
+    const tp = rest.indexOf("--table-pool");
+    if (tp >= 0) {
+      const file = rest[tp + 1] ?? "";
+      rest.splice(tp, 2);
+      const pool = JSON.parse(readFileSync(path.resolve(process.cwd(), file), "utf-8")) as { tables: Array<Array<{ set: string; name: string }>> };
+      setTrialTablePool(pool.tables);
+      console.log(`Fixed tables from ${file}: ${pool.tables.length}`);
+    }
     const code = await trialMain([...rest, "--parallel", "1", "--timeout", "3600"], {
       cwd: process.cwd(),
       out: (line) => { console.log(line); out.push(line); },
