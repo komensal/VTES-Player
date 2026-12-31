@@ -728,7 +728,7 @@ export function cardsTowardHandSize(state: GameState, seatId: SeatId): number {
 
 /** Hand size = 7 + statics from cards in play (p. 7). */
 export function handSizeOf(state: GameState, seatId: SeatId): number {
-  let size = 7 - (getSeat(state, seatId).handSizeUntilUnlock ?? 0);
+  let size = 7 - (getSeat(state, seatId).handSizeUntilUnlock ?? 0) + (getSeat(state, seatId).handSizeGained ?? 0);
   for (const p of getSeat(state, seatId).permanents) {
     size += p.statics.handSize ?? 0;
     // "+1 hand size for each counter on this card" (Visit from the
@@ -778,7 +778,10 @@ export function handSizeOf(state: GameState, seatId: SeatId): number {
   for (const m of getSeat(state, seatId).minions) {
     // A flat "+N hand size" printed on a vampire or its equipment (The
     // Capuchin, Shaal Fragment) — printed without "while ready".
-    for (const p of m.attached) size += p.statics.handSize ?? 0;
+    for (const p of m.attached) {
+      size += p.statics.handSize ?? 0;
+      if (p.statics.handSizePerOwnCounter) size += p.counters ?? 0;
+    }
     if (!isReady(m)) {
       // Printed without "while ready": the passive works in torpor too.
       for (const p of m.attached) {
@@ -1411,6 +1414,8 @@ function conditionHolds(
   if (c.bearerSect !== undefined && (bearer.kind !== "vampire" || bearer.sect !== c.bearerSect)) return false;
   if (c.bearerClan !== undefined && bearer.clan !== c.bearerClan) return false;
   if (c.whileMerged === true && bearer.merged !== true) return false;
+  if (c.inCombat === true && !state.frames.some((f) => f.kind === "combat" &&
+      (f.acting === bearer.id || f.opposing === bearer.id))) return false;
   if (needsAction && !announced) return false;
   if (announced) {
     const targetedSeats = actionTargetSeats(announced);

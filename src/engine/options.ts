@@ -21,6 +21,10 @@ export type WindowId =
   | "turn.unlock"
   | "turn.master"
   | "turn.minion"
+  /** Between two actions of another Methuselah's minion phase, offered to
+   *  the other seats only when one of their cards can be used
+   *  (docs/between-actions-design.md). */
+  | "turn.betweenActions"
   | "turn.influence"
   | "turn.discard"
   | "action.announce"

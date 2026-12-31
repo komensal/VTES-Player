@@ -2484,6 +2484,11 @@ export class VtesEngine implements EngineOps {
         else delete seat.handSizeUntilUnlock;
         break;
       }
+      case "HandSizeGained": {
+        const seat = getSeat(this.state, ev.seat);
+        seat.handSizeGained = (seat.handSizeGained ?? 0) + ev.amount;
+        break;
+      }
       case "UncontrolledBloodAdded":
         // From the blood bank — no pool change (Govern/Enchant superior).
         findUncontrolled(this.state, ev.seat, ev.minion).counters += ev.amount;
@@ -2840,6 +2845,7 @@ export class VtesEngine implements EngineOps {
       const tf = this.state.frames.find((f) => f.kind === "turn");
       if (tf && tf.kind === "turn" && tf.phase === "minion") {
         tf.minionActionsThisPhase = (tf.minionActionsThisPhase ?? 0) + 1;
+        tf.betweenDue = true;
       }
       // "The next X actions minions you control perform this turn get +1
       // stealth" (Veil the Legions superior) — one charge, spent here for
@@ -2886,6 +2892,34 @@ export class VtesEngine implements EngineOps {
       // ActionAnnounced event. The target and any block attempt stay put.
       const af = this.action();
       if (af && af.actionId === ev.actionId) af.acting = ev.to;
+    }
+  }
+
+  /** "Can be used between two actions during another Methuselah's turn"
+   *  [ANK 20210608]: once an action is over, ask each other seat that has
+   *  something to use before the next one is announced. A head with nothing
+   *  left is dropped here, so no empty decision is ever offered.
+   *  docs/between-actions-design.md */
+  private updateBetweenActions(tf: TurnFrame): void {
+    // An ousted active seat is skipped by preyOf, so the walk below would
+    // never come back round to it.
+    if (tf.phase !== "minion" || tf.networkQueue || getSeat(this.state, tf.seat).ousted) {
+      delete tf.betweenQueue;
+      delete tf.betweenDue;
+      return;
+    }
+    const usable = (s: SeatId): boolean => this.abilityOptionsFor(s, "turn.betweenActions").length > 0;
+    if (tf.betweenDue) {
+      delete tf.betweenDue;
+      const queue: SeatId[] = [];
+      for (let s = preyOf(this.state, tf.seat); s !== tf.seat; s = preyOf(this.state, s)) {
+        if (usable(s)) queue.push(s);
+      }
+      if (queue.length > 0) tf.betweenQueue = queue;
+    }
+    while (tf.betweenQueue && (tf.betweenQueue.length === 0 || !usable(tf.betweenQueue[0]!))) {
+      tf.betweenQueue.shift();
+      if (tf.betweenQueue.length === 0) delete tf.betweenQueue;
     }
   }
 
@@ -3032,6 +3066,20 @@ export class VtesEngine implements EngineOps {
   } {
     let amount = 0;
     let source: PermanentInPlay | null = null;
+    // A combatant's own "+N hand size while in combat" (Dancin' Dana ADV)
+    // is the same change of p. 7 with the other sign.
+    let ownSource: PermanentInPlay | null = null;
+    for (const id of [cf.acting, cf.opposing]) {
+      const m = findMinion(this.state, id);
+      if (!m || m.controller !== seatId) continue;
+      for (const p of m.attached) {
+        for (const c of p.statics.conditional ?? []) {
+          if (!c.inCombat || c.handSize === undefined || (c.whileMerged && m.merged !== true)) continue;
+          amount -= c.handSize;
+          ownSource ??= p;
+        }
+      }
+    }
     for (const [victimId, bearerId] of [
       [cf.acting, cf.opposing],
       [cf.opposing, cf.acting],
@@ -3048,8 +3096,8 @@ export class VtesEngine implements EngineOps {
     }
     return {
       amount,
-      cardName: source?.card.name ?? "Raptor",
-      cardId: source?.card.id ?? "raptor",
+      cardName: (source ?? ownSource)?.card.name ?? "Raptor",
+      cardId: (source ?? ownSource)?.card.id ?? "raptor",
     };
   }
 
@@ -3063,7 +3111,7 @@ export class VtesEngine implements EngineOps {
         const wanted = this.combatHandSizePenalty(cf, seatId);
         if (wanted.amount === previous) continue;
         const next = { ...(cf.handSizePenaltySync ?? {}) };
-        if (wanted.amount > 0) next[seatId] = wanted;
+        if (wanted.amount !== 0) next[seatId] = wanted;
         else delete next[seatId];
         cf.handSizePenaltySync = next;
         if (wanted.amount > previous) {
@@ -3080,6 +3128,9 @@ export class VtesEngine implements EngineOps {
   private expireCombatHandSizePenalties(cf: CombatFrame): void {
     for (const [seatId, synced] of Object.entries(cf.handSizePenaltySync ?? {})) {
       if (synced && synced.amount > 0) this.reconcileHandSize(seatId as SeatId);
+      else if (synced && synced.amount < 0) {
+        this.reconcileHandSizeDown(seatId as SeatId, synced.cardName, synced.cardId);
+      }
     }
   }
 
@@ -3218,6 +3269,8 @@ export class VtesEngine implements EngineOps {
       // Trophy: Diablerie stays in play through the blood hunt it prevents,
       // then burns when the whole successful diablerie action is complete.
       if (this.burnCompletedDiablerieTrophies()) continue;
+
+      if (top.kind === "turn") this.updateBetweenActions(top);
 
       // Revelation's post-bleed payment is only available after the
       // bleed's oust (including the Life Boon rescue window). In particular
@@ -18015,6 +18068,7 @@ export class VtesEngine implements EngineOps {
     // A cancelled combat is still the end of every "while in combat" hand
     // grant. Reconcile after the frame has gone, exactly as at CombatEnded.
     this.expireHandSizeBonus(cf.handSizeBonus);
+    this.expireCombatHandSizePenalties(cf);
     this.emit({ type: "CombatCancelled", acting: cf.acting, opposing: cf.opposing });
     const af = this.action();
     if (!af) return;
@@ -20226,6 +20280,13 @@ export class VtesEngine implements EngineOps {
           ...this.abilityOptionsFor(tf.seat, "turn.master"),
         ]);
       case "minion": {
+        const between = tf.betweenQueue?.[0];
+        if (between !== undefined) {
+          return this.dp(between, "turn.betweenActions", [
+            ...this.abilityOptionsFor(between, "turn.betweenActions"),
+            passOption("Decline"),
+          ]);
+        }
         const head = tf.networkQueue?.[0];
         if (head !== undefined) return this.dp(head, "turn.minion", this.networkOptions(tf, head));
         return this.dp(tf.seat, "turn.minion", this.minionPhaseOptions(tf));
@@ -23411,6 +23472,11 @@ export class VtesEngine implements EngineOps {
   }
 
   private applyTurnPass(tf: TurnFrame): void {
+    if (tf.betweenQueue) {
+      tf.betweenQueue.shift();
+      if (tf.betweenQueue.length === 0) delete tf.betweenQueue;
+      return;
+    }
     switch (tf.phase) {
       case "unlock": {
         // Mirror turnDecision: the turn's seat passes first; afterwards a

@@ -32956,6 +32956,11 @@ function addWave39(spec: CardSpec, handler: CardHandler): void {
         }
       }
     }
+    // Heidelberg: also between two actions of another turn [ANK 20210608].
+    if (p.lockShuffleGoods && ctx.window === "turn.betweenActions" && ctx.seat === controller &&
+        ctx.turnSeat !== controller && !entry.locked && goods(ctx.state, controller).length > 1) {
+      add("shuffle", "lock to move blood and cards between your vampires", { act: "shuffle" });
+    }
     if (!mine) return out;
     if (p.admonitions && !entry.locked) {
       const ready = getSeat(ctx.state, controller).minions.filter((m) => m.kind === "vampire" && isReady(m));

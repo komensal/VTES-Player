@@ -1048,6 +1048,8 @@ export interface ConditionalStatic {
   /** A [MERGED] clause: holds only while the bearer is a merged vampire
    *  (Advanced rules p. 38; Ferox ADV). docs/ash-heap-abilities-design.md §3 */
   whileMerged?: boolean;
+  /** "While Dancin' Dana is in combat": the bearer is a combatant. */
+  inCombat?: boolean;
   /** "The BEARER WITH AUSPEX [aus] gets +1 intercept" (Bowl of
    *  Convergence) — the first condition that is about the bearer rather
    *  than about the action. Read through `disciplinesOf`, never the
@@ -1798,6 +1800,9 @@ export interface PermanentStatics {
    *  (docs/crypt-wave-4.md §3). Every tag listed must be present. */
   bleedPerAttached?: { tags: string[]; amount: number };
   handSize?: number;
+  /** "+1 hand size for each research counter on her" (Nahir): the bearer's
+   *  own self-entry counters, read ready or not [ANK 20191218]. */
+  handSizePerOwnCounter?: boolean;
   /** "This vampire can burn this card to prevent N (non-aggravated)
    *  damage in combat" (Wall of Filth).
    *
@@ -3152,6 +3157,8 @@ export interface SeatState {
   /** "…hand size is one card smaller until his or her next unlock phase"
    *  (Babalawo Alafin). Cleared as this seat's unlock phase begins. */
   handSizeUntilUnlock?: number;
+  /** "+1 hand size until the end of the game" (Benjamin Rose's referendum). */
+  handSizeGained?: number;
   /** Which of those held replacements may instead take the played card back
    *  from the ash heap (Steely Tenacity) [LSJ 20100527]. */
   heldSelfRedraws?: { cardId: CardInstanceId; name: string }[];
@@ -3732,6 +3739,8 @@ export type GameEvent =
   | { type: "UncontrolledBloodAdded"; seat: SeatId; minion: MinionId; amount: number }
   | { type: "UncontrolledBloodRemoved"; seat: SeatId; minion: MinionId; amount: number }
   | { type: "HandSizeUntilUnlock"; seat: SeatId; delta: number }
+  /** A permanent hand size change for the rest of the game. */
+  | { type: "HandSizeGained"; seat: SeatId; amount: number }
   /** "Choose a vampire in your uncontrolled region" — the card in play now
    *  names that vampire, and the choice is recorded rather than re-derived
    *  (docs/uncontrolled-graduation-design.md §2). */
@@ -4079,6 +4088,11 @@ export interface TurnFrame {
    *  after this minion phase's own, in order. */
   networkQueue?: SeatId[];
   networkDone?: boolean;
+  /** An action was announced since the other seats were last asked
+   *  (docs/between-actions-design.md). */
+  betweenDue?: boolean;
+  /** The other seats still to be asked between two actions, in order. */
+  betweenQueue?: SeatId[];
   /** Enkil Cog: the minions whose locked Cog still lets them take ONE
    *  action in another Methuselah's minion phase. Dropped when that action
    *  resolves; an action canceled as played keeps it (LSJ 20081213-1). */

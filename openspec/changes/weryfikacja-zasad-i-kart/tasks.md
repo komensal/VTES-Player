@@ -2844,7 +2844,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6216.200188 Belle Equitone (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6217.200189 Benedict Giovanni, Agent (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6218.201524 Benedito, a Lanterna (G6) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6219.200190 Benjamin Rose (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6219.200190 Benjamin Rose (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6220.200191 Bernard, the Scourge (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6221.200192 Bertrand d'Anjou (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6222.200193 Beth Malcolm (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2972,7 +2972,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6344.200311 Dame Hollerton (G4) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6345.200312 Dan Murdock (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6346.200313 Dancin' Dana (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6347.200314 Dancin' Dana (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6347.200314 Dancin' Dana (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6348.200315 Dani (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6349.200316 Danielle Diron (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6350.200317 Danielle Diron (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3703,7 +3703,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7075.201027 Mustafa Rahman (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7076.201028 Myrna Goldman (G6) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7077.201029 Nadima (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7078.201030 Nahir (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7078.201030 Nahir (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7079.201031 Nahum Enosh (G6) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7080.201032 Nails (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7081.201033 Nakhthorheb (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3736,7 +3736,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 7108.201059 Nik (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7109.201060 Nikolaus Vermeulen (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7110.201705 Nikolaus Vermeulen (G6) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7111.201061 Nitidas (G6) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7111.201061 Nitidas (G6) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7112.201062 Nizzam al-Latif (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7113.201063 Nkechi (G4) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7114.201064 Nkule Galadima (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4896,7 +4896,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7691.100908|Heidelberg Castle, Germany — verify ruling against engine: "'Cannot be used before damage is inflicted after action resolution (eg. {100759|Force of Will}, {100492|Daring the Dawn}):"
 - [x] 7692.100908|Heidelberg Castle, Germany — verify ruling against engine: "'Cannot be used after a diablerie or an {100004|Abactor} resolution and before the Blood Hunt: the Blood Hunt is part"
 - [x] 7693.100908|Heidelberg Castle, Germany — verify ruling against engine: "'Can be used to move more blood than the target can hold: the excess goes to the blood bank. [ANK 20170804]'" ([ANK 20170804])
-- [ ] 7694.100908|Heidelberg Castle, Germany — verify ruling against engine: "Can be used between two actions during another Methuselah's turn. [ANK 20210608]" ([ANK 20210608])
+- [x] 7694.100908|Heidelberg Castle, Germany — verify ruling against engine: "Can be used between two actions during another Methuselah's turn. [ANK 20210608]" ([ANK 20210608])
 - [ ] 7695.100909|Helicopter — verify ruling against engine: "If directly put (and not equipped) on the vampire, it is not locked (eg. using {100038|Alastor}). [LSJ 20090415] [LSJ" ([LSJ 20090415])
 - [ ] 7696.100909|Helicopter — verify ruling against engine: "It comes locked if it is equipped, even in an non-standard fashion (eg. {101143|Magic of the Smith}). [LSJ 20100119]" ([LSJ 20100119])
 - [x] 7697.100910|Hell-for-Leather — verify ruling against engine: "'[cel] A limited additional strike can be played before or after. [LSJ 20001206] [ANK 20211124]'" ([cel], [LSJ 20001206], [ANK 20211124])
@@ -5951,7 +5951,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8746.200269|Chaundice — verify ruling against engine: "Can use her ability to prevent 4 damage on a single strike. [LSJ 20100708]" ([LSJ 20100708])
 - [x] 8747.200288|Conrad Adoula — verify ruling against engine: "Card with multiple types (eg. Reaction/Action Modifier) are considered of the type they are played as, not both. [PIB"
 - [ ] 8748.200297|Count Zaroff — verify ruling against engine: "His ability can be used more than once each turn. [RTR 20180511]" ([RTR 20180511])
-- [ ] 8749.200314|Dancin' Dana — verify ruling against engine: "'[MERGED] Is Anarch. If the base version was the one in play, it changes sect as it is merged. [ANK 20180524]'" ([MERGED], [ANK 20180524])
+- [x] 8749.200314|Dancin' Dana — verify ruling against engine: "'[MERGED] Is Anarch. If the base version was the one in play, it changes sect as it is merged. [ANK 20180524]'" ([MERGED], [ANK 20180524])
 - [ ] 8750.200319|Danylo — verify ruling against engine: "Cannot fetch equipments that are locations while in play (locquipments). [LSJ 20080114] [ANK 20221210]" ([LSJ 20080114], [ANK 20221210])
 - [ ] 8751.200320|Darius Styx — verify ruling against engine: "If the equipment cannot be legally placed on the vampire (e.g. a second vehicle or a second {101073|Laptop Computer}),"
 - [ ] 8752.200327|De Sade — verify ruling against engine: "His ability applies only to the first time a vampire casts hist votes, not if they change afterwards (eg. {101051|Kindred"
@@ -6111,8 +6111,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8906.201017|Muaziz, Archon of Ulugh Beg — verify ruling against engine: "Her ability does not apply to the {100202|Blood Hunt} card. [TOM 19960604]" ([TOM 19960604])
 - [ ] 8907.201021|Mukhtar Bey — verify ruling against engine: "He can play {102012|Trap} and it provides presses. [LSJ 20040521]" ([LSJ 20040521])
 - [x] 8908.201026|Mustafa, The Heir — verify ruling against engine: "If two Methuselahs want to use abilities to alter Mustafa's votes at the same time, whoever uses the ability first has"
-- [ ] 8909.201030|Nahir — verify ruling against engine: "The hand size is still +X if Nahir is in torpor. [ANK 20191218]" ([ANK 20191218])
-- [ ] 8910.201030|Nahir — verify ruling against engine: "Can use her ability multiple times during the same master phase if there are multiple master phase actions. [ANK 20191218]" ([ANK 20191218])
+- [x] 8909.201030|Nahir — verify ruling against engine: "The hand size is still +X if Nahir is in torpor. [ANK 20191218]" ([ANK 20191218])
+- [x] 8910.201030|Nahir — verify ruling against engine: "Can use her ability multiple times during the same master phase if there are multiple master phase actions. [ANK 20191218]" ([ANK 20191218])
 - [ ] 8911.201033|Nakhthorheb — verify ruling against engine: "If the block succeeds and the blocking minion gets a corruption counter (eg. {102104|Venenation}), Nakhthorheb is still"
 - [ ] 8912.201043|Neferu — verify ruling against engine: "Cannot use her ability to force an abstaining vampire to vote. [ANK 20190731]" ([ANK 20190731])
 - [x] 8913.201048|Nergal — verify ruling against engine: "If he plays a action he can only pay for with his ability, he has to use his ability when the action resolves (even if"

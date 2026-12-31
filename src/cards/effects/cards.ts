@@ -41723,7 +41723,7 @@ export const cryptSpecs: CardSpec[] = [
       // votes" — once per referendum [ANK 20220705, G00040].
       cryptPerm(200187, "Bela Kardoza (G4)", { boosts: [{ blood: 0, perExtra: true, gain: "votes", amount: 1 }] }),
       cryptPerm(200189, "Benedict Giovanni, Agent (G4)", {}), // fala 46 wierna (300) cryptPerm
-    flatCrypt(200190, "Benjamin Rose (G5)", { stealth: 1 }),// wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
+    flatCrypt(200190, "Benjamin Rose (G5)", {}), // referendum: benjaminRose handler
     flatCrypt(200191, "Bernard, the Scourge (G4)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
       flatCrypt(200192, "Bertrand d'Anjou (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
     flatCrypt(200193, "Beth Malcolm (G5)", { bleed: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
@@ -41815,7 +41815,7 @@ export const cryptSpecs: CardSpec[] = [
       flatCrypt(200310, "Damaskenos, Herald of Leandro (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200312, "Dan Murdock (G1)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200313, "Dancin' Dana (G1)", { strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-    flatCrypt(200314, "Dancin' Dana (G1 ADV)", {}),// wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+    condCrypt(200314, "Dancin' Dana (G1 ADV)", [{ handSize: 1, whileMerged: true, inCombat: true }]),
       cryptPerm(200316, "Danielle Diron (G3)", { unlockForced: [{ kind: "emptyGains", amount: 2 }] }),
       cryptPerm(200317, "Danielle Diron (G3 ADV)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200318, "Danny Larkshill (G2)", { conditional: [{strength: 1, inCombatWith: {kind: "vampire", younger: true}}] }), // fala 46 wierna (300) statics
@@ -42381,7 +42381,7 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(201026, "Mustafa, The Heir (G4)", { voteCoercion: { clan: "Toreador", blood: 1 } }),
     cryptPerm(201028, "Myrna Goldman (G6)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(201029, "Nadima (G3)", { intercept: 1 }), // fala 32 wierna (421)
-    flatCrypt(201030, "Nahir (G3)", { bleed: 1 }),// fala 32 wierna (421)
+    flatCrypt(201030, "Nahir (G3)", { bleed: 1, handSizePerOwnCounter: true }),
     cryptPerm(201031, "Nahum Enosh (G6)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(201032, "Nails (G4)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201033, "Nakhthorheb (G4)", { statics: { strength: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
@@ -52749,6 +52749,79 @@ const horatioBallard: CardHandler = {
   },
 };
 
+/** Benjamin Rose calls his own referendum for a permanent +1 hand size. */
+const benjaminRose: CardHandler = {
+  ...compileSpec(cryptSpecs.find(s => s.name === "Benjamin Rose (G5)")!),
+  actionOptions(entry, owner, ctx) {
+    if (ctx.window !== "turn.minion" || !owner.minion) return [];
+    const m = findMinion(ctx.state, owner.minion);
+    if (!m || m.controller !== ctx.seat || m.kind !== "vampire" || !canAct(m) ||
+        m.calledPoliticalThisTurn || auraBlocksPolitical(ctx.state, m) ||
+        entry.grantedActionUses?.some(u => u.minion === m.id && u.key === "benjaminHand")) return [];
+    return [{ id: `act:Benjamin Rose (G5):${entry.card.id}:hand`, kind: "useEntryAction",
+      label: `${m.name}: call a referendum for +1 hand size (+1 stealth)`,
+      source: entry.card.id, minion: m.id, params: {} }];
+  },
+  useActionOption(entry, _owner, choice, ops) {
+    ops.announceEntryAction(entry, choice.minion, {
+      effect: { key: "benjaminHand" }, political: true, stealth: 1,
+      referendumSource: { cardName: entry.card.name, cardInstanceId: entry.card.id, fromCardInPlay: true },
+    });
+  },
+  applyReferendum(frame, ops) {
+    ops.emit({ type: "HandSizeGained", seat: frame.caller, amount: 1 });
+    ops.drawUpToHandSize(frame.caller);
+  },
+};
+
+/** "Sabbat: You can lock Nitidas to get +1 hand size until the end of the
+ *  turn." Usable in torpor [LSJ 20011022]. */
+const nitidas: CardHandler = {
+  ...compileSpec(cryptSpecs.find(s => s.name === "Nitidas (G6)")!),
+  abilityOptions(entry, owner, ctx) {
+    const windows = ["turn.unlock", "turn.master", "turn.minion", "turn.influence", "turn.discard",
+      "action.announce", "action.effects", "action.afterResolution", "referendum.polling",
+      "referendum.afterResolution", "combat.beforeRange", "combat.range", "combat.beforeStrikes",
+      "combat.chooseStrike", "combat.press", "combat.endOfRound"];
+    if (!windows.includes(ctx.window) || !owner.minion) return [];
+    const m = findMinion(ctx.state, owner.minion);
+    if (!m || m.controller !== ctx.seat || m.locked) return [];
+    return [{ id: `ability:Nitidas (G6):${entry.card.id}:hand`, kind: "useAbility",
+      label: "Nitidas: lock for +1 hand size this turn", source: entry.card.id, params: { act: "hand" } }];
+  },
+  useAbility(entry, owner, choice, ops) {
+    if (choice.params["act"] !== "hand" || !owner.minion) return;
+    const seat = getMinion(ops.state, owner.minion).controller;
+    ops.emit({ type: "MinionLocked", minion: owner.minion });
+    ops.addHandSizeBonus({ seat, amount: 1, scope: "turn", cardName: entry.card.name, cardId: entry.card.id });
+  },
+};
+
+/** "If Nahir is ready, you can use a master phase action and burn 1 pool to
+ *  put 1 research counter on her." The hand size is the spec's static. */
+const nahir: CardHandler = {
+  ...compileSpec(cryptSpecs.find(s => s.name === "Nahir (G3)")!),
+  abilityOptions(entry, owner, ctx) {
+    const tf = ctx.state.frames[0];
+    if (ctx.window !== "turn.master" || !owner.minion || tf?.kind !== "turn" || tf.seat !== ctx.seat ||
+        tf.masterActionsLeft <= 0) return [];
+    const m = findMinion(ctx.state, owner.minion);
+    // Never oust yourself.
+    if (!m || m.controller !== ctx.seat || !isReady(m) || getSeat(ctx.state, ctx.seat).pool <= 1) return [];
+    return [{ id: `ability:Nahir (G3):${entry.card.id}:research`, kind: "useAbility",
+      label: "Nahir: master phase action, burn 1 pool for a research counter",
+      source: entry.card.id, params: { act: "research" } }];
+  },
+  useAbility(entry, owner, choice, ops) {
+    if (choice.params["act"] !== "research" || !owner.minion) return;
+    const seat = getMinion(ops.state, owner.minion).controller;
+    ops.spendMasterAction();
+    ops.emit({ type: "PoolBurned", seat, amount: 1 });
+    ops.addCounters(entry.card.id, 1);
+    ops.drawUpToHandSize(seat);
+  },
+};
+
 /** Mithras [G3]: cancel a younger vampire's reaction during his action. */
 const mithrasG3: CardHandler = {
   ...compileSpec(cryptSpecs.find(s => s.name === "Mithras (G3)")!),
@@ -60146,6 +60219,9 @@ export function buildHandlerRegistry(): HandlerRegistry {
     cedric,
     gustavBreidenstein,
     horatioBallard,
+    benjaminRose,
+    nitidas,
+    nahir,
     mithrasG3,
     flamingCandle,
     giantsBlood,

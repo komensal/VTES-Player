@@ -1036,3 +1036,15 @@ Decision: do it — no owner decision needed (library card that becomes a vampir
 Question: cards with `burn_option` in data/vtes-raw.json whose CardSpec had no `burnOption: true`.
 Decision: do it — no owner decision needed (touches many cards).
 Done: the icon is now read from the registry for all 51 cards (docs/burn-option-design.md §4, tests/cards/library-verify-wave-552.test.ts). Legacy and Shatter the Gate gained their printed requirements; their effects are still stubs under their own tasks.md items (as is Undying Thirst).
+
+### 7694.100908 100908 | Heidelberg Castle — use between actions on ANOTHER Methuselah's turn
+Question: "Can be used between two actions during another Methuselah's turn." [ANK 20210608] Today the ability is offered only in the controller's own turn phases.
+Checked: compile.ts `lockShuffleGoods` (`mine` requires ctx.turnSeat === controller); no window offers a non-active seat a decision between two actions in the minion phase. The other rulings are done (wave-553).
+Decision: do it — no owner decision needed (needs a new off-turn window between actions in the turn loop; it must not open during an action, and only for a seat that has something to use)
+
+### 6219.200190 + 6347.200314 + 7078.201030 + 7111.201061 | Benjamin Rose, Dancin' Dana (ADV), Nahir, Nitidas — printed abilities not built
+Question: Benjamin Rose: "Benjamin can call a referendum to give you +1 hand size until the end of the game as a +1 stealth political action" (spec has only an unprinted +1 stealth). Dancin' Dana ADV: "[MERGED] While Dancin' Dana is in combat, you get +1 hand size". Nahir: "If Nahir is ready, you can use a master phase action and burn 1 pool to put 1 research counter on her. You get +1 hand size for each research counter on her." Nitidas: "You can lock Nitidas to get +1 hand size until the end of the turn."
+Checked: found by wave-553: all four carried a flat `handSize: 1` that nothing read; removed there, nothing else changed.
+Decision: do it — no owner decision needed (four separate vampire abilities; printed text answers them)
+
+Resolved in v0.18.25 (wave-554): both entries built.

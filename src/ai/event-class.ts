@@ -72,6 +72,7 @@ const EFFECTS = [
   "VampireAbstained", "VotesChanged", "ReferendumCancelled", "MinionExpelled",
   "UncontrolledBloodAdded", "UncontrolledBloodRemoved", "UncontrolledChosen", "EquipmentMoved",
   "HandSizeUntilUnlock",
+  "HandSizeGained",
   "DisciplineGained", "VampireTransformed", "ClanChanged", "AllyEnteredPlay",
   "VampireTokenEnteredPlay", "MinionBurned", "MinionRemovedFromGame", "RetainerLifeBurned",
   "TreatedAsAlly", "AsAllyEnded",

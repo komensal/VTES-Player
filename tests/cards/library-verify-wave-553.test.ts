@@ -13,7 +13,7 @@
  * // RTR 20180719, ANK 20200207 (Kiss of Ra): the action ends at once —
  * // tests/cards/library-verify-wave-10.test.ts.
  * // ANK 20211112 (Anathema): same sentence as LSJ 20021122-2, asserted here.
- * // ANK 20210608 (Heidelberg, 7694): not implemented — queued in hard-cases.md.
+ * // ANK 20210608 (Heidelberg, 7694): tested in library-verify-wave-554.test.ts.
  */
 import { describe, expect, it } from "vitest";
 import type { GameState, MinionState } from "../../src/engine/index.ts";
