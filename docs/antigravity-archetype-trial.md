@@ -17,21 +17,27 @@ the live "learned" bot (value search with `models/value/search.json`, tree of 48
 runner plays the same ten deals with Balanced in all five seats (the reference); that takes a while and needs nothing
 from the agent.
 
+## Before you paste: start the runner yourself
+
+In your own PowerShell window (not in Antigravity), and leave that window open:
+
+```powershell
+cd C:\Users\piotr\VTES-Player
+```
+
+```powershell
+npx tsx scripts/agent-trial.mts run --models antigravity --tables 2 --seed 31 --dir trials-antigravity-archetypes --table-pool config/trial-tables-archetypes.json --opponents "value-search:models/value/search.json,replies=model,tree=48"
+```
+
+It first plays the ten reference games on its own. If it stops, run the same command again: it resumes.
+
 ## Instructions for the agent
 
 You are playing Vampire: The Eternal Struggle against four bots, in a project whose engine is still being verified.
 You have two jobs: play every game to WIN, and report anything the engine does that the cards or the rules do not
-allow.
+allow. The game runner is already running in another window; never start or stop it.
 
-1. In one terminal, start the runner (it keeps running; leave it alone):
-
-   ```powershell
-   npx tsx scripts/agent-trial.mts run --models antigravity --tables 2 --seed 31 --dir trials-antigravity-archetypes --table-pool config/trial-tables-archetypes.json --opponents "value-search:models/value/search.json,replies=model,tree=48"
-   ```
-
-   If it stops (a crash, a closed window), run the same command again: it resumes where it was.
-
-2. In a second terminal, play:
+1. Play:
 
    ```powershell
    npx tsx scripts/agent-trial.mts next
@@ -46,11 +52,11 @@ allow.
 
    answers with option number 3 and shows the next decision. Repeat until `agent-io/finished.txt` appears.
 
-3. Play like a strong tournament player with that deck: know what the deck wants to do (the deck name says its
+2. Play like a strong tournament player with that deck: know what the deck wants to do (the deck name says its
    style), manage pool, count your predator's bleed, block when it matters, do not waste cards. You see only what
    your seat may see; never open other files to look at hidden cards.
 
-4. **Report bugs as you go**, in `reports/antigravity-archetypes/notes.md` (create the folder), one entry per issue:
+3. **Report bugs as you go**, in `reports/antigravity-archetypes/notes.md` (create the folder), one entry per issue:
    - the game (table and seat) and the decision number shown by `next`;
    - the card(s) and their printed text (`npm run rules:lookup -- "card name"` prints the text and the rulings);
    - what the engine offered or did, and what the card/rules say should happen.
@@ -58,7 +64,7 @@ allow.
    meet its requirements), an option that should not be there, wrong blood/pool amounts, a step skipped.
    If you are not sure it is a bug, write it anyway and say you are not sure.
 
-5. After each game, add 3-5 lines to the same file: who won, which bot decisions looked bad and why.
+4. After each game, add 3-5 lines to the same file: who won, which bot decisions looked bad and why.
 
-6. Do NOT edit any code, config or test, do not commit, do not run other npm scripts. Only the three commands above
+5. Do NOT edit any code, config or test, do not commit, do not run other npm scripts. Only `next`, `answer`
    and `rules:lookup`.
