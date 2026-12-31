@@ -95,6 +95,8 @@ function fourSeatGame(seed: number): GameState {
     "Aggressive Corpse",
     "Freakish Conglomeration",
     "War Ghoul",
+    // docs/shadow-court-satyr-design.md
+    "Shadow Court Satyr",
     // Ally's own wave (docs/vozhd-allies-design.md).
     "The Vozhd of Sofia",
     "The Vozhd of Gravesend",

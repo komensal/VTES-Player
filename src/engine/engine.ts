@@ -7659,13 +7659,67 @@ export class VtesEngine implements EngineOps {
   /** Czy któraś strona walki ma w ręce kartę bojową, która mogłaby przyznać
    *  additional strike (p. 32). Służy do decisoji, czy otwierać okno grantu
    *  po pierwszej parze — gdy nikt nie ma takiej karty, okno jest zbędne. */
+  /** Shadow Court Satyr: `fn` with `id` read as a vampire holding the basic
+   *  level of `discipline` (none when null). Restored whatever `fn` does.
+   *  docs/shadow-court-satyr-design.md */
+  private asBorrowingVampire<T>(id: MinionId, discipline: string | null, fn: () => T): T {
+    const m = findMinion(this.state, id);
+    if (!m) return fn();
+    const { kind, disciplines, sect } = m;
+    m.kind = "vampire";
+    if (discipline !== null) m.disciplines = { ...disciplines, [discipline]: "basic" };
+    // An ally without a specified sect counts as independent [LSJ 20020503].
+    m.sect = sect ?? "independent";
+    try {
+      return fn();
+    } finally {
+      m.kind = kind;
+      m.disciplines = disciplines;
+      m.sect = sect;
+    }
+  }
+
+  /** The combat card lying on an ally that uses it "as a vampire": only in
+   *  its own combat [LSJ 20060502], once each combat, one Discipline picked
+   *  per use [LSJ 20021210-2] and carried on the option. */
+  private borrowedCombatOptions(entry: PermanentInPlay, holder: MinionId | null, ctx: PlayContext): LegalOption[] {
+    const cf = ctx.combat;
+    if (holder === null || entry.usedInLastCombat) return [];
+    // The `torpor` window follows the combat that sent the opponent there, and
+    // is still that combat for a card played on it (Decapitate).
+    const inItsTorporWindow = ctx.window === "torpor" &&
+      ctx.state.seats.some((s) => s.minions.some((m) => m.torporPending?.other === holder));
+    if (!inItsTorporWindow && (!cf || (cf.acting !== holder && cf.opposing !== holder))) return [];
+    const barred = this.state.frames[0]?.kind === "turn" ? (this.state.frames[0].barredNames ?? []) : [];
+    const out = new Map<string, LegalOption>();
+    for (const c of entry.stored ?? []) {
+      const handler = this.registry[c.name];
+      if (!handler?.isCombatCard || handler.commitsDiablerie || barred.includes(c.name)) continue;
+      for (const d of [null, ...(handler.requiresDisciplines?.(null) ?? [])]) {
+        const offered: LegalOption[] = this.asBorrowingVampire(holder, d, (): LegalOption[] => handler.options(c, ctx));
+        for (const o of offered) {
+          if (o.kind !== "playCard" || o.minion !== holder || out.has(o.id)) continue;
+          if (this.bannedInCombat(holder, c.name)) continue;
+          if (cf?.barredDisciplines?.minion === holder && d !== null && cf.barredDisciplines.disciplines.includes(d)) continue;
+          out.set(o.id, { ...o, params: { ...o.params, borrow: d ?? "-" } });
+        }
+      }
+    }
+    return [...out.values()];
+  }
+
   private anyCanGrantAdditionalStrikes(cf: CombatFrame): boolean {
     for (const seatId of [cf.actingSeat, cf.opposingSeat]) {
       // A card IN PLAY grants them too; looking at hands alone left the
       // window shut unless somebody happened to hold a granting card.
       if (this.abilityOptionsFor(seatId, "combat.grantAdditionalStrikes").length > 0) return true;
       const seat = getSeat(this.state, seatId);
-      for (const card of seat.hand) {
+      // A combat card lying on a combatant counts too (Shadow Court Satyr).
+      const lying = this.allEntries()
+        .filter((e) => e.owner.seat === seatId && (e.owner.minion === cf.acting || e.owner.minion === cf.opposing) &&
+          this.registry[e.entry.card.name]?.storePlay?.asVampire === true)
+        .flatMap((e) => e.entry.stored ?? []);
+      for (const card of [...seat.hand, ...lying]) {
         const h = this.registry[card.name];
         if (!h || !h.isCombatCard) continue;
         for (const mode of ["basic", "superior"] as const) {
@@ -7909,6 +7963,17 @@ export class VtesEngine implements EngineOps {
   }
 
   private afterPlayedCardFiled(cp: CardPlayFrame): void {
+    // Shadow Court Satyr "uses" the card: it goes back onto him. A card that
+    // went anywhere but the ash heap has been moved, and stays where it went
+    // [LSJ 20010716].
+    if (cp.returnToStore !== undefined && !cp.removeAfterPlay) {
+      const held = this.allEntries().some((e) => e.entry.card.id === cp.returnToStore);
+      if (held && (getSeat(this.state, cp.seat).ashHeap ?? []).some((c) => c.id === cp.card.id)) {
+        this.emit({ type: "CardStored", seat: cp.seat, holder: cp.returnToStore, cardId: cp.card.id,
+          name: cp.card.name, from: "ashHeap", faceUp: true });
+      }
+      return;
+    }
     if (cp.removeAfterPlay) {
       // Only a card that was burned (filed) is removed; one that entered
       // play is not "burned" yet.
@@ -9958,6 +10023,8 @@ export class VtesEngine implements EngineOps {
       return amount > 0 ? { amount, mayDecline, declineOnlyIfUncommitted } : null;
     };
     const openingBearerTax = { acting: bearerTax("acting"), opposing: bearerTax("opposing") };
+    // A new combat: the cards lying on minions are usable again.
+    for (const { entry } of this.allEntries()) delete entry.usedInLastCombat;
     this.state.frames.push({
       kind: "combat",
       eitherCredits: { acting: eitherPerCombat(acting), opposing: eitherPerCombat(opposing) },
@@ -20466,7 +20533,8 @@ export class VtesEngine implements EngineOps {
       combat: this.combatFrame(),
       pendingCard: (() => {
         const top = this.top();
-        return top && top.kind === "cardPlay" ? top : null;
+        // An uncancelable play is nothing any cancel effect may see.
+        return top && top.kind === "cardPlay" && !top.uncancelable ? top : null;
       })(),
       referendum: this.referendumFrame(),
       registry: this.registry,
@@ -21563,7 +21631,7 @@ export class VtesEngine implements EngineOps {
       combat: this.combatFrame(),
       pendingCard: (() => {
         const top = this.top();
-        return top && top.kind === "cardPlay" ? top : null;
+        return top && top.kind === "cardPlay" && !top.uncancelable ? top : null;
       })(),
       pendingDamage: window === "combat.damageResolution"
         ? (this.combatFrame()?.pendingDamage[0] ?? null)
@@ -21715,6 +21783,12 @@ export class VtesEngine implements EngineOps {
       const sp = this.registry[entry.card.name]?.storePlay;
       if (!sp || (entry.stored ?? []).length === 0) continue;
       if (owner.seat !== seat) continue;
+      if (sp.asVampire) {
+        // Every window a combat card is played in ("torpor" and the
+        // as-played window included): the helper asks for his combat.
+        options.push(...this.borrowedCombatOptions(entry, owner.minion, ctx));
+        continue;
+      }
       // "THIS Gangrel can play these cards": a store on a bearer that has
       // somehow lost it offers nothing rather than offering it to the table.
       if (sp.bearerOnly && owner.minion === null) continue;
@@ -25702,6 +25776,10 @@ export class VtesEngine implements EngineOps {
       if (pile.some((c) => c.id === option.card)) store = { stored: pile } as unknown as PermanentInPlay;
     }
     if (idx < 0 && !store) throw new Error(`card not in hand: ${option.card}`);
+    // "Once each combat … use the ability of that card" (Shadow Court Satyr):
+    // spent by the play, and the card goes back once it is filed.
+    const borrowFrom = store?.card && this.registry[store.card.name]?.storePlay?.asVampire ? store.card.id : undefined;
+    if (borrowFrom !== undefined) store!.usedInLastCombat = true;
     const [card] =
       store === null
         ? seat.hand.splice(idx, 1)
@@ -25996,7 +26074,7 @@ export class VtesEngine implements EngineOps {
     // HAND ("draw a replacement card", p. 8), and this card never left one.
     // Veil of Darkness reveals "before drawing to replace", so it is read
     // before the replacement is scheduled.
-    const veil = this.veilOfDarkness(option);
+    const veil = borrowFrom !== undefined ? { cancel: false, burn: false } : this.veilOfDarkness(option);
     // Botched Move: a combat card requiring a Discipline, played while the
     // OPPOSING controller holds a card that reveals "before drawing to
     // replace" — keep the replacement back until the window closes.
@@ -26117,6 +26195,7 @@ export class VtesEngine implements EngineOps {
           option.params["variant"],
         ) ?? [],
       canceled: false,
+      ...(borrowFrom !== undefined ? { uncancelable: true, returnToStore: borrowFrom } : {}),
       cycle: newCycle(order),
     };
     this.state.frames.push(frame);

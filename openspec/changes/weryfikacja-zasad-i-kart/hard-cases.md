@@ -170,11 +170,6 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 
 ## Decided — do next
 
-### 3.1737 101737 + 8293-8298 | Shadow Court Satyr — the card-on-the-ally ability is unbuilt (found v0.18.29)
-Question: "When the Satyr enters play, you can put a combat card from your hand on him. Once each combat, the Satyr can use the ability of that card as if played from your hand. If the card requires a vampire (e.g., costs blood or requires a Discipline), he can use it as a vampire with the basic level of 1 of the Discipline(s) (if any)."
-Checked: the spec is a vanilla ally (only the changeling tag, added v0.18.29); no test; rulings 8293.101737 to 8298.101737 all open.
-Decision: do it — no owner decision needed (a new "play a card lying on a minion" mechanic)
-
 ## Resolved
 
 Moved to `hard-cases-resolved.md` — append finished entries there.

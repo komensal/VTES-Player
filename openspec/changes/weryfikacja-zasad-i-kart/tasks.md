@@ -1772,7 +1772,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1734 101734 Shade (Retainer)
 - [x] 3.1735 101735 Shadow Body (Combat)
 - [x] 3.1736 101736 Shadow Boxing (Action Modifier/Combat)
-- [ ] 3.1737 101737 Shadow Court Satyr (Ally)
+- [x] 3.1737 101737 Shadow Court Satyr (Ally)
 - [x] 3.1738 101738 Shadow Feint (Combat)
 - [ ] 3.1739 101739 Shadow of Taint (Action)
 - [ ] 3.1740 101740 Shadow of the Beast (Action)
@@ -5495,12 +5495,12 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8290.101733|Shackles of Enkidu — verify ruling against engine: "Are still considered as an equipment after they are "activated". [LSJ 20100527]" ([LSJ 20100527])
 - [x] 8291.101736|Shadow Boxing — verify ruling against engine: "'[OBF][POT][ACTION MODIFIER] Cannot be used by a Slave that entered combat instead of the acting minion. [ANK 20200114]'" ([OBF], [POT], [ACTION MODIFIER], [ANK 20200114])
 - [x] 8292.101736|Shadow Boxing — verify ruling against engine: "'[OBF][POT][ACTION MODIFIER] Is used after combat effectively ends and can be order against other cards and effects played" ([OBF], [POT], [ACTION MODIFIER])
-- [ ] 8293.101737|Shadow Court Satyr — verify ruling against engine: "Can choose to use any single discipline effect of a split discipline card, each time he uses it. [LSJ 20021210-2]" ([LSJ 20021210-2])
-- [ ] 8294.101737|Shadow Court Satyr — verify ruling against engine: "Can only use the combat card when he is in combat. [LSJ 20060502]" ([LSJ 20060502])
-- [ ] 8295.101737|Shadow Court Satyr — verify ruling against engine: "If the card combat card is moved, the Satyr cannot use it as if played from your hand anymore, even if it was moved on"
-- [ ] 8296.101737|Shadow Court Satyr — verify ruling against engine: "The card on him cannot be canceled as it is played when he plays it as if from your hand (eg. {100545|Direct Intervention}),"
-- [ ] 8297.101737|Shadow Court Satyr — verify ruling against engine: "The card put on him is not into play. [ANK 20190629]" ([ANK 20190629])
-- [ ] 8298.101737|Shadow Court Satyr — verify ruling against engine: "'He can play any card "as a vampire" even if it does not require a discipline (eg. {101945|Taste of Vitae}). REVERSAL"
+- [x] 8293.101737|Shadow Court Satyr — verify ruling against engine: "Can choose to use any single discipline effect of a split discipline card, each time he uses it. [LSJ 20021210-2]" ([LSJ 20021210-2])
+- [x] 8294.101737|Shadow Court Satyr — verify ruling against engine: "Can only use the combat card when he is in combat. [LSJ 20060502]" ([LSJ 20060502])
+- [x] 8295.101737|Shadow Court Satyr — verify ruling against engine: "If the card combat card is moved, the Satyr cannot use it as if played from your hand anymore, even if it was moved on"
+- [x] 8296.101737|Shadow Court Satyr — verify ruling against engine: "The card on him cannot be canceled as it is played when he plays it as if from your hand (eg. {100545|Direct Intervention}),"
+- [x] 8297.101737|Shadow Court Satyr — verify ruling against engine: "The card put on him is not into play. [ANK 20190629]" ([ANK 20190629])
+- [x] 8298.101737|Shadow Court Satyr — verify ruling against engine: "'He can play any card "as a vampire" even if it does not require a discipline (eg. {101945|Taste of Vitae}). REVERSAL"
 - [x] 8299.101738|Shadow Feint — verify ruling against engine: "'[CEL][OBF] Does not prevent the opponent from dodging, the dodge just has no effect. [LSJ 20030902-2] [LSJ 20060808-1]'" ([CEL], [OBF], [LSJ 20030902-2], [LSJ 20060808-1])
 - [ ] 8300.101741|Shadow of the Wolf — verify ruling against engine: "The +1 damage only applies to the additional strike. [LSJ 19970331]" ([LSJ 19970331])
 - [ ] 8301.101746|Shadow Twin — verify ruling against engine: "'[OBT] has no additional effect on a retainer. [LSJ 20010503]'" ([OBT], [LSJ 20010503])

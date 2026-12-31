@@ -5781,7 +5781,7 @@ export interface CardSpec {
        *  hand-picked window. `bearer` is "THIS Gangrel / THIS Follower of
        *  Set can play these cards", a store that only its own bearer may
        *  draw on. docs/store-plays-design.md §2 */
-      playableFrom?: { clan?: string; bearer?: boolean; inscription?: boolean };
+      playableFrom?: { clan?: string; bearer?: boolean; inscription?: boolean; asVampire?: boolean };
       /** "During your master phase, you may EXCHANGE a card in your hand
        *  for the card on this Storage Annex" — a one-for-one swap, so the
        *  store never grows and never empties. */

@@ -26158,14 +26158,23 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Shadow Court Satyr [101737] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Shadow Court Satyr [101737] — docs/shadow-court-satyr-design.md
     krcgId: 101737,
     name: "Shadow Court Satyr",
     cardType: "ally",
     ally: { life: 3, strength: 1, bleed: 1 },
     bloodCost: 0,
     poolCost: 3,
-    permanent: { where: "bearer", statics: {}, tags: ["changeling"] },
+    permanent: {
+      where: "bearer",
+      statics: {},
+      tags: ["changeling"],
+      store: {
+        faceUp: true,
+        fillOnEntry: { from: "hand", count: 1, cardTypes: ["combat"] },
+        playableFrom: { bearer: true, asVampire: true },
+      },
+    },
     usable: [],
     modes: [
       { level: "basic", discipline: null, effects: [] }

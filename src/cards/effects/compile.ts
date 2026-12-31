@@ -20225,6 +20225,9 @@ export function compileSpec(printed: CardSpec): CardHandler {
     if (mode === null) return [...new Set(spec.modes.flatMap(modeDisciplines))];
     return modeDisciplines(modeOf(spec, mode, variant));
   };
+  if (spec.modes.some((m) => m.effects.some((e) => e.kind === "amaranthInsteadOfTorpor"))) {
+    handler.commitsDiablerie = true;
+  }
   // "Cards requiring 1 or more Disciplines AT THE SUPERIOR LEVEL" (The
   // Slow Withering) — the level half of the same question, asked of the
   // chosen mode. docs/gehenna-taxes-design.md §2
@@ -22224,6 +22227,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
         ...(st.burnWhenEmpty === true ? { burnWhenEmpty: true } : {}),
         ...(st.removeFromGameWhenBurned === true ? { removeFromGame: true, removeWhenBurned: true } : {}),
         ...(st.playableFrom.inscription === true ? { inscription: true } : {}),
+        ...(st.playableFrom.asVampire === true ? { asVampire: true } : {}),
       };
     }
     // The store's search and its draw redirect are two ChoiceFrames on

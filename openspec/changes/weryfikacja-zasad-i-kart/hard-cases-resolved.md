@@ -1052,3 +1052,7 @@ Resolved in v0.18.25 (wave-554): both entries built.
 ### 3.1826 101826 | Song of Pan — the whole card was unbuilt (DONE v0.18.29)
 Built: Kiasyd action, seat card with the ally/Kiasyd bleed aura, actor unlock, discard-phase burn and damage; docs/song-of-pan-arika-design.md; library-verify-wave-558.
 Decision: do it — no owner decision needed
+
+### 3.1737 101737 + 8293-8298 | Shadow Court Satyr (DONE v0.18.30)
+Built: combat card put on him on entry, used once each combat as a vampire, uncancelable; docs/shadow-court-satyr-design.md; library-verify-wave-559.
+Decision: do it — no owner decision needed

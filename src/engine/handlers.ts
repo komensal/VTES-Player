@@ -2435,7 +2435,14 @@ export interface CardHandler {
      *  ability at the holder's level, free, ignoring its Blood Sorcery
      *  requirement. docs/inscription-design.md §3 */
     inscription?: boolean;
+    /** Shadow Court Satyr: the holder uses a stored COMBAT card once each
+     *  combat, "as a vampire" with one Discipline; the card stays on it.
+     *  docs/shadow-court-satyr-design.md */
+    asVampire?: boolean;
   };
+  /** The card commits diablerie (Amaranth) — barred to an ally playing it
+   *  "as a vampire" [RTR 19970630]. */
+  commitsDiablerie?: boolean;
   /** Mode-aware entry payload for retainers/equipment whose printed
    *  versions differ (Raven Spy [ani]/[ANI] life) — the mode chosen at
    *  announcement fixes which version enters play (p. 22). Falls back to

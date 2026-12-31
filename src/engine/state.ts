@@ -2907,6 +2907,10 @@ export interface PermanentInPlay {
    *  declining an optional offer does not spend the turn's use. Optional:
    *  undefined reads as false, leaving existing fixtures untouched. */
   usedThisTurn?: boolean;
+  /** "Once each combat" for the card lying on a Shadow Court Satyr: kept on
+   *  the entry, not the combat frame, because the `torpor` window opens
+   *  after the frame has gone. Cleared when a combat starts. */
+  usedInLastCombat?: boolean;
   /** "Once each game …" latch (Qadir al-Asmai). Never cleared. */
   usedThisGame?: boolean;
   /** Absimiliard's Army: turnNumber of this seat's one ghoul creation per
@@ -7276,6 +7280,13 @@ export interface CardPlayFrame {
    *  cancelled with the card and the card is replaced normally
    *  [LSJ 20080630]. docs/out-of-turn-cancels-design.md §5 */
   heldReplacement?: HeldReplacement;
+  /** "The card on him cannot be canceled" (Shadow Court Satyr): cancel
+   *  effects see no pending card. A cancel the card itself prints
+   *  (`payToCancel`) is unaffected. */
+  uncancelable?: boolean;
+  /** The card lies on this card in play and goes back there once filed
+   *  (Shadow Court Satyr). */
+  returnToStore?: CardInstanceId;
   /** KRCG abbreviations of the Disciplines this card's chosen mode
    *  requires, denormalized when the frame is pushed so a
    *  cancel-as-played effect can filter by them ("cancel a combat card
