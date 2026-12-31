@@ -1019,3 +1019,11 @@ Decision: do it — no owner decision needed (specs print far less than the card
 ### 101921 | Sword of the Righteous — the spec is a different card (DONE v0.18.13)
 Built: before-range `meleeWeaponRider` (docs/weapon-rider-design.md); tests in library-verify-wave-543.
 Decision: do it — no owner decision needed (per-weapon combat-long damage and aggravation rider)
+
+### 3.2064 102067 Undue Influence — only +1 stealth built (DONE v0.18.19)
+Built: Anarch requirement, uncontrolled target, [chi]/[pre]/[qui] and the move to ready (docs/undue-influence-design.md); tests in library-verify-wave-548.
+Decision: do it — no owner decision needed (three uncontrolled-region effects in one card)
+
+### 3.1255 101255 Muricia's Call — only +1 stealth built (DONE v0.18.19)
+Built: library search for an Animalism retainer, combo versions, extra life, end-of-turn unlock; tests in library-verify-wave-548.
+Decision: do it — no owner decision needed (new search filter and two new riders)

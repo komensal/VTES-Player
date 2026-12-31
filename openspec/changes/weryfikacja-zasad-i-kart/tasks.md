@@ -1290,7 +1290,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1252 101252 Mummy's Tongue (Equipment)
 - [x] 3.1253 101253 Mundane (Master)
 - [x] 3.1254 101254 Murder of Crows (Retainer)
-- [ ] 3.1255 101255 Muricia's Call (Action)
+- [x] 3.1255 101255 Muricia's Call (Action)
 - [x] 3.1256 101256 Murmur of the False Will (Action Modifier/Reaction)
 - [ ] 3.1257 101257 Muse of Flame (Action)
 - [ ] 3.1258 101258 Mustajib (Action)
@@ -2099,7 +2099,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2061 102064 Under the Skin (Action Modifier)
 - [x] 3.2062 102065 Underbridge Stray (Ally)
 - [x] 3.2063 102066 Underworld Hunting Ground (Master)
-- [ ] 3.2064 102067 Undue Influence (Action)
+- [x] 3.2064 102067 Undue Influence (Action)
 - [ ] 3.2065 102068 Undying Tenacity (Combat)
 - [ ] 3.2066 102069 Undying Thirst (Reaction)
 - [x] 3.2067 102070 Unexpected Coalition (Action Modifier/Reaction)
@@ -4737,8 +4737,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7532.100687|Faceless Night — verify ruling against engine: "'[OBF] A minion attempting to block before it is played cannot back out. [LSJ 20081202]'" ([OBF], [LSJ 20081202])
 - [x] 7533.100687|Faceless Night — verify ruling against engine: "'[OBF] A minion that has attempted to block but failed before it was played is not affected. [ANK 20190509] [LSJ 20020101]'" ([OBF], [ANK 20190509], [LSJ 20020101])
 - [x] 7534.100687|Faceless Night — verify ruling against engine: "'[OBF] The aspirant blocker is locked at resolution. He can play {100518|Deflection} before that, and even attempt to" ([OBF])
-- [ ] 7535.100694|Falcon's Eye — verify ruling against engine: "'[SPI] Only affects the rule restricting who gets to block an action. The vampire must still meet all other requirements" ([SPI])
-- [ ] 7536.100694|Falcon's Eye — verify ruling against engine: "'[SPI] Only applies to one block attempt. If the action later continues as if unblocked (eg.{100771|Form of Mist}), another" ([SPI])
+- [x] 7535.100694|Falcon's Eye — verify ruling against engine: "'[SPI] Only affects the rule restricting who gets to block an action. The vampire must still meet all other requirements" ([SPI])
+- [x] 7536.100694|Falcon's Eye — verify ruling against engine: "'[SPI] Only applies to one block attempt. If the action later continues as if unblocked (eg.{100771|Form of Mist}), another" ([SPI])
 - [ ] 7537.100695|Fall of the Camarilla — verify ruling against engine: "Cards that change a vampire's sect to Camarilla can still be played, but he becomes Independent until the Fall is removed"
 - [ ] 7538.100695|Fall of the Camarilla — verify ruling against engine: "Is a temporary effect that overrides the underlying sect. The most recent override takes precedence, but if a more recent"
 - [ ] 7539.100695|Fall of the Camarilla — verify ruling against engine: "Vampires with a Camarilla title lose the benefit from it until they becomre Camarilla again. They immediately yield the"
@@ -5330,8 +5330,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8125.101507|Psyche! — verify ruling against engine: "'[CEL] Can be played before of after effects that are played "at the end of combat". [LSJ 20021113] [ANK 20191219] [ANK" ([CEL], [LSJ 20021113], [ANK 20191219])
 - [x] 8126.101507|Psyche! — verify ruling against engine: "'[CEL] Cards that are only replaced after combat (eg. {101131|Lucky Blow}) are replaced before the new combat. [LSJ 20001122]'" ([CEL], [LSJ 20001122])
 - [x] 8127.101507|Psyche! — verify ruling against engine: "'[CEL] The new combat is still part of the current action: that action can be continued (eg. {100771|Form of Mist}, {101222|Mirror" ([CEL])
-- [ ] 8128.101511|Psychomachia — verify ruling against engine: "The blocker is not locked. [LSJ 20030902-1]" ([LSJ 20030902-1])
-- [ ] 8129.101511|Psychomachia — verify ruling against engine: "'[pre]: The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [RTR 20020501] [LSJ 20070709]'" ([pre], [RTR 20020501], [LSJ 20070709])
+- [x] 8128.101511|Psychomachia — verify ruling against engine: "The blocker is not locked. [LSJ 20030902-1]" ([LSJ 20030902-1])
+- [x] 8129.101511|Psychomachia — verify ruling against engine: "'[pre]: The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [RTR 20020501] [LSJ 20070709]'" ([pre], [RTR 20020501], [LSJ 20070709])
 - [x] 8130.101513|Public Trust — verify ruling against engine: "'[PRE] The target uncontrolled vampire is chosen upon declaration. [ANK 20240706]'" ([PRE], [ANK 20240706])
 - [ ] 8131.101514|Public Vilification — verify ruling against engine: "If the target has less than 3 blood when referendum passes, the Methuselah calling the referendum chooses how to distribute"
 - [x] 8132.101515|Pulled Fangs — verify ruling against engine: "Counts up damage successfully inflicted during the round by the minions, retainers and environmental damage do not count."
@@ -5724,7 +5724,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8519.102060|Undead Persistence — verify ruling against engine: "'[for] If an effect causes a new combat to occur at the end of combat, then the "go to torpor" effect will be delayed" ([for])
 - [x] 8520.102063|Under Siege — verify ruling against engine: "Can be used for intercept even if the vampire is already unlocked. [PIB 20150216]" ([PIB 20150216])
 - [x] 8521.102065|Underbridge Stray — verify ruling against engine: "He can burn 1 life to give a minion you control a press the turn he is recruited. [ANK 20180517]" ([ANK 20180517])
-- [ ] 8522.102067|Undue Influence — verify ruling against engine: "Cannot be played with no vampire in the uncontrolled region. [LSJ 20060623]" ([LSJ 20060623])
+- [x] 8522.102067|Undue Influence — verify ruling against engine: "Cannot be played with no vampire in the uncontrolled region. [LSJ 20060623]" ([LSJ 20060623])
 - [ ] 8523.102069|Undying Thirst — verify ruling against engine: "If the vampire is empty, he must either hunt or diablerize, this is a mandatory action. [LSJ 20081213-2]" ([LSJ 20081213-2])
 - [ ] 8524.102069|Undying Thirst — verify ruling against engine: "Has no effect on a vampire that cannot commit diablerie (eg. because of {100943|Humanitas}). [LSJ 20050324-2]" ([LSJ 20050324-2])
 - [x] 8525.102072|Unholy Penance — verify ruling against engine: "'[PRE] The additional effect takes place after the end of combat. [RTR 19970630]'" ([PRE], [RTR 19970630])

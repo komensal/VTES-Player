@@ -35182,16 +35182,19 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Undue Influence [102067] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Undue Influence [102067]: "+1 stealth action. Requires an Anarch.
+    // Choose a vampire in your uncontrolled region." Without one the card
+    // cannot be played [LSJ 20060623]. docs/undue-influence-design.md
     krcgId: 102067,
     name: "Undue Influence",
     cardType: "action",
     bloodCost: 0,
+    requiresSect: ["anarch"],
     usable: [],
     modes: [
-      { level: "basic", discipline: "chi", effects: [{ kind: "actionStealth", amount: 1 }] },
-      { level: "basic", discipline: "pre", effects: [{ kind: "actionStealth", amount: 1 }] },
-      { level: "basic", discipline: "qui", effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "chi", variant: "chi", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "uncontrolledSiphonToChosen", amount: 1 }] },
+      { level: "basic", discipline: "pre", variant: "pre", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionBleed", bonus: 0 }, { kind: "bloodOnBleedSuccess", amount: 1, scope: "uncontrolled", youngerOnly: false, anyVampire: true }] },
+      { level: "basic", discipline: "qui", variant: "qui", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "addUncontrolledBlood", amount: 1, youngerOnly: false, graduate: true }] }
     ],
   },
   {
@@ -37806,15 +37809,18 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Muricia's Call [101255] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Muricia's Call [101255]: "+1 stealth employ retainer action." A search
+    // of the LIBRARY for a retainer requiring Animalism; [ani][spi] adds a
+    // life, [ANI][SPI] also unlocks the actor at the end of the turn.
     krcgId: 101255,
     name: "Muricia's Call",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "ani", effects: [{ kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "spi", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "ani", variant: "ani", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "searchHandOrLibraryPlay", types: ["retainer"], libraryOnly: true, requiresDiscipline: "ani" }] },
+      { level: "basic", discipline: { all: ["ani", "spi"] }, variant: "anispi", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "searchHandOrLibraryPlay", types: ["retainer"], libraryOnly: true, requiresDiscipline: "ani", extraLife: 1 }] },
+      { level: "superior", discipline: { all: ["ani", "spi"] }, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "searchHandOrLibraryPlay", types: ["retainer"], libraryOnly: true, requiresDiscipline: "ani", extraLife: 1 }, { kind: "actionUnlockSelf", when: "endOfTurn" }] }
     ],
   },
   {

@@ -195,6 +195,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   moveCircleEquipment: "search",
   reviveAshVampire: "search",
   addUncontrolledBlood: "bloodGain",
+  uncontrolledSiphonToChosen: "bloodGain",
   uncontrolledSweep: "bloodGain",
   searchCryptToUncontrolled: "search",
   searchNamedCard: "search",

@@ -915,7 +915,16 @@ export type EffectPrimitive =
        *  (Brutal Influence [POT]): X rides in the `lockX` param (fixed at
        *  announcement, p. 25); the locks happen as the effect resolves and
        *  the blood moved is the number actually locked. `amount` is ignored. */
-      fromLockedX?: string }
+      fromLockedX?: string;
+      /** "If the amount of blood equals or exceeds their capacity, move them
+       *  to your ready region" (Undue Influence [qui]); also lets a full
+       *  vampire be chosen. docs/undue-influence-design.md */
+      graduate?: boolean }
+  /** "Ⓓ Move 1 blood from a crypt card in any uncontrolled region to the
+   *  chosen vampire" (Undue Influence [chi]): the chosen vampire, the source
+   *  card and its Methuselah are all named at announcement; directed only
+   *  when the source belongs to another Methuselah (p. 25). */
+  | { kind: "uncontrolledSiphonToChosen"; amount: number }
   /** "When the action is announced, this vampire may lock X <name> on him or
    *  her to get an additional +X bleed" (Brutal Influence [pot]): one option
    *  per X the actor can lock, X riding as `lockX`; the locks are paid at
@@ -2724,7 +2733,13 @@ export type EffectPrimitive =
    *  retainer and employ it (requirements and cost apply as normal)"
    *  (Children of Stone). Raised at RESOLUTION (p. 48), never announced;
    *  "find nothing" is always legal. docs/children-of-stone-design.md */
-  | { kind: "searchHandOrLibraryPlay"; types: PlayCostCardType[]; tags?: string[]; reduceCost?: number }
+  | { kind: "searchHandOrLibraryPlay"; types: PlayCostCardType[]; tags?: string[]; reduceCost?: number;
+      /** "Search your library" only — no hand (Muricia's Call). */
+      libraryOnly?: boolean;
+      /** "…a retainer that requires <Discipline>" (KRCG abbreviation). */
+      requiresDiscipline?: string;
+      /** "…and the retainer has an additional life." */
+      extraLife?: number }
   /** "This round, this vampire gets 1 optional maneuver, only usable to
    *  get to close range" (Angel's Gift). */
   | { kind: "roundCloseManeuver" }
@@ -4376,6 +4391,10 @@ export type EffectPrimitive =
       /** Where the target vampire may be. */
       scope: "uncontrolled" | "anywhere";
       youngerOnly: boolean;
+      /** "Choose a vampire in your uncontrolled region" — the card names one
+       *  whatever its capacity, so a full one may be chosen (Undue
+       *  Influence). docs/undue-influence-design.md */
+      anyVampire?: boolean;
     };
 
 /**

@@ -1817,40 +1817,42 @@ function handOrLibraryPlayChoice(
 } {
   const bearerOf = (frame: ChoiceFrame, state: GameState) => findMinion(state, frame.params["minion"] ?? "");
   const reduceOf = (frame: ChoiceFrame): number => Number(frame.params["reduce"] ?? 0);
-  const matches = (c: CardInstance, registry: HandlerRegistry, state: GameState, seatId: SeatId, bearer: MinionState, reduce: number): DisciplineLevel | null | undefined => {
+  /** The printed versions this bearer can bring into play and pay for. */
+  const matches = (c: CardInstance, registry: HandlerRegistry, state: GameState, seatId: SeatId, bearer: MinionState, reduce: number): (DisciplineLevel | null)[] => {
     const h = registry[c.name];
-    if (!h) return undefined;
+    if (!h) return [];
     const types = h.costTypes?.(null, undefined) ?? [];
-    if (!eff.types.some((t) => types.includes(t))) return undefined;
+    if (!eff.types.some((t) => types.includes(t))) return [];
     const tags = h.permanentTags ?? [];
-    if ((eff.tags ?? []).some((t) => !tags.includes(t))) return undefined;
-    if (h.isRetainer && cannotBeEquipped(bearer, "retainer")) return undefined;
-    if (h.isUnique && seatControlsCopy(state, seatId, c.name)) return undefined;
-    if (bearer.attached.some((p) => p.statics.cannotPlayAnyCard === true || (p.statics.cannotPlayCardTypes ?? []).some((t) => types.includes(t)))) return undefined;
-    const mode = (h.modesPlayableBy?.(bearer) ?? [])[0];
-    if (mode === undefined) return undefined;
-    const fullCost = playCostFor(
-      state,
-      {
-        name: h.name,
-        bloodCost: h.bloodCost,
-        poolCost: h.poolCost ?? 0,
-        types,
-        requires: h.requiresDisciplines?.(mode, undefined) ?? [],
-        requiresClans: h.requiresClans?.() ?? [],
-        tags,
-        outsideAction: true,
-        ...(h.requiresSuperiorDiscipline?.(mode, undefined) ? { requiresSuperior: true } : {}),
-      },
-      bearer,
-      null,
-      null,
-      bearer.id,
-      seatId,
-    );
-    const cost = reduce ? reducedPrice(fullCost, reduce) : fullCost;
-    if (bearer.blood < cost.blood || getSeat(state, seatId).pool <= cost.pool) return undefined;
-    return mode;
+    if ((eff.tags ?? []).some((t) => !tags.includes(t))) return [];
+    // "A retainer that requires Animalism" — the card's printed requirement.
+    if (eff.requiresDiscipline !== undefined && !(h.requiresDisciplines?.(null, undefined) ?? []).includes(eff.requiresDiscipline)) return [];
+    if (h.isRetainer && cannotBeEquipped(bearer, "retainer")) return [];
+    if (h.isUnique && seatControlsCopy(state, seatId, c.name)) return [];
+    if (bearer.attached.some((p) => p.statics.cannotPlayAnyCard === true || (p.statics.cannotPlayCardTypes ?? []).some((t) => types.includes(t)))) return [];
+    return (h.modesPlayableBy?.(bearer) ?? []).filter((mode) => {
+      const fullCost = playCostFor(
+        state,
+        {
+          name: h.name,
+          bloodCost: h.bloodCost,
+          poolCost: h.poolCost ?? 0,
+          types,
+          requires: h.requiresDisciplines?.(mode, undefined) ?? [],
+          requiresClans: h.requiresClans?.() ?? [],
+          tags,
+          outsideAction: true,
+          ...(h.requiresSuperiorDiscipline?.(mode, undefined) ? { requiresSuperior: true } : {}),
+        },
+        bearer,
+        null,
+        null,
+        bearer.id,
+        seatId,
+      );
+      const cost = reduce ? reducedPrice(fullCost, reduce) : fullCost;
+      return bearer.blood >= cost.blood && getSeat(state, seatId).pool > cost.pool;
+    });
   };
   return {
     options: (frame, state, registry) => {
@@ -1859,14 +1861,20 @@ function handOrLibraryPlayChoice(
       const out: LegalOption[] = [];
       if (bearer) {
         for (const [zone, pile] of [["hand", seat.hand], ["library", seat.library]] as const) {
+          if (zone === "hand" && eff.libraryOnly) continue;
           for (const c of pile) {
-            if (matches(c, registry, state, frame.seat, bearer, reduceOf(frame)) === undefined) continue;
-            out.push({
-              id: `choice:${spec.name}:${frame.cardId}:${frame.key}:${c.id}`,
-              kind: "answerChoice",
-              label: `Employ ${c.name} (from ${zone})`,
-              params: { pick: c.id, zone },
-            });
+            // The vampire picks the version by their own Disciplines
+            // [LSJ 20080803]: one option per version they can use.
+            const modes = matches(c, registry, state, frame.seat, bearer, reduceOf(frame));
+            for (const mode of modes) {
+              const many = modes.length > 1;
+              out.push({
+                id: `choice:${spec.name}:${frame.cardId}:${frame.key}:${c.id}${many ? `:${mode}` : ""}`,
+                kind: "answerChoice",
+                label: `Employ ${c.name}${many ? ` (${mode})` : ""} (from ${zone})`,
+                params: { pick: c.id, zone, level: mode ?? "" },
+              });
+            }
           }
         }
       }
@@ -1885,7 +1893,8 @@ function handOrLibraryPlayChoice(
         const seat = getSeat(ops.state, frame.seat);
         const zone = seat.hand.some((c) => c.id === pick) ? "hand" : "library";
         const card = (zone === "hand" ? seat.hand : seat.library).find((c) => c.id === pick);
-        const mode = card ? matches(card, ops.registry, ops.state, frame.seat, bearer, reduceOf(frame)) : undefined;
+        const playable = card ? matches(card, ops.registry, ops.state, frame.seat, bearer, reduceOf(frame)) : [];
+        const mode = playable.find((l) => (l ?? "") === choice.params["level"]);
         if (card && mode !== undefined) {
           ops.playCardFromHand({
             cardId: pick,
@@ -1896,6 +1905,11 @@ function handOrLibraryPlayChoice(
             asAction: true,
             ...(reduceOf(frame) ? { reduceCost: reduceOf(frame) } : {}),
           });
+          // "…and the retainer has an additional life."
+          const extra = Number(frame.params["extraLife"] ?? 0);
+          if (extra > 0 && findMinion(ops.state, bearer.id)?.attached.some((p) => p.card.id === pick && p.life !== undefined)) {
+            ops.emit({ type: "RetainerLifeGained", cardId: pick, amount: extra });
+          }
         }
       }
       // "(shuffle afterward)" — found or not.
@@ -3126,12 +3140,12 @@ function enumerateActionTargets(
       if (e.sect !== undefined && u.card.sect !== e.sect) continue;
       if (e.discipline !== undefined && u.card.disciplines[e.discipline] === undefined) continue;
       if (e.blackHand && u.card.blackHand !== true) continue;
-      if (!uncontrolledCanTakeCounters(u)) continue;
+      if (e.graduate ? u.card.kind !== "vampire" : !uncontrolledCanTakeCounters(u)) continue;
       if (younger(capacityOf(u.card), e.youngerOnly)) targets.push(u.card.id);
     }
   } else if (e.kind === "bloodOnBleedSuccess") {
     for (const u of seat.uncontrolled) {
-      if (!uncontrolledCanTakeCounters(u)) continue;
+      if (e.anyVampire ? u.card.kind !== "vampire" : !uncontrolledCanTakeCounters(u)) continue;
       if (younger(capacityOf(u.card), e.youngerOnly)) targets.push(u.card.id);
     }
     if (e.scope === "anywhere") {
@@ -3896,6 +3910,25 @@ function compileActionCard(spec: CardSpec): CardHandler {
               seen.add(r.seat);
               push(mode, { seat: r.seat });
             }
+          } else if (mode.effects.some((e) => e.kind === "uncontrolledSiphonToChosen")) {
+            // Undue Influence [chi]: the chosen vampire (own region) and the
+            // crypt card the blood comes from (any region) are both named at
+            // announcement. A source with no blood has nothing to move.
+            for (const to of seat.uncontrolled) {
+              if (to.card.kind !== "vampire") continue;
+              for (const s of ctx.state.seats) {
+                if (s.ousted) continue;
+                for (const from of s.uncontrolled) {
+                  if (from.card.id === to.card.id || from.counters < 1) continue;
+                  push(mode, { target: to.card.id, from: from.card.id, fromSeat: s.id });
+                }
+              }
+            }
+          } else if (
+            mode.effects.some((e) => e.kind === "searchHandOrLibraryPlay" && e.libraryOnly) &&
+            cannotBeEquipped(m, "retainer")
+          ) {
+            continue;
           } else if (mode.effects.some((e) => e.kind === "actionYieldContester")) {
             // "Choose a Methuselah who is contesting a vampire with you": the
             // Methuselah and the contested vampire (the rival's copy) are
@@ -4234,6 +4267,12 @@ function compileActionCard(spec: CardSpec): CardHandler {
         }
         if (e.kind === "rushRiders") {
           addRiders(e);
+        }
+        if (e.kind === "uncontrolledSiphonToChosen") {
+          // Ⓓ only when the source is another Methuselah's (p. 25).
+          const from = play.params["fromSeat"];
+          if (!from) throw new Error(`${spec.name}: no source`);
+          if (from !== play.seat) params.targetSeat = from;
         }
         if (e.kind === "giveWithAshAction") {
           // Directed at the Methuselah it is given to (Ⓓ, p. 25).
@@ -4777,12 +4816,37 @@ function compileActionCard(spec: CardSpec): CardHandler {
               amount = locked.length;
               if (amount <= 0) break;
             }
+            // The chosen card may have left the region since announcement.
+            const chosenCard = () =>
+              getSeat(ops.state, af.actingSeat).uncontrolled.find((u) => u.card.id === target);
+            if (!chosenCard()) break;
             ops.emit({
               type: "UncontrolledBloodAdded",
               seat: af.actingSeat,
               minion: target,
               amount,
             });
+            // "If the amount of blood equals or exceeds their capacity, move
+            // them to your ready region" (Undue Influence).
+            if (e.graduate) {
+              const now = chosenCard();
+              if (now && now.counters >= capacityOf(now.card)) ops.moveUncontrolledToReady(af.actingSeat, target);
+            }
+            break;
+          }
+          case "uncontrolledSiphonToChosen": {
+            // Re-derive both cards: either may have left its region since.
+            const fromSeat = af.card?.params["fromSeat"];
+            const fromId = af.card?.params["from"];
+            const toId = af.card?.params["target"];
+            if (!fromSeat || !fromId || !toId) throw new Error(`${spec.name}: no source or target`);
+            const from = getSeat(ops.state, fromSeat).uncontrolled.find((u) => u.card.id === fromId);
+            const to = getSeat(ops.state, af.actingSeat).uncontrolled.find((u) => u.card.id === toId);
+            const amount = Math.min(e.amount, from?.counters ?? 0);
+            if (from && to && amount > 0) {
+              ops.emit({ type: "UncontrolledBloodRemoved", seat: fromSeat, minion: fromId, amount });
+              ops.emit({ type: "UncontrolledBloodAdded", seat: af.actingSeat, minion: toId, amount });
+            }
             break;
           }
           case "uncontrolledSweep": {
@@ -4937,7 +5001,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
               key: "searchHandOrLibraryPlay",
               // The [VIS] version differs only in its discount, which the
               // shared choice cannot read off the spec's first mode.
-              params: { minion: af.acting, reduce: String(e.reduceCost ?? 0) },
+              params: { minion: af.acting, reduce: String(e.reduceCost ?? 0), extraLife: String(e.extraLife ?? 0) },
               optional: false,
             });
             break;
@@ -6168,7 +6232,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
             );
             if (controlled) {
               ops.emit({ type: "BloodGained", minion: target, amount: e.amount });
-            } else {
+            } else if (getSeat(ops.state, af.actingSeat).uncontrolled.some((u) => u.card.id === target)) {
               ops.emit({
                 type: "UncontrolledBloodAdded",
                 seat: af.actingSeat,
@@ -33941,7 +34005,10 @@ function addPhaseActs(
       // after this hook: it is still an equip action [TOM 19960130]. A
       // granted equip action (Vast Wealth) has no `af.card` at all.
       const did = (after.includes("equip") && (grantedEquip || !!attached?.tags.includes("equipment") || isEquipActionCard(playedHandler, af?.card?.params["variant"]))) ||
-        (after.includes("employ") && !!attached?.tags.includes("retainer")) ||
+        // A search that employs (Muricia's Call) attaches ANOTHER card, yet
+        // is an employ action [G00132, TOM 19960130].
+        (after.includes("employ") && (!!attached?.tags.includes("retainer") ||
+          !!(af?.card && playedHandler?.extraActionTypes?.(af.card.mode, af.card.params["variant"]).includes("retainer")))) ||
         (after.includes("recruit") && played !== undefined && findMinion(ops.state, played)?.kind === "ally");
       if (did) ops.oweUnlockAtNextDiscardPhase(bearer.id);
     };
