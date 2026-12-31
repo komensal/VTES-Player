@@ -1259,6 +1259,9 @@ export interface PermanentStatics {
   /** Hidden Pathways: the controller's minions get this much stealth on
    *  non-bleed actions directed at the controller's prey. */
   preyDirectedStealth?: number;
+  /** "While <the bearer> is ready, your minions get +N stealth on equip
+   *  actions" (Roderick). */
+  minionsEquipStealth?: number;
   /** National Guard Support: "minions get -1 stealth on directed actions". */
   directedStealthAll?: number;
   /** Legacy of Pander: each non-titled vampire of the clan gets votes;
@@ -1271,6 +1274,8 @@ export interface PermanentStatics {
   /** "This vampire is now <clan>" while the card sits on them. */
   becomesClan?: string;
   becomesSterile?: boolean;
+  /** "Contracts cannot be placed on <this minion>" (Iliana). */
+  noContracts?: boolean;
   bahari?: boolean;
   /** "+1 level of Potence, +1 level of Fortitude" (Proxy Kissed). */
   disciplineBoosts?: string[];

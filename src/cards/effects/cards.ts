@@ -19,6 +19,7 @@ import {
   meetsRequirements,
   paymentSplits,
   parseAlloc,
+  refusesContracts,
   seatControlsCopy,
   vulnerableGrant,
 } from "./compile.ts";
@@ -32610,15 +32611,29 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Nose of the Hound [101296] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // "+1 stealth action. [aus] Ⓓ Enter combat with a ready locked minion
+    // controlled by another Methuselah. This acting minion gets an optional
+    // maneuver in that combat. [spi] As [aus] above, with an additional
+    // optional maneuver. [SPI] As [spi] above, but enter combat with any
+    // ready minion controlled by another Methuselah." [G00078]
     krcgId: 101296,
     name: "Nose of the Hound",
     cardType: "action",
     bloodCost: 0,
+    multiDiscipline: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: "spi", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "actionStealth", amount: 1 }] },
-      { level: "basic", discipline: "aus", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "aus", effects: [] },
+      { level: "basic", discipline: "spi", effects: [{ kind: "rushRiders", maneuver: 1 }] },
+      { level: "superior", discipline: "spi", effects: [{ kind: "rushRiders", anyReady: true }] },
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "actionEnterCombat", targets: "minion", lockedOnly: true, othersOnly: true, riders: { maneuver: 1 } },
+        ],
+      },
     ],
   },
   {
@@ -39389,15 +39404,38 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Vulture's Buffet [102135] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // "+1 stealth action. If this hunt is successful, unlock this vampire.
+    // [obf] Remove a minion or retainer in any Methuselah's ash heap from the
+    // game to hunt. [spi] As [obf] above, but at +1 hunt. [SPI] As [spi]
+    // above, and you gain 1 pool." A hunt [ANK 20200421], once per turn per
+    // minion [G00064], undirected [LSJ 20010627].
     krcgId: 102135,
     name: "Vulture's Buffet",
     cardType: "action",
     bloodCost: 0,
+    requiresVampire: true,
+    huntAction: true,
+    multiDiscipline: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: "spi", effects: [{ kind: "actionStealth", amount: 1 }] },
-      { level: "basic", discipline: "obf", effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "obf", effects: [] },
+      { level: "basic", discipline: "spi", effects: [{ kind: "ashHuntRider", huntBonus: 1 }] },
+      { level: "superior", discipline: "spi", effects: [{ kind: "ashHuntRider", pool: 1 }] },
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "actionRemoveFromAshHeap",
+            whose: "any",
+            count: 1,
+            cardTypes: ["ally", "retainer"],
+            minionCards: true,
+            hunt: { amount: 1, unlockOnSuccess: true },
+          },
+        ],
+      },
     ],
   },
   {
@@ -41666,7 +41704,8 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200124, "Appius Claudius Corvus (G5)", { stealth: 1 }), // fala 46 wierna (300) dobrane
     flatCrypt(200125, "Appolonius (G1)", { bleed: 1, pressPerCombat: 1 }), // fala 46 wierna (300) dobrane
     flatCrypt(200126, "Appolonius (G1 ADV)", { bleed: 1 }), // fala 46 wierna (300) statics
-    flatCrypt(200127, "The Arcadian (G5)", { bleed: 1, stealth: 1 }), // fala 46 wierna (300) dobrane
+    // "The Arcadian can bleed with +1 bleed as a +1 stealth Ⓓ action that costs 1 blood."
+  cryptPerm(200127, "The Arcadian (G5)", { bleedGrant: { who: { scope: "bearer" }, cost: { blood: 1 }, bonus: 1, stealth: 1 } }),
         cryptPerm(200128, "Ardan Lane (G3)", { requiresReady: true }), // fala 46 wierna (300) cryptPerm
         flatCrypt(200129, "Aredhel (G4)", {}), // fala 46 wierna (300) dobrane vanilla
     cryptPerm(200130, "Aren, Priest of Eshu (G4)", { statics: { conditional: [{stealth: 1, actionCardTypes: ["politicalAction"]}] } }), // fala 46 wierna (300) cryptPerm Gehenna
@@ -42067,7 +42106,8 @@ export const cryptSpecs: CardSpec[] = [
       cryptPerm(200620, "Idalia, Prophet of Guadalajara (G2)", { unlockAfterSuccess: ["equip"] }),
     flatCrypt(200624, "Ignazio Giovanni (G3)", { strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     condCrypt(200625, "Igo the Hungry (G1)", [{ stealth: -1, actionKinds: ["hunt"] }]),
-      flatCrypt(200626, "Iliana (G2)", {}), // fala 47 wierna (300) vanilla
+      // "Contracts cannot be placed on Iliana."
+  flatCrypt(200626, "Iliana (G2)", { noContracts: true }),
       flatCrypt(200628, "Ilse (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200629, "Ilyana Ravidovich (G3)", { intercept: 1 }), // fala 46 wierna (300) statics
       flatCrypt(200630, "Imanna (G6)", { votesWhenCalling: { amount: 1 } }),
@@ -42532,7 +42572,8 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201190, "Rigby, Crusade Vanguard (G2)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201191, "Righteous Endeavor (G5)", { intercept: 1, strength: 1 }), // fala 47 wierna (300) statics
     cryptPerm(201194, "Rocia (G4)", { statics: { conditional: [{intercept: 1, actingMinion: {kind: "vampire", clans: ["Tremere", "Tremere antitribu"]}}], pressPerCombat: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    flatCrypt(201195, "Roderick Phillips March (G4)", { stealth: 1 }), // fala 32 wierna (421)
+    // "While Roderick is ready, your minions get an additional +1 stealth on equip actions."
+  flatCrypt(201195, "Roderick Phillips March (G4)", { minionsEquipStealth: 1 }),
     flatCrypt(201196, "Rodolfo (G3)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201198, "Roger Farnsworth (G3)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201203, "Rosa Hernández (G4)", { statics: { conditional: [{stealth: 1, actionCardTypes: ["retainer"]}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
@@ -54839,6 +54880,7 @@ const priorityContract: CardHandler = {
       // "…a minion controlled by your prey" — the Assamite must be READY,
       // the minion it goes on need not be (a torpid one is a minion).
       for (const t of prey.minions) {
+        if (refusesContracts(t)) continue;
         options.push({
           id: `play:Priority Contract:-:-:${a.id}:${t.id}:${card.id}`,
           kind: "playCard",

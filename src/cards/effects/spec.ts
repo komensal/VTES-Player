@@ -1442,6 +1442,9 @@ export type EffectPrimitive =
       press?: number;
       strength?: number;
       noCombatEndsFirstRound?: boolean;
+      /** "As above, but enter combat with ANY READY minion" (Nose of the
+       *  Hound superior): waives the rush's `lockedOnly`. */
+      anyReady?: boolean;
     }
   // Combat-card primitives; each implies the combat window it lives in.
   | {
@@ -2959,7 +2962,17 @@ export type EffectPrimitive =
        *  the ally's printed starting life, which is what `capacityOf`
        *  returns for an ally. docs/ledger-closeout.md §4 */
       addAllyLife?: { amount: number; tag: string };
+      /** "Remove a MINION or retainer" — crypt cards in the ash heap (burned
+       *  vampires, imbued) count as well as the `cardTypes` listed. */
+      minionCards?: boolean;
+      /** "…to hunt" (Vulture's Buffet): the removal pays for a hunt of this
+       *  size; `unlockOnSuccess` is "If this hunt is successful, unlock this
+       *  vampire". `ashHuntRider` effects add to it. */
+      hunt?: { amount: number; unlockOnSuccess?: boolean };
     }
+  /** Rides `actionRemoveFromAshHeap.hunt`: "at +N hunt" / "and you gain N
+   *  pool". Applied only when the removal was paid. */
+  | { kind: "ashHuntRider"; huntBonus?: number; pool?: number }
   /** "During your minion phase, this vampire can lock this card to
    *  unlock" (Rutor's Hand) — an ability of the attached card. */
   | { kind: "lockCardToUnlockBearer";

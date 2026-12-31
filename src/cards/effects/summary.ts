@@ -512,6 +512,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   // VTES and was worth nothing to the policy.
   actionOnPermanent: "deny",
   actionRemoveFromAshHeap: "deny",
+  ashHuntRider: "bloodGain",
   actionStun: "deny",
   variableBloodX: null,
   searchCostXOnVampire: "search",

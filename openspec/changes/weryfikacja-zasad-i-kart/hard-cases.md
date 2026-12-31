@@ -170,6 +170,11 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 
 ## Decided — do next
 
+### 3.1826 101826 | Song of Pan — the whole card is unbuilt (found v0.18.28)
+Question: "+1 stealth action. Unique. Unlock this acting Kiasyd and put this card in play. All Kiasyd and changeling allies get +1 bleed. During your discard phase, burn this card and inflict 1 unpreventable damage on each Kiasyd or changeling ally you control who did not successfully bleed this turn."
+Checked: the spec (cards.ts, krcgId 101826) is a wrong stub: a limited +1 bleed, "prevent 2" and +1 stealth; no requiresClan (Kiasyd), no put-in-play, unlock, ally bleed or discard-phase clause. No tests, no rulings. Missing: all of it, plus which allies count as "changeling" and a per-minion "successfully bled this turn" read.
+Decision: do it — no owner decision needed (a new card-in-play with a discard-phase effect; too big to add to the v0.18.28 batch)
+
 ## Resolved
 
 Moved to `hard-cases-resolved.md` — append finished entries there.

@@ -1763,6 +1763,15 @@ export function currentStealth(state: GameState, actionId: ActionId): number {
       // action (docs/conditional-statics-design.md §3).
       stealth += conditionalStatic(state, actionId, acting, "stealth");
       stealth += auraBonus(state, acting, "stealth");
+      // An equip action is either an equipment card or moving equipment
+      // between your own minions.
+      if (announced.cardTypes?.includes("equipment") ||
+          state.frames.some((f) => f.kind === "action" && f.actionId === actionId && f.equipMove)) {
+        for (const m of getSeat(state, acting.controller).minions) {
+          if (!isReady(m)) continue;
+          for (const p of m.attached) stealth += p.statics.minionsEquipStealth ?? 0;
+        }
+      }
       // "Assamites get +1 stealth when bleeding" (The Khabar: Community).
       if (announced.actionKind === "bleed") {
         stealth += auraBonus(state, acting, "bleedStealth");

@@ -2662,13 +2662,13 @@ function ashHeapPicks(
     // Every card that names a COUNT means library cards ("remove 7 cards
     // in your prey's ash heap"); a burnt vampire sits in the heap too and
     // is not one (docs/ledger-closeout.md §9).
-    const heap = (s.ashHeap ?? []).filter((c) => !c.crypt);
+    const heap = (s.ashHeap ?? []).filter((c) => !c.crypt || e.minionCards);
     if (e.cardTypes) {
       for (const c of heap) {
         // The printed type of a card sitting in an ash heap — the query
         // built for the play-cost wave, asked of a card we do not hold.
         const types = ctx.registry[c.name]?.costTypes?.(null) ?? [];
-        if (!e.cardTypes.some((t) => types.includes(t))) continue;
+        if (!c.crypt && !e.cardTypes.some((t) => types.includes(t))) continue;
         for (const p of payoffs) out.push({ heap: s.id, card: c.id, payoff: p });
         for (const r of lifeRecipients) {
           out.push({ heap: s.id, card: c.id, payoff: "life", recipient: r });
@@ -3835,7 +3835,12 @@ function compileActionCard(spec: CardSpec): CardHandler {
           ) as Extract<EffectPrimitive, { kind: "actionRemoveFromAshHeap" }> | undefined;
           if (rider && rider.kind === "actionEnterCombat") {
             // Rush target fixed at announcement (p. 25).
-            for (const t of enumerateRushTargets(ctx.state, m, rider)) {
+            const anyReady = mode.effects.some((e) => e.kind === "rushRiders" && e.anyReady);
+            const contract = spec.permanent?.tags?.includes("contract") === true &&
+              mode.effects.some((e) => e.kind === "attachSelf" && e.onRushTarget);
+            for (const t of enumerateRushTargets(ctx.state, m, anyReady ? { ...rider, lockedOnly: false } : rider)) {
+              // "Contracts cannot be placed on <name>" (Iliana).
+              if (contract && refusesContracts(getMinion(ctx.state, t))) continue;
               // Big Game: a Red List target carries the optional maneuver OR
               // press, one option each, chosen now (p. 25). Any other target
               // gets the plain rush.
@@ -4332,7 +4337,9 @@ function compileActionCard(spec: CardSpec): CardHandler {
           }
           // "…with a LOCKED minion" is a gate at announcement AND at
           // resolution; the target can unlock in between.
-          if (e.lockedOnly) params.requiresLockedTarget = true;
+          if (e.lockedOnly && !mode.effects.some((x) => x.kind === "rushRiders" && x.anyReady)) {
+            params.requiresLockedTarget = true;
+          }
           if (e.lockedOrMaxBlood !== undefined) params.lockedOrMaxBlood = e.lockedOrMaxBlood;
           // "…and LOCK a vampire" (Deep Song superior) — on success, and
           // consistent with the inversion below: an acting minion is
@@ -4944,6 +4951,8 @@ function compileActionCard(spec: CardSpec): CardHandler {
             ops.emit({ type: "BloodGained", minion: af.acting, amount: e.amount });
             break;
           }
+          case "ashHuntRider":
+            break; // read by `actionRemoveFromAshHeap`
           case "actionHunt":
             if (af.actionKind === "hunt") ops.payHunt(af, e.amount);
             break;
@@ -6068,7 +6077,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
             if (!heapSeat) throw new Error(`${spec.name}: no ash heap chosen`);
             // Library cards only, matching what was enumerated: a burnt
             // vampire is in the heap and is not one of "N cards".
-            const heap = (getSeat(ops.state, heapSeat).ashHeap ?? []).filter((c) => !c.crypt);
+            const heap = (getSeat(ops.state, heapSeat).ashHeap ?? []).filter((c) => !c.crypt || e.minionCards);
             const one = af.card?.params["card"];
             const chosenCount = !one && e.count > 1 && !e.cardTypes && af.card !== undefined;
             if (one) {
@@ -6108,6 +6117,22 @@ function compileActionCard(spec: CardSpec): CardHandler {
               if (af.actionKind === "hunt") ops.payHunt(af, amount);
               else ops.emit({ type: "BloodGained", minion: actor.id, amount });
             };
+            if (e.hunt && actor) {
+              let bonus = 0;
+              let pool = 0;
+              for (const r of mode.effects) {
+                if (r.kind !== "ashHuntRider") continue;
+                bonus += r.huntBonus ?? 0;
+                pool += r.pool ?? 0;
+              }
+              ops.payHunt(af, e.hunt.amount + bonus);
+              if (e.hunt.unlockOnSuccess && af.huntSucceeded && !af.noUnlock) {
+                ops.emit({ type: "MinionUnlocked", minion: actor.id });
+              }
+              if (pool > 0 && !(af.poolBarredAtBleed && getSeat(ops.state, af.actingSeat).victoryPoints < 1)) {
+                ops.emit({ type: "PoolGained", seat: af.actingSeat, amount: pool });
+              }
+            }
             if (actor && payoff === "gain" && e.gainBlood) gain(e.gainBlood);
             if (actor && payoff === "unlock" && e.unlockInstead) {
               gain(e.unlockInstead.blood);
@@ -14288,6 +14313,11 @@ export function seatControlsCopy(
   return false;
 }
 
+/** "Contracts cannot be placed on <this minion>" (Iliana). */
+export function refusesContracts(m: MinionState): boolean {
+  return m.attached.some((p) => p.statics.noContracts === true);
+}
+
 /** Ready minions a `permanent.attach` master may be put on
  *  (docs/granted-rush-design.md §5), from the playing seat's point of
  *  view. */
@@ -14324,6 +14354,7 @@ export function attachTargets(
       if (a.attachedAtLeast && a.attachedAtLeast.names.some((n) =>
           m.attached.filter((p) => p.card.name === n).length < a.attachedAtLeast!.min)) continue;
       if (a.notClans?.includes(m.clan ?? "")) continue;
+      if (spec.permanent?.tags?.includes("contract") && refusesContracts(m)) continue;
       if (a.notNamePrefix && m.name.startsWith(a.notNamePrefix)) continue;
       if (a.infernal && !isInfernal(m)) continue;
       if (a.untitled && m.title !== null) continue;
