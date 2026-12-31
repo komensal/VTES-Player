@@ -1259,6 +1259,9 @@ export class VtesEngine implements EngineOps {
       case "TurnOrderReversed":
         this.state.turnOrderReversed = !this.state.turnOrderReversed;
         break;
+      case "NextInfluenceTransfersForfeited":
+        getSeat(this.state, ev.seat).loseNextTransfers = true;
+        break;
       case "NextInfluenceTransfersOwed": {
         const seat = getSeat(this.state, ev.seat);
         seat.nextInfluenceTransfers = (seat.nextInfluenceTransfers ?? 0) + ev.amount;
@@ -1643,6 +1646,7 @@ export class VtesEngine implements EngineOps {
             usedThisPhase: false,
             statics: own.statics,
             tags: [...new Set([...own.tags, ...(snap.printed?.flight ? ["flight"] : [])])],
+            ...(own.aura ? { aura: own.aura } : {}),
           }];
         }
         seat.uncontrolled.push({ card, counters: 0 });
@@ -11660,7 +11664,7 @@ export class VtesEngine implements EngineOps {
       // window covers it [RTR 19970630].
       if (findMinion(this.state, s.victim)?.attached.some((p) => p.statics.stealBloodBites) &&
           findMinion(this.state, s.source)?.kind === "vampire") {
-        this.pushPendingDamage(cf, { minion: s.source, amount: s.amount, source: null, aggravated: false });
+        this.pushPendingDamage(cf, { minion: s.source, amount: s.amount, source: null, aggravated: false, withStrike: true });
       }
     }
     for (const from of ["acting", "opposing"] as const) {
@@ -14588,7 +14592,32 @@ export class VtesEngine implements EngineOps {
   spendTransfers(n: number): void {
     const tf = this.state.frames[0];
     if (tf?.kind !== "turn") throw new Error("spendTransfers outside a turn");
+    if (n < 0 && tf.noTransfers) return;
     tf.transfersLeft -= n;
+  }
+
+  /** A weapon committed (by its maneuver) or declared as a strike is burned:
+   *  "in this case the opponent strike has no effect" [PIB 20141026], so
+   *  no replacement strike is chosen either. */
+  voidStrikeWith(cardId: CardInstanceId): void {
+    const cf = this.state.frames.find((f) => f.kind === "combat");
+    if (cf?.kind !== "combat") return;
+    for (const side of ["acting", "opposing"] as const) {
+      if (cf.committedStrike[side] !== cardId && cf.strikes[side]?.weaponCard !== cardId) continue;
+      cf.strikes[side] = { ...HAND_STRIKE, damage: 0, declined: true };
+    }
+  }
+
+  /** Damage an ability of a bystander inflicts "during normal strike
+   *  resolution" (Gianna di Canneto): it waits for that step, so a combat
+   *  ends strike or a first strike that finishes the combat leaves it
+   *  unspent [ANK 20211130]. */
+  queueStrikeResolutionDamage(source: MinionId, target: MinionId, amount: number): void {
+    const cf = this.requireCombat();
+    cf.roundDamage.push({
+      from: target === cf.opposing ? "acting" : "opposing", targets: "opposing", amount, ranged: true,
+      when: "strikeResolution", once: true, unpreventable: true, source, startRound: cf.round,
+    });
   }
 
   /** Advanced rules (rulebook pp. 38–39): merge a controlled base/advanced
@@ -17946,7 +17975,7 @@ export class VtesEngine implements EngineOps {
     this.setNonFrenzyRestriction(cf, side, "equipment");
   }
 
-  preventDamage(play: CardPlayFrame, amount: number, destroyMeleeWeapon = false): void {
+  preventDamage(play: CardPlayFrame, amount: number, destroyMeleeWeapon = false, spill = false): void {
     const cf = this.requireCombat();
     // A prevention is CHOSEN in one window and RESOLVES in another, and
     // the minion it protects can leave in between: an ALLY paying the
@@ -17984,6 +18013,19 @@ export class VtesEngine implements EngineOps {
       this.burnPermanent(pd.weaponCard);
     }
     this.settlePreventedWeapon(pd);
+    // What is left of the same card covers damage inflicted alongside this
+    // one [ANK 20200517-2].
+    let left = amount - prevented;
+    for (let i = 0; spill && left > 0 && i < cf.pendingDamage.length; i++) {
+      const other = cf.pendingDamage[i]!;
+      if (other === pd || other.minion !== pd.minion || !(other.withStrike || pd.withStrike) ||
+          other.aggravated || pd.aggravated || other.unpreventable || other.onlyEquipmentPrevents) continue;
+      const more = Math.min(left, other.amount);
+      this.emit({ type: "DamagePrevented", minion: other.minion, amount: more });
+      other.amount -= more;
+      left -= more;
+      if (other.amount <= 0) cf.pendingDamage.splice(i--, 1);
+    }
   }
 
   /** Sends a vampire to torpor, hands them the weapon that did it and stops
@@ -22702,6 +22744,13 @@ export class VtesEngine implements EngineOps {
         for (const { entry, owner } of this.allEntries()) {
           this.registry[entry.card.name]?.onInfluencePhase?.(entry, owner, tf.seat, this);
         }
+        // "Lose all transfers during your next influence phase" (Leandro):
+        // last, so that nothing granted above survives it.
+        if (getSeat(this.state, tf.seat).loseNextTransfers) {
+          delete getSeat(this.state, tf.seat).loseNextTransfers;
+          tf.noTransfers = true;
+          tf.transfersLeft = 0;
+        }
         // "During your influence phase, this vampire can burn N blood to
         // unlock" (Concordance [DAI]) — the bearer's controller only.
         for (const m of [...getSeat(this.state, tf.seat).minions]) {
@@ -24309,7 +24358,7 @@ export class VtesEngine implements EngineOps {
       // A combatant can leave play at any point in a combat.
       if (!victim) continue;
       const pd: PendingDamage = { minion: id, amount,
-        source: r.inflictedByMinion ? (r.from === "acting" ? cf.acting : cf.opposing) : null, aggravated: false };
+        source: r.source ?? (r.inflictedByMinion ? (r.from === "acting" ? cf.acting : cf.opposing) : null), aggravated: false };
       if (r.unpreventable) pd.unpreventable = true;
       if (r.retainers) {
         // "…and each retainer on them": the retainer is not a MinionId,

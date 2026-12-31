@@ -3014,7 +3014,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6386.200350 Dmitri Borodin (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6387.200351 Doctor Streck (G3) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6388.200352 Dodd (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6389.200353 Dolie (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6389.200353 Dolie (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6390.200354 Dollface (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6391.200355 Dolphin Black (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6392.200356 Domenic Giovanni (G6) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3096,11 +3096,11 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6468.200433 Erinyi (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6469.200434 Erlik (G3) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6470.200435 Ermenegildo, The Rake (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6471.200436 Esau (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6471.200436 Esau (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6472.200437 Esoara (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6473.200438 Ethan Locke (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6474.200439 Étienne Fauberge (G3) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6475.200440 Etrius (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6475.200440 Etrius (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6476.200441 Eugene (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6477.200442 Eugenio Estevez (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6478.200443 Eurayle Gelasia Mylonas (G4) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3326,10 +3326,10 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6698.200657 Jack Tredegar (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6699.200658 Jackie (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6700.200659 Jacko (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6701.200660 Jackson Asher (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6701.200660 Jackson Asher (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6702.200661 Jacob, The Glitch (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6703.200662 Jacob Bragg (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6704.200663 Jacob Fermor (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6704.200663 Jacob Fermor (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6705.200664 Jacques Molay (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6706.201523 Jacques Rouge (G6) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6707.200665 Jaggedy Andy (G4) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3494,7 +3494,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6866.200822 Lazarus James (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6867.200823 Lazverinus, Thrall of Lambach (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6868.200824 Le Dinh Tho (G2) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6869.200826 Leandro (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6869.200826 Leandro (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6870.200827 Lectora (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6871.200828 Legba (G6) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6872.200829 Leila Monroe (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3646,7 +3646,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7018.200974 Mélusine d'Anjou (G5) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7019.200975 Menele (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7020.200976 Menele (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7021.200977 Meno Ngari (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7021.200977 Meno Ngari (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7022.200978 Mercy, Knight Inquisitor (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7023.200979 Merrill Molitor (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7024.200980 Meshenka (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4831,8 +4831,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7626.100819|Ghoul Retainer — verify ruling against engine: "The Ghoul cannot play ammo cards (not even with a {101142|Magazine}), although it can benefit from ammo cards played by"
 - [x] 7627.100820|Ghouled — verify ruling against engine: "The ally is recruited as a mortal and changed to a ghoul afterwards (eg. {101904|Sunset Strip, Hollywood} can be used"
 - [x] 7628.100820|Ghouled — verify ruling against engine: "Goes to the ash heap when played, if it has been removed when the action succeeds, it has no effect. [ANK 20220805]" ([ANK 20220805])
-- [ ] 7629.100823|Gianna di Canneto — verify ruling against engine: "She can use her ability to burn an equipment an opponent has commited to use as a strike (eg. by using the maneuver of"
-- [ ] 7630.100823|Gianna di Canneto — verify ruling against engine: "'She cannot use her ability to inflict damage if a "Strike: combat ends" was used, or if combat ends due to first strike"
+- [x] 7629.100823|Gianna di Canneto — verify ruling against engine: "She can use her ability to burn an equipment an opponent has commited to use as a strike (eg. by using the maneuver of"
+- [x] 7630.100823|Gianna di Canneto — verify ruling against engine: "'She cannot use her ability to inflict damage if a "Strike: combat ends" was used, or if combat ends due to first strike"
 - [x] 7631.100824|Giant's Blood — verify ruling against engine: "Cannot target an uncontrolled vampire. [LSJ 20061109]" ([LSJ 20061109])
 - [x] 7632.100825|Gift of Bellona — verify ruling against engine: "'[val] Can be used when fetching a weapon from another minion, even if other equipments are also retrieved. [ANK 20170326]'" ([val], [ANK 20170326])
 - [x] 7633.100827|Gift of Proteus — verify ruling against engine: "The number of cards to put on it is announced when the action is declared, they must be in hand before drawing the replacement"
@@ -5715,8 +5715,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8510.102026|Trochomancy — verify ruling against engine: "Is a non-derivative hunting ground (ie. taken into account by {101404|Poacher's Hunting Ground}), even if not active yet." — not a Trochomancy ruling (rules:lookup 102026 prints only LSJ 20090710 and PIB 20120525): nothing to verify
 - [x] 8511.102026|Trochomancy — verify ruling against engine: "When recruiting an ally or retainer whose effect depend on Discipline level, the chosen vampire decides in respect to" — not a Trochomancy ruling (rules:lookup 102026 prints only LSJ 20090710 and PIB 20120525): nothing to verify
 - [ ] 8512.102044|Truth of a Thousand Lies — verify ruling against engine: "'[SER] Cards and effects that can be played "after resolution" (and only them) can be played after it. [ANK 20190425]'" ([SER], [ANK 20190425])
-- [ ] 8513.102047|Tunnel Runner — verify ruling against engine: "Damage done from stealing blood to the Runner is environmental. [RTR 19970630]" ([RTR 19970630])
-- [ ] 8514.102047|Tunnel Runner — verify ruling against engine: "'Damage done from stealing blood is done at the same time strike damage is done: a single instantaneous prevention card"
+- [x] 8513.102047|Tunnel Runner — verify ruling against engine: "Damage done from stealing blood to the Runner is environmental. [RTR 19970630]" ([RTR 19970630])
+- [x] 8514.102047|Tunnel Runner — verify ruling against engine: "'Damage done from stealing blood is done at the same time strike damage is done: a single instantaneous prevention card"
 - [ ] 8515.102055|Unacceptable Appearance — verify ruling against engine: "The action to enter combat with this vampire is considered to be an action requiring Nosferatu antitribu. [LSJ 20080604]" ([LSJ 20080604])
 - [ ] 8516.102058|Uncontrollable Rage — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
 - [ ] 8517.102058|Uncontrollable Rage — verify ruling against engine: "All the damage is aggravated. [LSJ 20011204]" ([LSJ 20011204])
@@ -6053,8 +6053,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8848.200819|Lázár Dobrescu — verify ruling against engine: "Cannot use his special ability if his controller has no vampires in her uncontrolled region. [LSJ 19990215]" ([LSJ 19990215])
 - [ ] 8849.200821|Lazarus — verify ruling against engine: "'[MERGED] His ability to get a press can only be used during the press step. [PIB 20150121]'" ([MERGED], [PIB 20150121])
 - [x] 8850.200824|Le Dinh Tho — verify ruling against engine: "When using his ability, you do not get to see the card drawn as replacement. [PIB 20121031]" ([PIB 20121031])
-- [ ] 8851.200826|Leandro — verify ruling against engine: "Choice is mandatory, there is no default. If all players forget, forcing one choice or the other on the victim is not"
-- [ ] 8852.200826|Leandro — verify ruling against engine: "'When a Methuselah decides to get no transfer, he can still use other effects that put blood on his uncontrolled vampires"
+- [x] 8851.200826|Leandro — verify ruling against engine: "Choice is mandatory, there is no default. If all players forget, forcing one choice or the other on the victim is not"
+- [x] 8852.200826|Leandro — verify ruling against engine: "'When a Methuselah decides to get no transfer, he can still use other effects that put blood on his uncontrolled vampires"
 - [ ] 8853.200840|Lisandro Giovanni — verify ruling against engine: "You can still use the burn options of cards with a requirement he could meet when you play them, but does not meet while"
 - [ ] 8854.200840|Lisandro Giovanni — verify ruling against engine: "Cannot be treated as a Ventrue antitribu nor a Samedi while uncontrolled or in the crypt (eg. {100424|Coroner's Contact}"
 - [x] 8855.200844|Little Tailor of Prague — verify ruling against engine: "His ability works on allies recruited in a non-standard way (eg. {101401|Piper}). [ANK 20210913] [LSJ 20090116]" ([ANK 20210913], [LSJ 20090116])

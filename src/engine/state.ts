@@ -2763,6 +2763,11 @@ export interface PermanentAura {
    *  Methuselah's ("Gangrel **you control**" vs a bare "Assamites"). */
   scope: "controller" | "global";
   clan?: string;
+  /** Reaches only minions carrying this tag ("werewolves you control",
+   *  Jacob Fermor). */
+  tag?: string;
+  /** "While <this> is ready": the aura is off while its bearer is not. */
+  whileBearerReady?: boolean;
   /** With `clan`: also reaches allies carrying this tag ("All Kiasyd and
    *  changeling allies get +1 bleed", Song of Pan). */
   orAllyTag?: string;
@@ -3127,6 +3132,9 @@ export interface SeatState {
   /** "+N transfers at the start of your next influence phase" (The
    *  Capuchin) — held until that phase is granted, then cleared. */
   nextInfluenceTransfers?: number;
+  /** "…lose all transfers during his or her next influence phase"
+   *  (Leandro) — held until that phase begins. */
+  loseNextTransfers?: boolean;
   ousted: boolean;
   victoryPoints: number;
   /** The turn number on which this seat last RECEIVED a victory point —
@@ -3846,6 +3854,7 @@ export type GameEvent =
   | { type: "PermanentDetached"; cardId: CardInstanceId }
   | { type: "MinionBurned"; minion: MinionId }
   | { type: "NextInfluenceTransfersOwed"; seat: SeatId; amount: number }
+  | { type: "NextInfluenceTransfersForfeited"; seat: SeatId }
   | { type: "TreatedAsAlly"; minion: MinionId; actionId: ActionId }
   | { type: "AsAllyEnded"; minion: MinionId }
   /** "Remove a vampire from the game" (Golconda: Inner Peace) — p. 16
@@ -4164,6 +4173,9 @@ export interface TurnFrame {
   /** Transfers remaining; granted at the start of the influence phase —
    *  1/2/3 on the game's first three turns, then 4 (p. 35). */
   transfersLeft: number;
+  /** All transfers of this influence phase are lost (Leandro): later grants
+   *  give nothing either. */
+  noTransfers?: boolean;
   /** Transfers banked earlier this turn for the influence phase ("If Julia
    *  successfully bleeds, you get +1 transfer this turn"). */
   bonusTransfers?: number;
@@ -5259,6 +5271,9 @@ export interface PendingDamage {
   source: MinionId | null;
   /** Inflicted by a retainer (environmental, but not anybody's strike). */
   fromRetainer?: boolean;
+  /** Inflicted at the same time as the strike damage, so one instantaneous
+   *  prevention card covers both (Tunnel Runner's bite) [ANK 20200517-2]. */
+  withStrike?: boolean;
   /** This packet is damage from a minion's strike, not environmental,
    *  retainer, or other damage that happens during strike resolution. */
   fromStrike?: boolean;
@@ -5358,6 +5373,8 @@ export interface CombatRoundDamageRider {
   unpreventable?: boolean;
   once?: boolean;
   inflictedByMinion?: boolean;
+  /** A named source that is not one of the combatants (Gianna). */
+  source?: MinionId;
   /** "…but the amount is increased by 1 in each subsequent round"
    *  (Weather Control superior) — `amount + (round - startRound)`. */
   escalate?: boolean;

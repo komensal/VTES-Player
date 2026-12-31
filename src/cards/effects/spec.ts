@@ -6562,7 +6562,15 @@ export interface CardSpec {
       amount: number;
       target?: "self" | "any" | "otherControlledSabbat" | "controlledRavnos" | "anarch";
       limit?: "action" | "turn";
+      /** "When <this> declares a bleed action, he may burn N blood to flip a
+       *  coin. If it's heads …" (Esau): offered at the announcement only,
+       *  and the bonus lands on heads alone. */
+      coinFlip?: boolean;
     };
+    /** "During each other Methuselah's unlock phase, if <this> is ready, that
+     *  Methuselah chooses either to burn 1 pool or to lose all transfers
+     *  during his or her next influence phase" (Leandro). */
+    othersUnlockPoolOrTransfers?: boolean;
     /** "During your unlock phase, you can move N blood from him to a vampire
      *  in play or in your uncontrolled region" (Saulot). Once per phase; with
      *  less than N, what there is moves. */

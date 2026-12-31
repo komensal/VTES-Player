@@ -10217,6 +10217,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
               play,
               e.base + x,
               mode.effects.some((x2) => x2.kind === "destroyMeleeWeaponUsed"),
+              !e.opposingStrikeOnly,
             );
             break;
           }
@@ -26272,11 +26273,13 @@ function addCryptAbilities(
       // torpor too [LSJ 20100705].
       if (bearer && eligible && bearer.controller === ctx.seat && bearer.blood >= bleedForBlood.blood &&
           af && af.actionKind === "bleed" &&
-          (ctx.window === "action.announce" || ctx.window === "action.effects") &&
+          (ctx.window === "action.announce" || (!bleedForBlood.coinFlip && ctx.window === "action.effects")) &&
           af.step !== "blocked" && af.step !== "afterResolution" &&
           (bleedForBlood.limit === "turn" ? !entry.usedThisTurn : !af.usedInPlayAbilities.includes(entry.card.id))) {
         out.push({ id: `ability:${spec.name}:${entry.card.id}:bleedForBlood`, kind: "useAbility",
-          label: `${spec.name}: burn ${bleedForBlood.blood} blood for +${bleedForBlood.amount} bleed`,
+          label: bleedForBlood.coinFlip
+            ? `${spec.name}: burn ${bleedForBlood.blood} blood and flip a coin (heads: +${bleedForBlood.amount} bleed)`
+            : `${spec.name}: burn ${bleedForBlood.blood} blood for +${bleedForBlood.amount} bleed`,
           source: entry.card.id, params: { act: "bleedForBlood" } });
       }
       return out;
@@ -26289,6 +26292,11 @@ function addCryptAbilities(
       if (bleedForBlood.limit === "turn") entry.usedThisTurn = true;
       else ops.markInPlayAbilityUsed(entry.card.id);
       ops.emit({ type: "BloodBurned", minion: owner.minion, amount: bleedForBlood.blood });
+      if (bleedForBlood.coinFlip) {
+        const tails = ops.randomIndex(2) === 0;
+        ops.emit({ type: "CoinFlipped", minion: owner.minion, tails });
+        if (tails) return;
+      }
       ops.emit({ type: "BleedAmountModified", actionId: af.actionId, delta: bleedForBlood.amount,
         source: spec.name, limited: false });
     };
@@ -26872,6 +26880,34 @@ function addCryptAbilities(
       ops.drawCards(controller, amount);
       // Discard step happens automatically after draw in the discard phase.
       ops.emit({ type: "DiscardPhaseDrawDiscard", seat: controller, amount });
+    };
+  }
+
+  // "During each other Methuselah's unlock phase, if <this> is ready, that
+  // Methuselah chooses …" (Leandro). The choice is mandatory, there is no
+  // default [LSJ 20021210-1].
+  if (perm?.othersUnlockPoolOrTransfers) {
+    const prior = handler.onAnyUnlock?.bind(handler);
+    handler.onAnyUnlock = (entry, owner, unlockingSeat, ops) => {
+      prior?.(entry, owner, unlockingSeat, ops);
+      const bearer = owner.minion === null ? null : findMinion(ops.state, owner.minion);
+      if (!bearer || !isReady(bearer) || bearer.controller === unlockingSeat) return;
+      if (getSeat(ops.state, unlockingSeat).ousted) return;
+      ops.raiseChoice({ seat: unlockingSeat, cardName: spec.name, cardId: entry.card.id,
+        key: "poolOrTransfers", params: {}, optional: false });
+    };
+    choiceByKey["poolOrTransfers"] = {
+      options: (frame) => (["pool", "transfers"] as const).map((pay) => ({
+        id: `choice:${spec.name}:${frame.cardId}:poolOrTransfers:${pay}`,
+        kind: "answerChoice" as const,
+        label: pay === "pool" ? `${spec.name}: burn 1 pool`
+          : `${spec.name}: lose all transfers in your next influence phase`,
+        params: { pay },
+      })),
+      apply: (frame, choice, ops) => {
+        if (choice.params["pay"] === "pool") ops.emit({ type: "PoolBurned", seat: frame.seat, amount: 1 });
+        else ops.emit({ type: "NextInfluenceTransfersForfeited", seat: frame.seat });
+      },
     };
   }
 
@@ -30287,6 +30323,7 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
     }
     if (what === "strip") {
       ops.emit({ type: "MinionLocked", minion: me });
+      ops.voidStrikeWith(choice.params["target"]!);
       ops.burnPermanent(choice.params["target"]!);
       ops.burnMinion(me);
       return;
@@ -30294,7 +30331,10 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
     if (what === "snipe") {
       ops.emit({ type: "MinionLocked", minion: me });
       const sn = spec.permanent!.allyAbilities!;
-      ops.applyEnvironmentalDamage(choice.params["target"]!, (sn.combatSupport ?? sn.pressSnipe)!.damage, false, me);
+      // Gianna's waits for normal strike resolution; a press-step snipe
+      // lands at once.
+      if (sn.combatSupport) ops.queueStrikeResolutionDamage(me, choice.params["target"]!, sn.combatSupport.damage);
+      else ops.applyEnvironmentalDamage(choice.params["target"]!, sn.pressSnipe!.damage, false, me);
       return;
     }
     if (what === "lockIntercept" || what === "lockManeuver") {
@@ -36397,6 +36437,7 @@ function compileCrypt(spec: CardSpec): CardHandler {
       return {
         statics: spec.permanent?.statics ?? {},
         tags: spec.permanent?.tags ?? [],
+        ...(spec.permanent?.aura ? { aura: spec.permanent.aura } : {}),
       };
     },
     // "\<This vampire\> can enter combat with a minion as a Ⓓ action"

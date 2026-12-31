@@ -1079,13 +1079,15 @@ export function auraBonus(
     | "votes",
 ): number {
   let total = 0;
-  const apply = (entry: PermanentInPlay, holder: SeatId): void => {
+  const apply = (entry: PermanentInPlay, holder: SeatId, bearer?: MinionState): void => {
     const controller = entry.controller ?? holder;
     // A card may print more than one aura clause with different filters
     // (New Carthage) — `auras` is additive with the singular `aura`, so
     // every existing card reads exactly as before.
     for (const aura of [...(entry.aura ? [entry.aura] : []), ...(entry.auras ?? [])]) {
       if (aura.scope === "controller" && minion.controller !== controller) continue;
+      if (aura.tag !== undefined && !minionHasTag(minion, aura.tag)) continue;
+      if (aura.whileBearerReady && !(bearer && isReady(bearer))) continue;
       if (aura.clan !== undefined && minion.clan !== aura.clan &&
           !(aura.orAllyTag !== undefined && minion.kind === "ally" &&
             minion.attached.some((p) => p.tags.includes(aura.orAllyTag!)))) continue;
@@ -1110,7 +1112,7 @@ export function auraBonus(
   for (const seat of state.seats) {
     for (const p of seat.permanents) apply(p, seat.id);
     for (const m of seat.minions) {
-      for (const p of m.attached) apply(p, m.controller);
+      for (const p of m.attached) apply(p, m.controller, m);
     }
   }
   return total;

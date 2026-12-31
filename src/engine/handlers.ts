@@ -697,7 +697,7 @@ export interface EngineOps {
    *  effects of those already used on them" (Tranquility Shield). §6 */
   shieldFromFrenzy(play: CardPlayFrame, cancelPrior?: boolean): void;
   /** Prevent damage on the currently-resolving pending damage. */
-  preventDamage(play: CardPlayFrame, amount: number, destroyMeleeWeapon?: boolean): void;
+  preventDamage(play: CardPlayFrame, amount: number, destroyMeleeWeapon?: boolean, spill?: boolean): void;
   /** Grant a press credit spendable in this round's press step. */
   /** "You gain the Edge" (Esteem) / "the chosen Methuselah gets the Edge"
    *  (Regaining the Upper Hand). docs/the-edge-design.md §2 */
@@ -1291,6 +1291,10 @@ export interface EngineOps {
   /** "You can use N transfers to …" (Wider View) — the influence phase's
    *  currency, spent by a card in play. §2 */
   spendTransfers(n: number): void;
+  /** A burned weapon's committed or declared strike has no effect. */
+  voidStrikeWith(cardId: CardInstanceId): void;
+  /** Damage from a bystander's ability, dealt at normal strike resolution. */
+  queueStrikeResolutionDamage(source: MinionId, target: MinionId, amount: number): void;
   /** "…(discarding and shuffling afterward)" (Inconnu Tutelage) — p. 7's
    *  discard-down, asked of the engine, which owns the question. */
   discardDownToHandSize(seat: SeatId, cardName: string, cardId: CardInstanceId, shuffleAfter?: boolean): void;
@@ -2478,7 +2482,7 @@ export interface CardHandler {
    *  the whole `permanent` vocabulary reach crypt abilities without a
    *  second set of rules. A vampire with a bare sect/title line has no
    *  spec at all and gets no entry (docs/crypt-plan.md §2). */
-  cryptEntry?(): { statics: PermanentStatics; tags: string[] };
+  cryptEntry?(): { statics: PermanentStatics; tags: string[]; aura?: PermanentAura };
   /** "Only usable when an action is blocked. Combat does not occur…" and
    *  usable by a torpid actor (Blood Brother Ambush, ruling 7162): offered
    *  in the post-block window of a blocked leave-torpor action. */

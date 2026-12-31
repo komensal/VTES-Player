@@ -372,6 +372,7 @@ function cryptSelfEntry(name: string, id: string, seat: string, flight: boolean)
       usedThisPhase: false,
       statics: entry?.statics ?? {},
       tags: [...new Set([...(entry?.tags ?? []), ...(flight ? ["flight"] : [])])],
+      ...(entry?.aura ? { aura: entry.aura } : {}),
     },
   ];
 }

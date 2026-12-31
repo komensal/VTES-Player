@@ -143,8 +143,11 @@ describe("Gianna di Canneto", () => {
     expect(use).toBeDefined();
     const before = find(t.state, "W").blood;
     runTrace(t.engine, [["Alice", use!]]);
-    expect(find(t.state, "W").blood).toBe(before - 1);
     expect(named(t, "Gianna di Canneto")!.locked).toBe(true);
+    // It waits for normal strike resolution, then adds to V1's 1 damage.
+    expect(find(t.state, "W").blood).toBe(before);
+    for (let i = 0; i < 40 && inCombat(t); i++) passive(t);
+    expect(find(t.state, "W").blood).toBe(before - 2);
   });
 });
 

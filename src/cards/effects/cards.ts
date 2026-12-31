@@ -41977,10 +41977,14 @@ export const cryptSpecs: CardSpec[] = [
     // "Sabbat: As Erlik enters play, you can distribute up to 5 blood from him to any of your uncontrolled Harbingers of Skulls. +1 bleed. +1 hand size."
     cryptPerm(200434, "Erlik (G3)", { statics: { bleed: 1, handSize: 1 }, entryBloodSpread: { max: 5, clan: "Harbinger of Skulls" } }),
       flatCrypt(200435, "Ermenegildo, The Rake (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-    cryptPerm(200436, "Esau (G3)", { statics: { bleed: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
+    cryptPerm(200436, "Esau (G3)", { statics: { bleed: 1 }, bleedForBlood: { blood: 1, amount: 1, coinFlip: true } }),
       flatCrypt(200438, "Ethan Locke (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200439, "Étienne Fauberge (G3)", { targetedActionBloodTax: 1, handDamageAggravatedVsClans: ["Baali", "Ministry"] }),
-    flatCrypt(200440, "Etrius (G2)", { bleed: 2, stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+    // "+2 bleed." The +1 stealth belongs to the steal action alone.
+    cryptPerm(200440, "Etrius (G2)", {
+      statics: { bleed: 2 },
+      grantedAction: { do: "burnBlood", amount: 3, upTo: true, steal: true, targetClans: ["Tremere"], stealth: 1, directed: true },
+    }),
       cryptPerm(200441, "Eugene (G4)", { grantsStrikePerCombat: { kind: "dodge" } }),
       cryptPerm(200443, "Eurayle Gelasia Mylonas (G4)", { grantedAction: { do: "unlockMinion", ownTargetStealth: 2, directed: true } }),
       flatCrypt(200445, "Evan Rogers (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
@@ -42159,7 +42163,10 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(200655, "Jack Drake (G4)", { statics: { strength: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
       flatCrypt(200659, "Jacko (G2)", { combatGrants: [{ gain: "additionalStrike", firstRoundOnly: true }] }),
       flatCrypt(200661, "Jacob, The Glitch (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-    flatCrypt(200663, "Jacob Fermor (G4)", { pressPerCombat: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+    cryptPerm(200663, "Jacob Fermor (G4)", {
+      statics: { pressPerCombat: 1 },
+      aura: { scope: "controller", tag: "werewolf", whileBearerReady: true, bleed: 1 },
+    }),
 
     flatCrypt(200664, "Jacques Molay (G4)", { strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200665, "Jaggedy Andy (G4)", { torporDiscardRandom: 2 }),
@@ -42289,7 +42296,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200823, "Lazverinus, Thrall of Lambach (G2)", { strength: 2 }), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500)
     cryptPerm(200824, "Le Dinh Tho (G2)", { statics: { conditional: [{stealth: -1, actionKinds: ["hunt"]}] },
       grantedAction: { do: "lookDiscardHand", stealth: 1, directed: true } }),
-    cryptPerm(200826, "Leandro (G2)", { statics: { bleed: 2 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
+    cryptPerm(200826, "Leandro (G2)", { statics: { bleed: 2 }, othersUnlockPoolOrTransfers: true }),
     flatCrypt(200828, "Legba (G6)", { callerBansVoters: { clans: ["Ministry"], otherMethuselahsOnly: true } }),
     // "…can change the sect of an Anarch with no blood to Sabbat as a +1
     // stealth Ⓓ action." (The stealth is the action's, not Leila's.)
