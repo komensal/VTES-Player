@@ -170,10 +170,10 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 
 ## Decided — do next
 
-### 3.1826 101826 | Song of Pan — the whole card is unbuilt (found v0.18.28)
-Question: "+1 stealth action. Unique. Unlock this acting Kiasyd and put this card in play. All Kiasyd and changeling allies get +1 bleed. During your discard phase, burn this card and inflict 1 unpreventable damage on each Kiasyd or changeling ally you control who did not successfully bleed this turn."
-Checked: the spec (cards.ts, krcgId 101826) is a wrong stub: a limited +1 bleed, "prevent 2" and +1 stealth; no requiresClan (Kiasyd), no put-in-play, unlock, ally bleed or discard-phase clause. No tests, no rulings. Missing: all of it, plus which allies count as "changeling" and a per-minion "successfully bled this turn" read.
-Decision: do it — no owner decision needed (a new card-in-play with a discard-phase effect; too big to add to the v0.18.28 batch)
+### 3.1737 101737 + 8293-8298 | Shadow Court Satyr — the card-on-the-ally ability is unbuilt (found v0.18.29)
+Question: "When the Satyr enters play, you can put a combat card from your hand on him. Once each combat, the Satyr can use the ability of that card as if played from your hand. If the card requires a vampire (e.g., costs blood or requires a Discipline), he can use it as a vampire with the basic level of 1 of the Discipline(s) (if any)."
+Checked: the spec is a vanilla ally (only the changeling tag, added v0.18.29); no test; rulings 8293.101737 to 8298.101737 all open.
+Decision: do it — no owner decision needed (a new "play a card lying on a minion" mechanic)
 
 ## Resolved
 

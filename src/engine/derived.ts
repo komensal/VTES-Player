@@ -1086,7 +1086,9 @@ export function auraBonus(
     // every existing card reads exactly as before.
     for (const aura of [...(entry.aura ? [entry.aura] : []), ...(entry.auras ?? [])]) {
       if (aura.scope === "controller" && minion.controller !== controller) continue;
-      if (aura.clan !== undefined && minion.clan !== aura.clan) continue;
+      if (aura.clan !== undefined && minion.clan !== aura.clan &&
+          !(aura.orAllyTag !== undefined && minion.kind === "ally" &&
+            minion.attached.some((p) => p.tags.includes(aura.orAllyTag!)))) continue;
       if (aura.sect !== undefined && minion.sect !== aura.sect) continue;
       if (aura.blackHand && !isBlackHand(minion)) continue;
       if (aura.titledOnly && minion.title === null) continue;

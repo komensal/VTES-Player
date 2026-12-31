@@ -63,7 +63,7 @@ describe("Agent of Power (100025)", () => {
     expect(find(state, "V1").attached.some((p) => p.card.name === "Agent of Power")).toBe(false);
   });
 
-  it("keeps its Discipline and uniqueness when put into play outside the normal master play [LSJ 20071001-1]", () => {
+  it("7026.100025 keeps its Discipline and uniqueness when put into play outside the normal master play [LSJ 20071001-1]", () => {
     const { state, engine } = setup();
     const play = {
       card: { id: "ap", name: "Agent of Power" },
@@ -77,7 +77,7 @@ describe("Agent of Power (100025)", () => {
     expect(disciplinesOf(find(state, "V1")).ani).toBe("basic");
   });
 
-  it("LSJ 20100422: provides its Discipline and is unique when put into play by Bima-style effects", () => {
+  it("7026.100025 LSJ 20100422: provides its Discipline and is unique when put into play by Bima-style effects", () => {
     const { state, engine } = setup();
     const play = {
       card: { id: "ap", name: "Agent of Power" },
@@ -93,7 +93,7 @@ describe("Agent of Power (100025)", () => {
     expect(disciplinesOf(find(state, "V1")).ani).toBeUndefined();
   });
 
-  it("Dual Form keeps the copied Discipline after Agent of Power burns [LSJ 20071005-1]", () => {
+  it("7028.100025 Dual Form keeps the copied Discipline after Agent of Power burns [LSJ 20071005-1]", () => {
     const { state, engine } = setup();
     engine.choose("play:Agent of Power:-:V1:ap:ani");
     expect(passUntil(engine, (ids) => ids.includes("bleed:V1"))).toBe(true);
@@ -111,7 +111,7 @@ describe("Agent of Power (100025)", () => {
     expect(disciplinesOf(actor).ani).toBeUndefined();
   });
 
-  it("is only a placeholder for Shock Troops: no Discipline, unique text or discard burn [LSJ 20071001-1]", () => {
+  it("7027.100025 is only a placeholder for Shock Troops: no Discipline, unique text or discard burn [LSJ 20071001-1]", () => {
     const { state, engine } = setup();
     find(state, "V1").title = "archbishop";
     state.seats[0]!.hand.push({ id: "st", name: "Shock Troops" });

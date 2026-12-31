@@ -6775,6 +6775,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
         if (eff.anyLocation) r.onLocationAny = true;
         r.tags = [...(eff.tags ?? [spec.name]), `onCard:${chosen}`];
       }
+      if (eff.kind === "putInPlayOnSuccess" && eff.unlockActor) r.unlockActor = true;
       if (eff.kind === "putInPlayOnTarget" && eff.linkActor && actor !== undefined) r.linkedMinion = actor;
       if (eff.kind === "putInPlayOnTarget" && eff.lockTarget) r.lockBearer = true;
       if (eff.kind === "putInPlayOnTarget" && eff.requireLockedTarget) r.requireLockedBearer = true;

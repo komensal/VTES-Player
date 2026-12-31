@@ -978,6 +978,8 @@ export type EffectPrimitive =
       counters?: number;
       tags?: string[];
       locked?: boolean;
+      /** "Unlock this acting Kiasyd and put this card in play" (Song of Pan). */
+      unlockActor?: boolean;
       /** "Ⓓ Choose a vampire and put this card in play" (Distant Friend) —
        *  the vampire is picked at announcement (p. 25), names the action's
        *  target for directedness, and is written on the entry as

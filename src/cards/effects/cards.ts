@@ -26165,6 +26165,7 @@ export const cardSpecs: CardSpec[] = [
     ally: { life: 3, strength: 1, bleed: 1 },
     bloodCost: 0,
     poolCost: 3,
+    permanent: { where: "bearer", statics: {}, tags: ["changeling"] },
     usable: [],
     modes: [
       { level: "basic", discipline: null, effects: [] }
@@ -34451,16 +34452,34 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [{ kind: "refPutInPlay" }] }],
   },
   {
-    // Song of Pan [101826] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // "+1 stealth action. Unique. Unlock this acting Kiasyd and put this card
+    // in play. All Kiasyd and changeling allies get +1 bleed. During your
+    // discard phase, burn this card and inflict 1 unpreventable damage on each
+    // Kiasyd or changeling ally you control who did not successfully bleed
+    // this turn." The discard-phase clause is bespoke (`songOfPan`).
     krcgId: 101826,
     name: "Song of Pan",
     cardType: "action",
     bloodCost: 0,
     poolCost: 1,
     unique: true,
+    requiresClan: ["Kiasyd"],
+    permanent: {
+      where: "seat",
+      statics: {},
+      tags: ["Song of Pan"],
+      aura: { scope: "global", clan: "Kiasyd", orAllyTag: "changeling", bleed: 1 },
+    },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "prevent", base: 2, perBloodX: false }, { kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "putInPlayOnSuccess", tags: ["Song of Pan"], unlockActor: true },
+        ],
+      },
     ],
   },
   {
@@ -53074,6 +53093,110 @@ const qufurAmHeru: CardHandler = {
   },
 };
 
+/** Song of Pan: "During your discard phase, burn this card and inflict 1
+ *  unpreventable damage on each Kiasyd or changeling ally you control who did
+ *  not successfully bleed this turn." docs/song-of-pan-arika-design.md */
+const songOfPan: CardHandler = {
+  ...compileSpec(specByName("Song of Pan")),
+  onDiscardPhase(entry, owner, turnSeat, ops) {
+    const controller = entry.controller ?? owner.seat;
+    if (turnSeat !== controller) return;
+    const turn = ops.state.frames.find((f) => f.kind === "turn");
+    const turnNow = turn?.kind === "turn" ? turn.turnNumber : 0;
+    const hit = getSeat(ops.state, controller).minions
+      .filter((m) => m.clan === "Kiasyd" ||
+        (m.kind === "ally" && m.attached.some((p) => p.tags.includes("changeling"))))
+      .filter((m) => !Object.values(m.bledSeats ?? {}).includes(turnNow))
+      .map((m) => m.id);
+    ops.burnPermanent(entry.card.id);
+    for (const id of hit) ops.applyEnvironmentalDamage(id, 1, false);
+  },
+};
+
+/** Huitzilopochtli: "If Huitzilopochtli is ready during your master phase,
+ *  you can burn 1 pool to get +1 master phase action." Once per master phase
+ *  ("During X, do Y"; rules-judge 2026-12-31). */
+const huitzilopochtli: CardHandler = {
+  ...compileSpec(cryptSpecs.find((s) => s.name === "Huitzilopochtli (G2)")!),
+  abilityOptions(entry, owner, ctx) {
+    if (ctx.window !== "turn.master" || owner.minion === null || entry.usedThisTurn) return [];
+    const m = findMinion(ctx.state, owner.minion);
+    if (!m || !isReady(m) || m.controller !== ctx.seat || ctx.turnSeat !== ctx.seat) return [];
+    if (getSeat(ctx.state, ctx.seat).pool < 1) return [];
+    return [{ id: `ability:Huitzilopochtli (G2):${entry.card.id}:master`, kind: "useAbility",
+      label: "Huitzilopochtli: burn 1 pool for +1 master phase action",
+      source: entry.card.id, params: {} }];
+  },
+  useAbility(entry, owner, _choice, ops) {
+    const m = findMinion(ops.state, owner.minion!);
+    if (!m) return;
+    entry.usedThisTurn = true;
+    ops.emit({ type: "PoolBurned", seat: m.controller, amount: 1 });
+    ops.gainMasterActions(m.controller, 1, "now");
+  },
+};
+
+/** Every location a Methuselah controls, on the table or on a minion. */
+function locationsOf(state: GameState, seatId: SeatId): PermanentInPlay[] {
+  const out: PermanentInPlay[] = [];
+  for (const seat of state.seats) {
+    for (const p of seat.permanents) if ((p.controller ?? seat.id) === seatId) out.push(p);
+    for (const m of seat.minions) {
+      for (const p of m.attached) if ((p.controller ?? m.controller) === seatId) out.push(p);
+    }
+  }
+  return out.filter((p) => p.tags.includes("location"));
+}
+
+/** Arika: "If Arika is ready during your prey's unlock phase, your prey
+ *  chooses which locations he or she keeps in play. For each location he or
+ *  she controls, your prey burns 1 pool or burns the location." Once per
+ *  unlock phase [ANK 20250121]. The prey orders it among their unlock effects
+ *  by using the offered option; otherwise it resolves as the phase ends, so
+ *  locations are still usable first [ANK 20200629]. */
+function arikaToll(entry: PermanentInPlay, prey: SeatId, ops: EngineOps): void {
+  entry.usedThisTurn = true;
+  for (const loc of locationsOf(ops.state, prey)) {
+    ops.raiseChoice({ seat: prey, cardName: "Arika (G2)", cardId: entry.card.id, key: "toll",
+      params: { location: loc.card.id } });
+  }
+}
+
+const arika: CardHandler = {
+  ...compileSpec(cryptSpecs.find((s) => s.name === "Arika (G2)")!),
+  abilityAnySeat: true,
+  abilityOptions(entry, owner, ctx) {
+    if (ctx.window !== "turn.unlock" || owner.minion === null || entry.usedThisTurn) return [];
+    const m = findMinion(ctx.state, owner.minion);
+    if (!m || !isReady(m) || ctx.seat !== ctx.turnSeat || ctx.seat !== preyOf(ctx.state, m.controller)) return [];
+    if (locationsOf(ctx.state, ctx.seat).length === 0) return [];
+    return [{ id: `ability:Arika (G2):${entry.card.id}:toll`, kind: "useAbility",
+      label: "Arika: pay 1 pool or burn each of your locations", source: entry.card.id, params: {} }];
+  },
+  useAbility(entry, owner, _choice, ops) {
+    const m = findMinion(ops.state, owner.minion!);
+    if (m) arikaToll(entry, preyOf(ops.state, m.controller), ops);
+  },
+  onAnyUnlockEnd(entry, owner, unlockingSeat, ops) {
+    if (entry.usedThisTurn || owner.minion === null) return;
+    const m = findMinion(ops.state, owner.minion);
+    if (!m || !isReady(m) || unlockingSeat !== preyOf(ops.state, m.controller)) return;
+    arikaToll(entry, unlockingSeat, ops);
+  },
+  choiceOptions(frame, state) {
+    const loc = locationsOf(state, frame.seat).find((p) => p.card.id === frame.params["location"]);
+    if (!loc) return [];
+    const opt = (how: string, label: string): LegalOption => ({
+      id: `choice:Arika (G2):${frame.cardId}:toll:${how}:${loc.card.id}`,
+      kind: "answerChoice", label, params: { how } });
+    return [opt("pool", `Burn 1 pool to keep ${loc.card.name}`), opt("burn", `Burn ${loc.card.name}`)];
+  },
+  applyChoice(frame, choice, ops) {
+    if (choice.params["how"] === "pool") ops.emit({ type: "PoolBurned", seat: frame.seat, amount: 1 });
+    else ops.burnPermanent(frame.params["location"]!);
+  },
+};
+
 /** Donald: the caller is recorded independently of whether the caller remains in play. */
 const donaldCargill: CardHandler = {
   ...compileSpec(cryptSpecs.find(s => s.name === "Donald Cargill (G5)")!),
@@ -60468,6 +60591,9 @@ export function buildHandlerRegistry(): HandlerRegistry {
     cedric,
     donaldCargill,
     qufurAmHeru,
+    songOfPan,
+    huitzilopochtli,
+    arika,
     alabastrom,
     nuSelfUnlock,
     ibnSelfUnlock,

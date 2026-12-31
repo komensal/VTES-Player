@@ -2763,6 +2763,9 @@ export interface PermanentAura {
    *  Methuselah's ("Gangrel **you control**" vs a bare "Assamites"). */
   scope: "controller" | "global";
   clan?: string;
+  /** With `clan`: also reaches allies carrying this tag ("All Kiasyd and
+   *  changeling allies get +1 bleed", Song of Pan). */
+  orAllyTag?: string;
   sect?: Sect;
   /** "**Titled** Brujah get +1 bleed and +1 vote" (New Carthage) — the
    *  aura must not turn an untitled vampire into a vote source.

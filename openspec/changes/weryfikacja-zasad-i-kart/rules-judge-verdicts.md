@@ -417,3 +417,17 @@ Question: "Abraham can play cards requiring a Tremere as if he were a Tremere" /
 Verdict: Confidence: SURE. No. Masters are played by the Methuselah and neither card prints "you" (Mata Hari's does); in-play effects also read the real clan and title.
 Citations: printed text 201634, 201621, 200955; rulebook p. 8 (Master Cards); G00073.
 Test: tests/cards/library-verify-wave-555.test.ts — "is offered a Tremere card; another Malkavian is not" (minion cards only).
+
+### v0.18.29 | 6653.200611 Huitzilopochtli (G2)
+judge: opus
+Question: "If Huitzilopochtli is ready during your master phase, you can burn 1 pool to get +1 master phase action." More than once per phase? With no action left?
+Verdict: once per master phase; usable with 0 master phase actions left.
+Citations: rulebook wording template "During X, do Y" (rulebook-online-2026-12-20.txt l.283), Master Phase section.
+Test: tests/cards/library-verify-wave-558.test.ts "burns 1 pool for +1 master phase action, once per master phase"
+
+### v0.18.29 | 6162.200135 Arika (G2)
+judge: opus
+Question: "For each location he or she controls, your prey burns 1 pool or burns the location." When, and which locations?
+Verdict: once per prey unlock phase, ordered by the prey among unlock effects; every location the prey controls, attached ones included, contested ones excluded.
+Citations: rulebook Unlock Phase and Contested Cards; ANK 20200629, ANK 20250121.
+Test: tests/cards/library-verify-wave-558.test.ts describe "Arika"

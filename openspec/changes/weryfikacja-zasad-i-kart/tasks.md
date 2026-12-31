@@ -1861,7 +1861,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1823 101823 Sociopath (Master)
 - [ ] 3.1824 101824 Sonar (Reaction)
 - [ ] 3.1825 101825 Song in the Dark (Combat)
-- [ ] 3.1826 101826 Song of Pan (Action)
+- [x] 3.1826 101826 Song of Pan (Action)
 - [ ] 3.1827 101827 Song of Serenity (Combat)
 - [ ] 3.1828 101828 Songs of the Distant Vitae (Action)
 - [x] 3.1829 101829 Soul Burn (Combat)
@@ -2787,7 +2787,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6159.200131 Ariadne (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6160.200133 Arianne, The Conqueror (G5) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6161.200134 Ariel (G6) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6162.200135 Arika (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6162.200135 Arika (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6163.200136 Arishat (G6) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6164.200137 Aristotle de Laurent (G3) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6165.200138 Armin Brenner (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3065,7 +3065,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6437.200401 Edith Blount (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6438.200402 Edward Neally (G3) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6439.200403 Edward Vignes (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6440.200404 Effie Lowery (G4) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6440.200404 Effie Lowery (G4) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6441.200405 Egothha (G2) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6442.200406 Ehrich Weiss (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6443.200407 Elena Gutierrez (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3133,7 +3133,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6505.200469 Flavia, Avenging Angel (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6506.200470 Fleurdumal (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6507.200471 Florentina Lengauer (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6508.200472 Fode Kourouma (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6508.200472 Fode Kourouma (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6509.200473 Foureyes (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6510.200474 Francesca Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6511.200475 Francis Milliner (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3278,7 +3278,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6650.200608 Hrothulf (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6651.200609 Huang, Blood Cultist (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6652.200610 Hugo (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6653.200611 Huitzilopochtli (G2) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6653.200611 Huitzilopochtli (G2) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6654.200612 Hukros (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6655.200613 Humo (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6656.200614 Husamettin (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3814,7 +3814,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7186.201136 Pugfar (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7187.201137 Qadir ul-Ghani (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7188.201138 Qawiyya el-Ghaduba (G5) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7189.201139 Queen Anne (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7189.201139 Queen Anne (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7190.201647 Queen Anne (G6) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7191.201140 Quentin (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7192.201141 Quentin King III (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4097,7 +4097,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 7469.201411 unnamed, The (G6) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7470.201412 Unre, Keeper of Golgotha (G2) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7471.201413 Ur-Shulgi, The Shepherd (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7472.201414 Urenna Bunu (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7472.201414 Urenna Bunu (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7473.201415 Uriah Winter (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7474.201416 Uriel (G4) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7475.201417 Urraca (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4228,9 +4228,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7023.100023|The Admonitions — verify ruling against engine: "Cannot be used when a card is played, to draw a card that would cancel it "as it is played". [RTR 20040501]" ([RTR 20040501])
 - [x] 7024.100023|The Admonitions — verify ruling against engine: "If you are the only Methuselah to control a Sabbat vampire, you keep control of The Admonitions each turn. [LSJ 20031121]" ([LSJ 20031121])
 - [x] 7025.100024|Agate Talisman — verify ruling against engine: "Can be equipped by a vampire with capacity less than 4, although they cannot lock it to get a vote. [LSJ 20030607]" ([LSJ 20030607])
-- [ ] 7026.100025|Agent of Power — verify ruling against engine: "Is unique and provides a discipline even when it was not played in the normal fashion (eg. diablerie, {100536|Deviki Prasanta},"
-- [ ] 7027.100025|Agent of Power — verify ruling against engine: "If used as a placeholder to represent something else, its text does not apply (including the "Unique" part). A {101768|Shock"
-- [ ] 7028.100025|Agent of Power — verify ruling against engine: "If you play Agent of Power on a vampire and that vampire plays a {100592|Dual Form} at superior [PRO], the Dual Form gains" ([PRO])
+- [x] 7026.100025|Agent of Power — verify ruling against engine: "Is unique and provides a discipline even when it was not played in the normal fashion (eg. diablerie, {100536|Deviki Prasanta},"
+- [x] 7027.100025|Agent of Power — verify ruling against engine: "If used as a placeholder to represent something else, its text does not apply (including the "Unique" part). A {101768|Shock"
+- [x] 7028.100025|Agent of Power — verify ruling against engine: "If you play Agent of Power on a vampire and that vampire plays a {100592|Dual Form} at superior [PRO], the Dual Form gains" ([PRO])
 - [ ] 7029.100027|Ahriman's Demesne — verify ruling against engine: "'[OBT] The opponent does not go to torpor, {102060|Undead Persistence} cannot be played. [LSJ 20040608] '" ([OBT], [LSJ 20040608])
 - [ ] 7030.100030|The Ailing Spirit — verify ruling against engine: "'[OBE] If one is ousted while having temporary control of a minion, the minion is removed from the game. [LSJ 20081105]'" ([OBE], [LSJ 20081105])
 - [x] 7031.100038|Alastor — verify ruling against engine: "If the weapon retrieved costs blood, that cost is paid by the vampire chosen by the terms. [LSJ 20040518]" ([LSJ 20040518])
@@ -5915,8 +5915,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8710.200106|Anneke — verify ruling against engine: "Her ability only affects the rule restricting who gets to block an action. She must still meet all other requirements"
 - [x] 8711.200116|Antonio d'Erlette — verify ruling against engine: "'Cost reductions apply (eg. {101443|Powerbase: Tshwane}), except if they require an action (eg. {100332|Charisma}). [LSJ"
 - [ ] 8712.200119|Anu Diptinatpa — verify ruling against engine: "Her ability can only be used on an acting bleeding minion. [ANK 20220502]" ([ANK 20220502])
-- [ ] 8713.200135|Arika — verify ruling against engine: "Arika's prey can use a location during her unlock phase before burning it. [ANK 20200629]" ([ANK 20200629])
-- [ ] 8714.200135|Arika — verify ruling against engine: "The effect only triggers once each unlock phase. Any Locations put into play after the effect is resolved are unaffected"
+- [x] 8713.200135|Arika — verify ruling against engine: "Arika's prey can use a location during her unlock phase before burning it. [ANK 20200629]" ([ANK 20200629])
+- [x] 8714.200135|Arika — verify ruling against engine: "The effect only triggers once each unlock phase. Any Locations put into play after the effect is resolved are unaffected"
 - [x] 8715.200136|Arishat — verify ruling against engine: "Her ability applies to Priscus votes and ballots. [LSJ 19971001]" ([LSJ 19971001])
 - [x] 8716.200136|Arishat — verify ruling against engine: "Her ability to force a vampire to abstain can cancel the votes and ballots of the vampire. [LSJ 20100311]" ([LSJ 20100311])
 - [ ] 8717.200138|Armin Brenner — verify ruling against engine: "His ability is applied after the referendum effects are applied, including any oust and pool gained from it. [LSJ 20090115-2]" ([LSJ 20090115-2])
@@ -5981,7 +5981,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8776.200439|Étienne Fauberge — verify ruling against engine: "Allies have no blood, they cannot take directed actions against him, except if they are acting as a vampire. [LSJ 20030815]" ([LSJ 20030815])
 - [ ] 8777.200443|Eurayle Gelasia Mylonas — verify ruling against engine: "Her ability is undirect if you control the target, directed to the controller of the target otherwise. [PIB 20121210]" ([PIB 20121210])
 - [ ] 8778.200448|Eze, The Demon Prince — verify ruling against engine: "His unlock ability is mandatory, it is applied even if the action unlocks him already. [LSJ 20051211]" ([LSJ 20051211])
-- [ ] 8779.200452|Fabrizia Contreraz — verify ruling against engine: "She only gets her votes if your prey controls a ready Camarilla vampire. [PIB 20150713]" ([PIB 20150713])
+- [x] 8779.200452|Fabrizia Contreraz — verify ruling against engine: "She only gets her votes if your prey controls a ready Camarilla vampire. [PIB 20150713]" ([PIB 20150713])
 - [ ] 8780.200459|Fatima al-Faqadi — verify ruling against engine: "Can only use her ability when she is in combat herself. [ANK 20221021]" ([ANK 20221021])
 - [ ] 8781.200500|General Perfidio Díos — verify ruling against engine: "Can use his ability multiple times during the same action. [LSJ 20030605]" ([LSJ 20030605])
 - [x] 8782.200501|Genevieve — verify ruling against engine: "Her votes and ballots must be cast on the same side (for or against). [RBK gaining-votes] [LSJ 20051113-2]" ([RBK gaining-votes], [LSJ 20051113-2])

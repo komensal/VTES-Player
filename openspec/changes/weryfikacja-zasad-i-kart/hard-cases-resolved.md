@@ -1048,3 +1048,7 @@ Checked: found by wave-553: all four carried a flat `handSize: 1` that nothing r
 Decision: do it — no owner decision needed (four separate vampire abilities; printed text answers them)
 
 Resolved in v0.18.25 (wave-554): both entries built.
+
+### 3.1826 101826 | Song of Pan — the whole card was unbuilt (DONE v0.18.29)
+Built: Kiasyd action, seat card with the ally/Kiasyd bleed aura, actor unlock, discard-phase burn and damage; docs/song-of-pan-arika-design.md; library-verify-wave-558.
+Decision: do it — no owner decision needed
