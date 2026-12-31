@@ -112,3 +112,9 @@ Valley's cost, Mr. Winthrop.
 Done afterwards (`docs/referendum-in-action-design.md`): a political action's referendum is now INSIDE the
 action's resolution, its card in limbo until the tally [LSJ 20100112] [LSJ 20070927]; the after-resolution window
 opens after the referendum. Still open: Neonate Breach's vote preview counts a floor, not the board.
+
+## Table 2 reports (checked 2027-01-01)
+
+- *Creeping Sabotage not offered to Goratrix* — not a bug: the card carries the Nosferatu clan icon (KRCG `clans: ["Nosferatu"]`), Goratrix is Tremere.
+- *Cassandra Langely played Deny at [DEM]* — not a bug: basic [dem] plus one Dementation card is superior (the master's "+1 level"). The prompt showed the printed levels, so the model misread it; `ollamaPrompt` now shows the levels a minion plays at (`disciplinesOf`).
+- Decision exam of the live bot on table 1 (1003 decisions, replayed on the trial's own engine 6a4fc88): 42.1% agreement; politics 27.1%, discard 26.9%. The largest group (88): the bot burns a political card from hand for a vote where the model votes with its vampires — the policy priced a hand-card or Edge vote as free. Switch `votecost` (bench spec) prices them; bench pending.

@@ -428,6 +428,12 @@ export interface Weights {
    * cannot pay tolls or mend (p. 31).
    */
   voteTollCost: number;
+  /** What a vote that CONSUMES something costs: burning a political action card from hand ("…burned without
+   *  regard to the text", p. 28) loses a card, burning the Edge loses the Edge. A minion's or the calling card's
+   *  vote is free. 0 (default) prices them as free, as before; the Antigravity exam (2027-01-01) found the live
+   *  bot burning a hand card first in 88 of its vote decisions where the model voted with its vampires. */
+  voteBurnCardCost: number;
+  voteBurnEdgeCost: number;
   /** Taking the Edge is nearly free pool. */
   gainEdge: number;
   /** Announcing a withdrawal (p. 38). Offered only once the library is
@@ -601,6 +607,8 @@ export const DEFAULT_WEIGHTS: Weights = {
   voteBurnMyMinion: -20,
   voteBurnTheirMinion: 6,
   voteTollCost: 1.5,
+  voteBurnCardCost: 0,
+  voteBurnEdgeCost: 0,
   choicePayBlood: 1.5,
   choicePayBloodEmpty: -4,
   choiceDiscardRedundant: 0.4,
@@ -1429,7 +1437,8 @@ export class HeuristicAgent implements Agent {
   ): number {
     const w = this.w;
     const ref = view.referendum;
-    const cost = (o.toll ?? 0) * w.voteTollCost;
+    const cost = (o.toll ?? 0) * w.voteTollCost +
+      (o.source.startsWith("card:") ? w.voteBurnCardCost : o.source === "edge" ? w.voteBurnEdgeCost : 0);
 
     // NEVER PAY INTO A SETTLED REFERENDUM. "More for than against passes,
     // ties fail" (p. 28) — and the engine has already worked out that no

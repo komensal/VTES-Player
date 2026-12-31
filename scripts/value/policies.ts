@@ -159,6 +159,8 @@ export function policyFromName(name: string): PolicySpec {
       let coverCards = false;
       // `bleedcards`: the policy prices bleed action cards as bleeds (balanced:bleedcards, +0.310 VP on the bench).
       let bleedCards = false;
+      // `votecost`: burning a hand card or the Edge for a vote is not free (Antigravity exam, 2027-01-01).
+      let voteCost = false;
       for (const o of opts) {
         const [k, v] = o.split("=");
         if (k === "politics" && v === "policy") defer.add("referendum");
@@ -174,6 +176,7 @@ export function policyFromName(name: string): PolicySpec {
         else if (k === "pass" && v !== undefined && Number.isFinite(Number(v)) && Number(v) > 0) passMargin = Number(v);
         else if (k === "ousted" && v === "net") oustedNet = true;
         else if (k === "bleedcards" && v === undefined) bleedCards = true;
+        else if (k === "votecost" && v === undefined) voteCost = true;
         // 2026-12-28 review fixes: `ownvotes`, `vpfloor`, `cover`, or `fixes` for all three.
         else if (k === "ownvotes" && v === undefined) ownVotes = true;
         else if (k === "vpfloor" && v === undefined) vpFloor = true;
@@ -192,11 +195,12 @@ export function policyFromName(name: string): PolicySpec {
       const keepPolicyChoice = defer.has("political") ? (o: LegalOption) => o.kind === "playCard" && politicalActions().has(o.name) : undefined;
       // `idle` (§6): in another seat's action that is not aimed at this seat and that it cannot block, pass.
       const forcePass = defer.has("idle") ? idleInAction : undefined;
-      const tags = [...(defer.size > 0 ? [`${[...defer].sort().join("+")} by policy`] : []), ...(rules ? ["rules"] : []), ...(rules2 ? ["rules2"] : []), ...(samples > 1 ? [`samples=${samples}`] : []), ...(replies === "model" ? ["replies"] : []), ...(horizon !== "action" ? [`horizon=${horizon}`] : []), ...(maxOptions !== null ? [`options=${maxOptions}`] : []), ...(passMargin > 0 ? [`pass=${passMargin}`] : []), ...(oustedNet ? ["ousted=net"] : []), ...(treeSims > 0 ? [`tree=${treeSims}`] : []), ...(treeC !== undefined ? [`treeC=${treeC}`] : []), ...(treeWorlds > 1 ? [`worlds=${treeWorlds}`] : []), ...(treeBelief ? ["belief"] : []), ...(bleedCards ? ["bleedcards"] : []), ...(ownVotes ? ["ownvotes"] : []), ...(vpFloor ? ["vpfloor"] : []), ...(coverCards ? ["cover"] : [])];
+      const tags = [...(defer.size > 0 ? [`${[...defer].sort().join("+")} by policy`] : []), ...(rules ? ["rules"] : []), ...(rules2 ? ["rules2"] : []), ...(samples > 1 ? [`samples=${samples}`] : []), ...(replies === "model" ? ["replies"] : []), ...(horizon !== "action" ? [`horizon=${horizon}`] : []), ...(maxOptions !== null ? [`options=${maxOptions}`] : []), ...(passMargin > 0 ? [`pass=${passMargin}`] : []), ...(oustedNet ? ["ousted=net"] : []), ...(treeSims > 0 ? [`tree=${treeSims}`] : []), ...(treeC !== undefined ? [`treeC=${treeC}`] : []), ...(treeWorlds > 1 ? [`worlds=${treeWorlds}`] : []), ...(treeBelief ? ["belief"] : []), ...(bleedCards ? ["bleedcards"] : []), ...(voteCost ? ["votecost"] : []), ...(ownVotes ? ["ownvotes"] : []), ...(vpFloor ? ["vpfloor"] : []), ...(coverCards ? ["cover"] : [])];
       const name = tags.length > 0 ? `search(value, ${tags.join(", ")})` : "search(value)";
       // `rules2` (§9) is the second batch on top of the first.
       const baseWeights = rules2 ? { softRules: 1, softRules2: 1 } : rules ? { softRules: 1 } : null;
-      const policyWeights = bleedCards ? { ...(baseWeights ?? {}), bleedActionCards: 1 } : baseWeights;
+      const withBleed = bleedCards ? { ...(baseWeights ?? {}), bleedActionCards: 1 } : baseWeights;
+      const policyWeights = voteCost ? { ...(withBleed ?? {}), voteBurnCardCost: 2, voteBurnEdgeCost: 2.5 } : withBleed;
       const extra = { ...(policyWeights ? { policyWeights } : {}), ...(samples > 1 ? { samples } : {}), ...(replies === "model" ? { replies } : {}), ...(horizon !== "action" ? { horizon } : {}), ...(maxOptions !== null ? { maxOptions } : {}), ...(passMargin > 0 ? { passMargin } : {}), ...(treeSims > 0 ? { treeSims } : {}), ...(treeC !== undefined ? { treeC } : {}), ...(treeWorlds > 1 ? { treeWorlds } : {}), ...(treeBelief ? { treeBelief } : {}), ...(ownVotes ? { ownVotes } : {}), ...(vpFloor ? { vpFloor } : {}), ...(coverCards ? { coverCards } : {}) };
       return { name, make: (s) => new SafeAgent(new SearchAgent({ registry, seed: s, weights, valueModel: model, ...extra, ...(policyWindow ? { policyWindow } : {}), ...(keepPolicyChoice ? { keepPolicyChoice } : {}), ...(forcePass ? { forcePass } : {}) })) };
     }

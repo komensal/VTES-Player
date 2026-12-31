@@ -444,3 +444,16 @@ describe("paired comparison", () => {
     expect({ ...a, decisionMs: 0 }).toEqual({ ...b, decisionMs: 0 });
   }, 30_000);
 });
+
+describe("the prompt shows the Discipline levels a minion plays at", () => {
+  it("printed basic [dem] plus one Dementation reads as superior (Antigravity trial, Cassandra Langely)", () => {
+    const state = threeSeatGame();
+    const v = makeMinion("C", "Alice", { disciplines: { dem: "basic" } });
+    v.attached.push({ card: { id: "m1", name: "Dementation" }, locked: false, controller: "Alice", owner: "Alice", usedThisPhase: false, statics: { disciplineBoost: "dem", capacityBonus: 1 }, tags: ["discipline"] });
+    state.seats[0]!.minions.push(v);
+    const dp = { seq: 1, seat: "Alice", window: "turn.minion", options: [{ id: "pass", kind: "pass" as const, label: "pass" }, { id: "end", kind: "end" as const, label: "end" }] };
+    const prompt = ollamaPrompt(dp as never, dp.options as never, viewFor(state, "Alice"));
+    expect(prompt).toContain('"dem":"superior"');
+    expect(prompt).not.toContain('"dem":"basic"');
+  });
+});

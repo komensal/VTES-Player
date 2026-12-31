@@ -6,7 +6,7 @@ import { HeuristicAgent } from "./heuristic.ts";
 import { loadCatalog } from "../cards/catalog.ts";
 import { RULE_SECTIONS, ruleText } from "../ui/rules.ts";
 import { preyOf, predatorOf } from "./seats.ts";
-import { capacityOf, contestName } from "../engine/derived.ts";
+import { capacityOf, contestName, disciplinesOf } from "../engine/derived.ts";
 
 const RULES: Record<string, string[]> = {
   combat: ["combat", "damage"], referendum: ["titles", "terms", "actions"], action: ["actions", "blocking"],
@@ -130,7 +130,9 @@ export function ollamaPrompt(dp: DecisionPoint, options: LegalOption[], view: Pl
   const minionSummary = (m: PlayerView["seats"][number]["minions"][number]) => ({
     id: m.id, name: m.name, kind: m.kind, blood: m.blood, capacity: m.capacity,
     strength: m.strength, bleed: m.bleedAmount, locked: m.locked, torpor: m.inTorpor,
-    disciplines: m.disciplines, title: m.title, attached: m.attached.map((p) => p.card.name),
+    // The levels it plays at — printed plus Discipline cards and other boosts (Antigravity trial: Cassandra with
+    // one Dementation read as basic [dem]).
+    disciplines: disciplinesOf(m), title: m.title, attached: m.attached.map((p) => p.card.name),
   });
   const seats = view.seats.map((seat) => ({
     id: seat.id, pool: seat.pool, ousted: seat.ousted, victoryPoints: seat.victoryPoints,

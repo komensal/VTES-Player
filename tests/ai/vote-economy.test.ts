@@ -249,3 +249,34 @@ describe("the policy's use of it", () => {
     expect(decide(state(), buy("fail"))).toBe("pass");
   });
 });
+
+describe("burning a hand card or the Edge for a vote is not free (voteBurnCardCost / voteBurnEdgeCost)", () => {
+  // Antigravity exam 2027-01-01: the live bot burned a political card from hand before voting with its vampires.
+  const opts = (decided?: "pass" | "fail"): LegalOption[] => [
+    { id: "pass", kind: "pass", label: "pass" },
+    { id: "vote:card:k1:against", kind: "castVote", label: "burn", source: "card:k1", count: 1, inFavor: false, ...(decided ? { decided } : {}) },
+    { id: "vote:card:k1:for", kind: "castVote", label: "burn", source: "card:k1", count: 1, inFavor: true, ...(decided ? { decided } : {}) },
+    { id: "vote:V1:against", kind: "castVote", label: "a", source: "V1", count: 1, inFavor: false, ...(decided ? { decided } : {}) },
+    { id: "vote:V1:for", kind: "castVote", label: "f", source: "V1", count: 1, inFavor: true, ...(decided ? { decided } : {}) },
+  ];
+  const priced = (s: GameState, options: LegalOption[]): string => {
+    const dp: DecisionPoint = { seq: 1, seat: ME, window: "referendum.polling", options };
+    return new HeuristicAgent({ seed: 5, weights: { voteBurnCardCost: 2, voteBurnEdgeCost: 2.5 } }).decide(dp, options, viewFor(s, ME));
+  };
+  it("the free vampire vote goes first", () => {
+    expect(priced(state(), opts())).toBe("vote:V1:against");
+  });
+  it("a hand card is still burned when it is the only vote left and the outcome is live", () => {
+    expect(priced(state(), opts().filter((o) => !o.id.startsWith("vote:V1")))).toBe("vote:card:k1:against");
+  });
+  it("never into a settled referendum", () => {
+    expect(priced(state(), opts("pass").filter((o) => !o.id.startsWith("vote:V1")))).toBe("pass");
+  });
+  it("control: unpriced (the default), the card and the vampire tie on score and the card can come first", () => {
+    const options = opts();
+    const dp: DecisionPoint = { seq: 1, seat: ME, window: "referendum.polling", options };
+    const plain = new HeuristicAgent({ seed: 5 });
+    const v = viewFor(state(), ME);
+    expect(plain.score(options[1]!, dp, v)).toBe(plain.score(options[3]!, dp, v));
+  });
+});
