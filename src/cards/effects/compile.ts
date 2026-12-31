@@ -853,6 +853,18 @@ function disciplinesBarredOn(m: MinionState): { any: string[]; modifier: string[
   return out;
 }
 
+/** During an action or its referendum, a minion other than the acting one,
+ *  outside combat, plays a combined card as its REACTION. The action frame
+ *  is gone by the referendum, which records its caller instead. */
+function reactsNotActs(m: MinionState): boolean {
+  if (!barScope || barScope.combat) return false;
+  const frames = barScope.state.frames;
+  const referendum = frames.find((f) => f.kind === "referendum");
+  if (referendum?.kind === "referendum") return referendum.callingMinion !== m.id;
+  const action = barScope.action ?? frames.find((f) => f.kind === "action");
+  return action?.kind === "action" && action.acting !== m.id;
+}
+
 function canPlayMode(m: MinionState, mode: CardMode, spec: CardSpec): boolean {
   if (inscriptionUse && (mode.level !== inscriptionUse.level || !modeNamesDiscipline(mode, "tha"))) return false;
   if (barScope && mode.discipline !== null) {
@@ -863,6 +875,17 @@ function canPlayMode(m: MinionState, mode: CardMode, spec: CardSpec): boolean {
   }
   if (
     m.attached.some((p) => p.statics.cannotPlayAnyCard === true || (p.statics.cannotPlayCardNames ?? []).includes(spec.name))
+  ) {
+    return false;
+  }
+  // "He cannot … play reaction cards" (Basir, The Eternal Mask). A card that
+  // is ALSO a modifier or combat card is barred only when it would be played
+  // as the reaction: by a minion that is neither acting nor in combat.
+  const types = COST_TYPES_BY_CARD_TYPE[spec.cardType];
+  if (
+    types.includes("reaction") &&
+    (types.length === 1 || reactsNotActs(m)) &&
+    m.attached.some((p) => (p.statics.cannotPlayCardTypes ?? []).includes("reaction"))
   ) {
     return false;
   }
@@ -15381,6 +15404,15 @@ function compileMasterCard(spec: CardSpec): CardHandler {
           args.controller = play.seat;
         }
         ops.putPermanentInPlay(args);
+        // Basir: "after you use a master phase action to put a master
+        // Discipline card on him" — "you" is his controller.
+        if (tags.includes("discipline") && args.attachTo) {
+          const host = findMinion(ops.state, args.attachTo);
+          const gain = host && host.controller === play.seat
+            ? host.attached.reduce((n, p) => n + (p.statics.bloodOnOwnDisciplineMaster ?? 0), 0)
+            : 0;
+          if (gain > 0) ops.emit({ type: "BloodGained", minion: args.attachTo, amount: gain });
+        }
         if (spec.permanent.chooseHunter && play.params["chosen"]) {
           const placed = ops.state.seats.flatMap((s) => s.minions.flatMap((m) => m.attached))
             .find((p) => p.card.id === play.card.id);

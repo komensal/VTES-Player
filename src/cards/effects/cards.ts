@@ -41647,7 +41647,9 @@ export const cryptSpecs: CardSpec[] = [
       flatCrypt(200172, "Bartholomew (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
     flatCrypt(200173, "Basil (G2)", { opposingStrengthBonus: { amount: 1, older: true } }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
       flatCrypt(200174, "Basilia (G1)", { handStrikesAlwaysAggravated: true }),
-      cryptPerm(200175, "Basir (G4)", {}), // fala 46 wierna (300) cryptPerm
+      // "He cannot block or play reaction cards"; the master Discipline gain
+      // is paid where the master resolves (compileMasterCard).
+      cryptPerm(200175, "Basir (G4)", { statics: { cannotBlock: true, cannotPlayCardTypes: ["reaction"], bloodOnOwnDisciplineMaster: 1 } }),
     flatCrypt(200176, "Batsheva (G4)", { conditional: [{strength: 1, inCombatWith: {kind: "vampire", clan: "Tzimisce"}}] }), // fala 46 wierna (300) statics
     flatCrypt(200177, "Batsheva (G4 ADV)", { conditional: [{strength: 1, inCombatWith: {kind: "vampire", clan: "Malkavian"}}] }), // fala 46 wierna (300) statics
     // "Sabbat: Beast cannot play action cards. He cannot have or use
@@ -41935,7 +41937,9 @@ export const cryptSpecs: CardSpec[] = [
       cryptPerm(200556, "Gwyedd (G4)", { lockFailedYounger: { undirectedOnly: true } }),
       cryptPerm(200557, "Haakon Mortensen (G2)", { phaseActs: [{ window: "unlock", do: { kind: "toUncontrolled", from: "self", clans: ["Gangrel", "Gangrel antitribu"] } }], grantedAction: { do: "addBlood", anyUnlocked: true, directed: true } }),
     flatCrypt(200558, "Hadrian Garrick (G2)", { strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-    flatCrypt(200559, "Hafsa, The Watcher (G5)", { bleed: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+    // "Camarilla vampires must burn 1 blood to attempt to block Hafsa.
+    // Assamites get +1 bleed against you" — a drawback, not her own bleed.
+    flatCrypt(200559, "Hafsa, The Watcher (G5)", { blockToll: { amount: 1, payWith: "blood", kinds: ["vampire"], sect: "camarilla" }, clanBleedsController: { clan: "Banu Haqim", amount: 1 } }),
     cryptPerm(200560, "Hagar Stone (G5)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200561, "Halim Bey (G4)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200563, "Handsome Dan (G6)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)

@@ -4407,7 +4407,9 @@ export class VtesEngine implements EngineOps {
       for (const p of bearer.attached) {
         if (!p.tags.includes("weapon") || used.has(p.card.id)) continue;
         const handler = this.registry[p.card.name];
-        if (!handler?.abilityOptions || cannotUseEquipmentEntry(bearer, p, handler.isEquipment === true)) continue;
+        // The wielder is the RETAINER, so the employer's own "cannot use
+        // weapons" does not apply [LSJ 20040607].
+        if (!handler?.abilityOptions || cannotUseEquipmentEntry(bearer, p, handler.isEquipment === true, true)) continue;
         for (const o of handler.abilityOptions(p, { seat: bearer.controller, minion }, this.strikeContext(bearer.controller))) {
           if (o.kind !== "useAbility") continue;
           const action = o.params["action"] ?? "";

@@ -2009,6 +2009,13 @@ export interface PermanentStatics {
    *  Soul): read in `currentBleed` against the Methuselah recorded on the
    *  entry (`againstSeat`) when the card was put on the bearer. */
   bleedAgainstRecordedSeat?: number;
+  /** "Assamites get +N bleed against you" (Hafsa): a printed drawback that
+   *  favours every vampire of that clan bleeding the bearer's controller,
+   *  while the bearer is ready. Read by `bleedAuraAgainst`. */
+  clanBleedsController?: { clan: string; amount: number };
+  /** "Gains 1 blood after you use a master phase action to put a master
+   *  Discipline card on him" (Basir) — read where the master resolves. */
+  bloodOnOwnDisciplineMaster?: number;
   /** "If the attached minion is BLOCKED, they burn N blood or life before
    *  block resolution" (Phantasmagoria superior). Not `blockCosts` (paid
    *  by the blocker to attempt) and not `notBlockPenalties` (paid for
@@ -2509,6 +2516,8 @@ export interface PermanentStatics {
     payWith: "blood" | "bloodOrLife";
     /** Restrict the toll to the printed kind of blocker, e.g. vampires. */
     kinds?: MinionKind[];
+    /** "CAMARILLA vampires must burn 1 blood…" (Hafsa). */
+    sect?: Sect;
     /** Only vampires younger than the acting bearer pay (Mithras). */
     youngerOnly?: boolean;
     /** "Allies and younger vampires" (Transcendent Laibon). */

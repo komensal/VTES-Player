@@ -678,6 +678,15 @@ export function bleedAuraAgainst(
     if (aura.maxCapacity !== undefined && capacityOf(acting) > aura.maxCapacity) continue;
     total += aura.bleedAgainstController;
   }
+  // "Assamites get +1 bleed against you" (Hafsa) — on the ready vampire
+  // herself rather than on a card in play.
+  for (const m of getSeat(state, target).minions) {
+    if (!isReady(m)) continue;
+    for (const p of m.attached) {
+      const c = p.statics.clanBleedsController;
+      if (c && acting.clan === c.clan) total += c.amount;
+    }
+  }
   return total;
 }
 
@@ -1969,7 +1978,7 @@ export function cannotBeEquipped(m: MinionState, kind: "equipment" | "retainer",
 }
 
 /** Restrictions on using equipment are not restrictions on possessing it. */
-export function cannotUseEquipmentEntry(m: MinionState, entry: PermanentInPlay, isEquipment: boolean): boolean {
+export function cannotUseEquipmentEntry(m: MinionState, entry: PermanentInPlay, isEquipment: boolean, byRetainer = false): boolean {
   if (m.barredWeapon === entry.card.id) return true;
   // Erosion: a card ON the minion bars melee weapons (any weapon tagged melee).
   if (entry.tags.includes("weapon") && entry.tags.includes("melee") &&
@@ -1977,7 +1986,7 @@ export function cannotUseEquipmentEntry(m: MinionState, entry: PermanentInPlay, 
   const own = m.attached.find((p) => p.card.id === m.id)?.statics;
   return !!own && ((!!own.cannotBeEquipped && (isEquipment || entry.tags.includes("equipment")) &&
       !(own.cannotBeEquipped.exceptLocations && entry.tags.includes("location"))) ||
-    (!!own.cannotUseWeapons && entry.tags.includes("weapon")));
+    (!byRetainer && !!own.cannotUseWeapons && entry.tags.includes("weapon")));
 }
 
 /** "a wraith or zombie ally you control" — the gate's whole vocabulary. */
@@ -2491,6 +2500,7 @@ export function blockTollFor(
     ...(actor?.attached ?? []).flatMap((p) => {
       const t = p.statics.blockToll;
       if (!t) return [];
+      if (t.sect !== undefined && minion.sect !== t.sect) return [];
       if (t.youngerOnly && !(t.alliesToo && minion.kind === "ally") &&
           (!actor || minion.kind !== "vampire" || capacityOf(minion) >= capacityOf(actor))) return [];
       if (t.maxCapacity !== undefined && (minion.kind !== "vampire" || capacityOf(minion) > t.maxCapacity)) return [];

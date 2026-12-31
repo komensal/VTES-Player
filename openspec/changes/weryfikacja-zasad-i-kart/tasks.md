@@ -2829,7 +2829,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6201.200172 Bartholomew (G2) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6202.200173 Basil (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6203.200174 Basilia (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6204.200175 Basir (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6204.200175 Basir (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6205.200176 Batsheva (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6206.200177 Batsheva (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6207.200178 Bear Paw (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3226,7 +3226,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6598.200556 Gwyedd (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6599.200557 Haakon Mortensen (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6600.200558 Hadrian Garrick (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6601.200559 Hafsa, The Watcher (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6601.200559 Hafsa, The Watcher (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6602.200560 Hagar Stone (G5) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6603.200561 Halim Bey (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6604.200562 Hamid Mansour (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3274,7 +3274,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6646.200604 Horatio Ballard (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6647.200605 Horde, The (G6) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6648.200606 Horrock (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6649.200607 Howler (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6649.200607 Howler (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6650.200608 Hrothulf (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6651.200609 Huang, Blood Cultist (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6652.200610 Hugo (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3394,7 +3394,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6766.200727 Jost Werner (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6767.200728 Jozz (G6) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6768.200729 Juan Cali (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6769.200730 Juanita Santiago (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6769.200730 Juanita Santiago (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6770.200731 Jubal (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6771.200732 Judah (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6772.200733 Juggler (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3487,7 +3487,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6859.200815 Laszlo Mirac (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6860.200816 Laura Goldman (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6861.200817 Laurent de Valois (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6862.200818 Layla bint-Nadr (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6862.200818 Layla bint-Nadr (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6863.200819 Lázár Dobrescu (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6864.200820 Lazarus (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6865.200821 Lazarus (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3530,7 +3530,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6902.200858 Lorenzo Detuono (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6903.200859 Lorrie Dunsirn (G4) (Abomination) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6904.200860 Louhi (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6905.200861 Louis de Maisonneuve (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6905.200861 Louis de Maisonneuve (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6906.200862 Louis Fortier (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6907.200863 Louis Fortier (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6908.200864 Luanda Magere (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3966,7 +3966,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7338.201282 Shemti (G5) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7339.201283 Sheva Carr (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7340.201284 Shiloh Marie, Vengeance (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7341.201285 Siamese, The (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7341.201285 Siamese, The (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7342.201286 Sigrid Bekker (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7343.201287 Silas (G6) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7344.201288 Silvia Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -5046,7 +5046,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7841.101083|Leech — verify ruling against engine: "Can target a vampire with no blood [RTR 20010711]" ([RTR 20010711])
 - [ ] 7842.101084|Left for Dead — verify ruling against engine: "Effects to begin a new combat cannot be used on the Left for Dead ally as he is not ready. [LSJ 20020509]" ([LSJ 20020509])
 - [ ] 7843.101085|Legacy — verify ruling against engine: "The burn option can be used if all your unmerged advanced vampires are in torpor. [LSJ 20091203]" ([LSJ 20091203])
-- [ ] 7844.101087|Legacy of Pander — verify ruling against engine: "Multiple copies in play give only 1 vote in total to non-titled Panders. [LSJ 20010819] [PIB 20130723]" ([LSJ 20010819], [PIB 20130723])
+- [x] 7844.101087|Legacy of Pander — verify ruling against engine: "Multiple copies in play give only 1 vote in total to non-titled Panders. [LSJ 20010819] [PIB 20130723]" ([LSJ 20010819], [PIB 20130723])
 - [ ] 7845.101088|Legacy of Power — verify ruling against engine: "May be used if one of your vampires is in combat with an ally. In this case, your vampire goes into torpor and the ally"
 - [ ] 7846.101088|Legacy of Power — verify ruling against engine: "Is played during combat. [ANK 20200109]" ([ANK 20200109])
 - [ ] 7847.101088|Legacy of Power — verify ruling against engine: "If the combat continues or a new combat begins (eg. {101507|Psyche!}), the vampires do not go into torpor. [RTR 20020501]" ([RTR 20020501])
@@ -6010,8 +6010,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8805.200593|Hermana Hambrienta Menor — verify ruling against engine: "If she creates a vampire (eg. {100633|The Embrace}), they are not Mexico Circle, they are each in their own individual"
 - [x] 8806.200604|Horatio Ballard — verify ruling against engine: "Cannot use his special ability to become a Prince if he has changed sect and is no longer Camarilla. [LSJ 20030202]" ([LSJ 20030202])
 - [ ] 8807.200606|Horrock — verify ruling against engine: "Card with disciplines choices (eg. [pro]/[obf]) are considered of the discipline they are played as. [PIB 20150924-2]" ([pro], [obf], [PIB 20150924-2])
-- [ ] 8808.200607|Howler — verify ruling against engine: "She can have and equip weapons, but not use them. [LSJ 20100321]" ([LSJ 20100321])
-- [ ] 8809.200607|Howler — verify ruling against engine: "A {100819|Ghoul Retainer} on her can use a weapon she is holding [LSJ 20040607]" ([LSJ 20040607])
+- [x] 8808.200607|Howler — verify ruling against engine: "She can have and equip weapons, but not use them. [LSJ 20100321]" ([LSJ 20100321])
+- [x] 8809.200607|Howler — verify ruling against engine: "A {100819|Ghoul Retainer} on her can use a weapon she is holding [LSJ 20040607]" ([LSJ 20040607])
 - [x] 8810.200608|Hrothulf — verify ruling against engine: "Only burns the Edge if the action is successful. [LSJ 20030519]" ([LSJ 20030519])
 - [ ] 8811.200612|Hukros — verify ruling against engine: "He can accumulate as many cards as he likes with his special, at the rate of one each unlock. [LSJ 20070320-2]" ([LSJ 20070320-2])
 - [ ] 8812.200625|Igo the Hungry — verify ruling against engine: "His ability only applies to the default rulebook hunt action (eg. he gets {101119|Loki's Gift} +1 stealth). [PIB 20150820-2]" ([PIB 20150820-2])

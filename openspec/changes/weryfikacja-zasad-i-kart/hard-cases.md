@@ -165,6 +165,18 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 
 ## Decided — do next
 
+### 3.2064 102067 Undue Influence — only +1 stealth built (found by the 2026-12-31 03:40 batch; tasks 3.2064, 8522.102067, and the ruling item 7165.100198 touches it)
+Text: "+1 stealth action. Requires an Anarch. Choose a vampire in your uncontrolled region. [chi] Ⓓ Move 1 blood from a crypt card in any uncontrolled region to the chosen vampire. [pre] Ⓓ Bleed. If the bleed is successful, add 1 blood to the chosen vampire. [qui] Add 1 blood to the chosen vampire. If the amount of blood equals or exceeds their capacity, move them to your ready region." Missing: Anarch requirement, uncontrolled target, all three effects, the move to ready. LSJ 20060623 (no uncontrolled vampire → unplayable); BCAN (100198) affects it [ANK 20240118-2] [LSJ 20060414].
+Decision: do it — no owner decision needed (three uncontrolled-region effects in one card)
+
+### 3.1255 101255 Muricia's Call — only +1 stealth built (found by the 2026-12-31 03:40 batch)
+Text: "+1 stealth employ retainer action. [ani] Search your library for a retainer that requires Animalism. This vampire employs that retainer (pay cost as normal). Shuffle your library afterward. [ani][spi] As [ani] above, and the retainer has an additional life. [ANI][SPI] As [ani][spi] above, and unlock this acting vampire at the end of the turn." Missing: the search and employ (extend `searchHandOrLibraryPlay`: library only, discipline filter), the combo modes, the extra life, the end-of-turn unlock; it is an EMPLOY action (group G00132 rulings).
+Decision: do it — no owner decision needed (new search filter and two new riders)
+
+### 3.2162 102165 Web of Knives Recruit — only +1 stealth built (found by the 2026-12-31 03:40 batch; tasks 3.2162, 8598.102165)
+Text: "+1 stealth action. Put this card in play in your uncontrolled region with 3 training counters. During your unlock phase, burn 1 training counter from this card. You can burn training counters from no more than two Web of Knives Recruit cards each unlock phase. After the last training counter is burned, move this card to your ready region; it becomes a 3-capacity (non-unique) Independent Assamite with Celerity [cel], Obfuscate [obf], Potence [pot], Quietus [qui] and 3 blood who is Blood cursed." LSJ 20060616-2: putting it in play is not an action to put a vampire in play (no BCAN -1 stealth). Also check the spec's `unique: true` and `poolCost: 1` against the raw data.
+Decision: do it — no owner decision needed (library card that becomes a vampire from the uncontrolled region)
+
 ## Resolved
 
 Moved to `hard-cases-resolved.md` — append finished entries there.

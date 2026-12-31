@@ -183,7 +183,7 @@ describe("Hiding in the Open", () => {
 });
 
 describe("Legacy of Pander", () => {
-  it("gives an untitled Pander one vote, however many copies", () => {
+  it("LSJ 20010819: multiple copies give an untitled Pander only one vote [PIB 20130723]", () => {
     const t = called("Legacy of Pander", { sect: "sabbat" });
     const w = find(t.state, "W");
     Object.assign(w, { clan: "Pander", title: null });
