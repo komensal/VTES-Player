@@ -107,6 +107,11 @@ Question: "Beast cannot play action cards." (Q1) May Beast play a POLITICAL ACTI
 Checked: rules-judge (opus) 2026-12-31: UNSURE on both; SURE that Action, Equipment, Retainer and Ally cards are barred and that bleed, hunt and actions granted by cards in play are not. Suggested: Q1 = yes, he may (separate printed type); Q2 = no (the card has the Action type). Built that way; tests/cards/library-verify-wave-544.test.ts (rulings 8728/8729 ticked). To close: confirm or reject, then tick 6208.200179.
 Decision: —
 
+### 4 200455 | Fakir al Sidi — does the failed referendum still poll? (tasks 6490.200455)
+Question: "Fakir can burn 3 blood during the polling step of a political action before votes and ballots are cast to have the referendum fail." Does the referendum end on the spot (nobody casts votes, as Vox Domini) or does polling go on with the result forced to fail (as Yoruba Shrine, same words "have the referendum fail")? It matters for cards that read votes on a failed referendum (Tradition Upheld).
+Checked: rules-judge (opus) 2026-12-31: UNSURE; suggested: polling goes on (Yoruba Shrine reading, rulebook decides failure at resolution). G00022, G00039 cover only usability; vekn thread 43688 the same. Built that way 2026-12-31; everything else tested in tests/cards/library-verify-wave-549.test.ts. To close: confirm (or switch to ops.endPollingAndFail), then tick 6490.200455.
+Decision: —
+
 ## Imbued expansion — parked for its own change
 
 Owner decision 2026-12-07: Imbued (and conviction) are IN SCOPE and must be
@@ -164,10 +169,6 @@ Text: "Gehenna. Requires at least one other Gehenna card in play. Each imbued ca
 Text: "Master: unique location. Requires a ready imbued. When an imbued successfully performs an action, lock this card to move 1 blood from the blood bank to an imbued in your uncontrolled region." Handler is an empty entry (poolCost 1, unique) and no test. Build with the imbued change.
 
 ## Decided — do next
-
-### 3.2162 102165 Web of Knives Recruit — only +1 stealth built (found by the 2026-12-31 03:40 batch; tasks 3.2162, 8598.102165)
-Text: "+1 stealth action. Put this card in play in your uncontrolled region with 3 training counters. During your unlock phase, burn 1 training counter from this card. You can burn training counters from no more than two Web of Knives Recruit cards each unlock phase. After the last training counter is burned, move this card to your ready region; it becomes a 3-capacity (non-unique) Independent Assamite with Celerity [cel], Obfuscate [obf], Potence [pot], Quietus [qui] and 3 blood who is Blood cursed." LSJ 20060616-2: putting it in play is not an action to put a vampire in play (no BCAN -1 stealth). Also check the spec's `unique: true` and `poolCost: 1` against the raw data.
-Decision: do it — no owner decision needed (library card that becomes a vampire from the uncontrolled region)
 
 ## Resolved
 

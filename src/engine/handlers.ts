@@ -1213,6 +1213,22 @@ export interface EngineOps {
   shuffleIntoLibrary(cardId: CardInstanceId): void;
   /** Burn a permanent in play (Vessel eating a Blood Doll). */
   burnPermanent(cardId: CardInstanceId, unguarded?: boolean): void;
+  /** "After the last training counter is burned, move this card to your
+   *  ready region; it becomes a … vampire" (Web of Knives Recruit). The seat
+   *  permanent leaves its place without going anywhere else and arrives as
+   *  a ready, unlocked vampire carrying its own card. */
+  seatCardBecomesVampire(
+    seat: SeatId,
+    cardId: CardInstanceId,
+    token: {
+      capacity: number;
+      blood: number;
+      clan: string;
+      sect: "camarilla" | "anarch" | "sabbat" | "independent" | "laibon";
+      disciplines: Record<string, "basic" | "superior">;
+      bloodCursed?: boolean;
+    },
+  ): void;
   /** End any "Do not replace until" wait on the card in play and draw its
    *  replacement now if it was still owed (Black Hand Ritual). */
   endDelayedReplacement(cardId: CardInstanceId): void;

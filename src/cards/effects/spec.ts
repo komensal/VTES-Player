@@ -6401,7 +6401,11 @@ export interface CardSpec {
         | { kind: "votesToEach"; clan: string }
         /** "Reveal the top card of your crypt, then move it to the bottom; if it
          *  is an older vampire, <this> gets +1 vote" (Tubarão). */
-        | { kind: "cryptTopOlder" };
+        | { kind: "cryptTopOlder" }
+        /** "…to have the referendum fail" (Fakir al Sidi). */
+        | { kind: "failReferendum" };
+      /** "…before votes and ballots are cast". */
+      beforeVotesCast?: boolean;
       politicalOnly?: boolean;
       /** Usable while in torpor [ANK 20180307-2]. */
       anyState?: boolean;
@@ -7306,6 +7310,12 @@ export interface CardSpec {
       title?: VampireTitle;
       /** `addBlood`: any Methuselah's ready minion. */
       anyReady?: boolean;
+      /** `burnMinion`: only allies ("burn an ally", Quincy). */
+      alliesOnly?: boolean;
+      /** `burnMinion`: "with two Ⓓ actions" — the first successful action
+       *  only marks the target; the same action against it in a LATER turn
+       *  burns it [ANK 20170202]. docs/two-action-burn-design.md */
+      twoActions?: boolean;
       /** `burnPermanent` (location): TAKE control instead of burning it. */
       stealLocation?: boolean;
       /** `burnPermanent` (location): only from a Methuselah who controls
@@ -7615,7 +7625,20 @@ export interface CardSpec {
       /** How many copies may be ticked in one unlock phase. */
       maxCardsPerPhase: number;
       /** What happens when the last counter goes. */
-      payoff: "returnUndeadAllyFromAshHeap";
+      payoff: "returnUndeadAllyFromAshHeap" | "becomeVampire";
+      /** "During your unlock phase, burn 1 counter" with no "can": the
+       *  tick is compulsory, and the seat cannot pass until the allowed
+       *  number of copies has ticked (Web of Knives Recruit). */
+      mandatory?: boolean;
+      /** `becomeVampire`: what the card turns into. */
+      vampire?: {
+        capacity: number;
+        blood: number;
+        clan: string;
+        sect: Sect;
+        disciplines: Record<string, "basic" | "superior">;
+        bloodCursed?: boolean;
+      };
     };
     /** "During your unlock phase, you may look at this vampire's
      *  controller's hand" (Deep Cover Agent): the CARD's controller sees

@@ -1027,3 +1027,7 @@ Decision: do it — no owner decision needed (three uncontrolled-region effects 
 ### 3.1255 101255 Muricia's Call — only +1 stealth built (DONE v0.18.19)
 Built: library search for an Animalism retainer, combo versions, extra life, end-of-turn unlock; tests in library-verify-wave-548.
 Decision: do it — no owner decision needed (new search filter and two new riders)
+
+### 3.2162 102165 Web of Knives Recruit — only +1 stealth built (DONE v0.18.20)
+Built: the card waits in play with 3 training counters (compulsory unlock tick, two copies a phase) and becomes a ready Blood cursed Banu Haqim vampire; the unsupported `unique` flag is gone and it now requires Banu Haqim; docs/two-action-burn-design.md; tests in library-verify-wave-549.
+Decision: do it — no owner decision needed (library card that becomes a vampire from the uncontrolled region)

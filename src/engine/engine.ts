@@ -2589,6 +2589,7 @@ export class VtesEngine implements EngineOps {
           // that "all crypt cards represent unique minions" (p. 17) is
           // modelled. Both cards print the word.
           nonUnique: ev.nonUnique === true,
+          ...(ev.bloodCursed ? { bloodCursed: true } : {}),
           clan: ev.clan,
           sect: ev.sect,
           // "…and cannot perform actions this turn" (Creation Rites) — the
@@ -13941,6 +13942,43 @@ export class VtesEngine implements EngineOps {
       cost: pool,
       ...(args.extraTags ? { extraTags: args.extraTags } : {}),
     });
+  }
+
+  seatCardBecomesVampire(
+    seat: SeatId,
+    cardId: string,
+    token: Parameters<EngineOps["seatCardBecomesVampire"]>[2],
+  ): void {
+    const controller = getSeat(this.state, seat);
+    const at = controller.permanents.findIndex((p) => p.card.id === cardId);
+    if (at < 0) return;
+    const [entry] = controller.permanents.splice(at, 1);
+    this.emit({
+      type: "VampireTokenEnteredPlay",
+      seat,
+      minion: cardId,
+      cardId,
+      name: entry!.card.name,
+      capacity: token.capacity,
+      blood: token.blood,
+      clan: token.clan,
+      sect: token.sect,
+      disciplines: { ...token.disciplines },
+      nonUnique: true,
+      ...(token.bloodCursed ? { bloodCursed: true } : {}),
+    });
+    // Its own card rides as a self-attached entry, which files it in the ash
+    // heap if the vampire burns (p. 16).
+    this.emit({
+      type: "PermanentEnteredPlay",
+      seat,
+      cardId,
+      name: entry!.card.name,
+      attachedTo: cardId,
+      statics: {},
+      tags: ["vampire"],
+    });
+    this.notifyEnterPlay(cardId);
   }
 
   burnPermanent(cardId: string, unguarded = false, consumeDeclined = false): void {

@@ -39420,10 +39420,34 @@ export const cardSpecs: CardSpec[] = [
     cardType: "action",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    requiresClan: ["Banu Haqim"],
+    // docs/two-action-burn-design.md §2: a seat permanent standing for the
+    // card in the uncontrolled region; it becomes the vampire itself.
+    permanent: {
+      where: "seat",
+      statics: {},
+      tags: [],
+      unlockCountdown: {
+        maxCardsPerPhase: 2,
+        payoff: "becomeVampire",
+        mandatory: true,
+        vampire: {
+          capacity: 3,
+          blood: 3,
+          clan: "Banu Haqim",
+          sect: "independent",
+          disciplines: { cel: "basic", obf: "basic", pot: "basic", qui: "basic" },
+          bloodCursed: true,
+        },
+      },
+    },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: null,
+        effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSuccess", counters: 3 }],
+      },
     ],
   },
   {
@@ -41861,7 +41885,8 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(200450, "Ezmerelda (G2)", { statics: { bleed: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
       condCrypt(200452, "Fabrizia Contreraz (G4)", [{ votes: -2, controller: { preyControlsNoReady: "camarilla" } }], {}),
       cryptPerm(200454, "Fairuza (G5)", { statics: { conditional: [{bleed: -1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {}}}] } }), // fala 46 wierna (300) cryptPerm
-    cryptPerm(200455, "Fakir al Sidi (G4)", { statics: { bleed: 1, strength: 1, pressPerCombat: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
+    // G00039: usable while locked or in torpor, once per referendum.
+    cryptPerm(200455, "Fakir al Sidi (G4)", { statics: { bleed: 1, strength: 1, pressPerCombat: 1 }, pollingAbility: { blood: 3, do: { kind: "failReferendum" }, beforeVotesCast: true, politicalOnly: true, anyState: true } }),
       flatCrypt(200456, "Falhu Shibaba (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200457, "Faruq (G2)", { strength: 1 }), // fala 46 wierna (300) statics
     cryptPerm(200458, "Father Juan Carlos (G4)", { boosts: [{ blood: 1, gain: "stealth", amount: 1, bleedPenalty: 1 }] }),
@@ -42416,7 +42441,9 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(201140, "Quentin (G2)", { pollingAbility: { blood: 1, do: { kind: "abstain", who: "any" }, politicalOnly: true } }),
     cryptPerm(201142, "Quentin King III (G3 ADV)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(201143, "Qufur am-Heru (G2)", {}), // ability: bespoke `qufurAmHeru` (ash-heap return)
-    flatCrypt(201144, "Quincy, The Trapper (G3)", { stealth: 1 }), // fala 32 wierna (421)
+    // "Quincy may burn an ally controlled by your predator or prey with two
+    // +1 stealth Ⓓ actions" — no innate stealth. docs/two-action-burn-design.md
+    cryptPerm(201144, "Quincy, The Trapper (G3)", { grantedAction: { do: "burnMinion", scope: "predatorOrPrey", alliesOnly: true, twoActions: true, stealth: 1, directed: true } }),
     flatCrypt(201145, "Quinton McDonnell (G1)", { strength: 1 }), // fala 32 wierna (421)
     flatCrypt(201146, "Quira, The Bitch Queen (G2)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201147, "Rabbat, The Sewer Goddess (G4)", {}), // fala 47 wierna (300) vanilla

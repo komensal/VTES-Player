@@ -6831,7 +6831,9 @@ function addCombatAftermath(
       const bearer = owner.minion ? findMinion(ctx.state, owner.minion) : null;
       const rf = ctx.referendum;
       if (!bearer || bearer.controller !== ctx.seat || !rf || ctx.window !== "referendum.polling" ||
-          !referendumOpenToPlay(rf) || (poll.politicalOnly && rf.variant !== "political") ||
+          !referendumOpenToPlay(rf, { beforeVotes: poll.beforeVotesCast === true }) ||
+          (poll.do.kind === "failReferendum" && rf.forcedFail === true) ||
+          (poll.politicalOnly && rf.variant !== "political") ||
           (!poll.anyState && !isReady(bearer)) || bearer.blood < poll.blood ||
           rf.usedSources.includes(`poll:${entry.card.id}`)) return out;
       const act = poll.do;
@@ -6842,6 +6844,10 @@ function addCombatAftermath(
       });
       if (act.kind === "votesToEach") {
         add("votes", `each ready ${act.clan} you control gets +1 vote`, {});
+        return out;
+      }
+      if (act.kind === "failReferendum") {
+        add("fail", "the referendum fails", {});
         return out;
       }
       if (act.kind === "cryptTopOlder") {
@@ -6874,6 +6880,12 @@ function addCombatAftermath(
       const act = poll.do;
       if (act.kind === "abstain") {
         ops.forceAbstain(choice.params["target"]!);
+        return;
+      }
+      if (act.kind === "failReferendum") {
+        // Polling still runs, as for Yoruba Shrine's same words (rules-judge
+        // UNSURE — open with the owner).
+        ops.failReferendum();
         return;
       }
       if (act.kind === "cryptTopOlder") {
@@ -18364,6 +18376,7 @@ function grantedTargetFits(
   if (ga.targetSect !== undefined && m.sect !== ga.targetSect) return false;
   if (ga.targetTitled && (m.kind !== "vampire" || !m.title)) return false;
   if (ga.targetNotSect !== undefined && (m.kind !== "vampire" || m.sect === ga.targetNotSect)) return false;
+  if (ga.alliesOnly && m.kind !== "ally") return false;
   return !(ga.targetClans && !(m.clan !== null && ga.targetClans.includes(m.clan)));
 }
 
@@ -23799,7 +23812,43 @@ export function compileSpec(printed: CardSpec): CardHandler {
       ops.endCombatFromOutside();
     };
   }
-  if (perm?.unlockCountdown) {
+  if (perm?.unlockCountdown?.mandatory) {
+    // Web of Knives Recruit: "During your unlock phase, burn 1 training
+    // counter" — compulsory, so an automatic unlock effect the seat orders
+    // and cannot pass over [LSJ 20110121]; "from no more than two … each
+    // unlock phase" drops the other copies' descriptors once two have gone.
+    const uc = perm.unlockCountdown;
+    const priorAutomatic = handler.automaticUnlockEffects?.bind(handler);
+    handler.automaticUnlockEffects = (entry, owner, unlockingSeat, state) => {
+      const effects = priorAutomatic?.(entry, owner, unlockingSeat, state) ?? [];
+      // `where: "seat"` only: once it is a vampire the card rides on itself
+      // and holds no counters.
+      if (unlockingSeat !== owner.seat || owner.minion !== null || (entry.counters ?? 0) <= 0) return effects;
+      return [...effects, { key: "trainingTick", label: `${spec.name}: burn a counter (${entry.counters} left)` }];
+    };
+    const priorResolve = handler.resolveAutomaticUnlockEffect?.bind(handler);
+    handler.resolveAutomaticUnlockEffect = (entry, owner, unlockingSeat, key, ops) => {
+      if (key !== "trainingTick") {
+        priorResolve?.(entry, owner, unlockingSeat, key, ops);
+        return;
+      }
+      const tf = ops.state.frames.find((f) => f.kind === "turn");
+      if (tf?.kind !== "turn") return;
+      const seat = getSeat(ops.state, owner.seat);
+      const uses = (seat.unlockPhaseCardUses ??= {});
+      const prior = uses[spec.name];
+      const count = prior && prior.turn === tf.turnNumber ? prior.count + 1 : 1;
+      uses[spec.name] = { turn: tf.turnNumber, count };
+      if (count >= uc.maxCardsPerPhase) {
+        tf.pendingUnlockEffects = (tf.pendingUnlockEffects ?? []).filter((e) => e.key !== "trainingTick" || e.cardName !== spec.name);
+      }
+      ops.addCounters(entry.card.id, -1);
+      if ((entry.counters ?? 0) > 0) return;
+      if (uc.payoff === "becomeVampire" && uc.vampire) {
+        ops.seatCardBecomesVampire(owner.seat, entry.card.id, uc.vampire);
+      }
+    };
+  } else if (perm?.unlockCountdown) {
     const uc = perm.unlockCountdown;
     const priorOptions = handler.abilityOptions?.bind(handler);
     handler.abilityOptions = (entry, owner, ctx) => {
@@ -25429,10 +25478,14 @@ function addCryptAbilities(
       }
       for (const a of answers(ctx.state, controller, actor, ctx.registry)) {
         if (ga.do === "stealEdge" && a.params["holder"] === controller) continue;
+        // "Two different turns" [ANK 20170202]: not the second half on the
+        // turn of the first.
+        const half = ga.twoActions ? entry.halfDone?.[a.params["target"]!] : undefined;
+        if (half !== undefined && ctx.state.frames.some((f) => f.kind === "turn" && f.turnNumber === half)) continue;
         out.push({
           id: `act:${spec.name}:${entry.card.id}:granted:${actor.id}:${a.key}`,
           kind: "useEntryAction",
-          label: `${actor.name}: ${a.label} (${spec.name})`,
+          label: `${actor.name}: ${a.label}${!ga.twoActions ? "" : half === undefined ? " (first of two actions)" : " (second action)"} (${spec.name})`,
           source: entry.card.id,
           minion: actor.id,
           actionKey: `granted:${gaIndex}`,
@@ -25735,7 +25788,17 @@ function addCryptAbilities(
         case "unlockMinion": {
           const m = p["target"] ? findMinion(ops.state, p["target"]) : null;
           if (!m) return;
-          if (ga.do === "burnMinion") ops.burnMinion(m.id);
+          if (ga.do === "burnMinion" && ga.twoActions) {
+            const tf = ops.state.frames.find((f) => f.kind === "turn");
+            const turn = tf?.kind === "turn" ? tf.turnNumber : 0;
+            const first = entry.halfDone?.[m.id];
+            if (first === undefined) (entry.halfDone ??= {})[m.id] = turn;
+            else if (first !== turn) {
+              delete entry.halfDone![m.id];
+              ops.burnMinion(m.id);
+            }
+          }
+          else if (ga.do === "burnMinion") ops.burnMinion(m.id);
           else if (ga.do === "damageMinion") {
             ops.applyEnvironmentalDamage(m.id, ga.amount ?? 1, ga.aggravated === true);
             // "Burn after use" — only a RESOLVED action burns the card.

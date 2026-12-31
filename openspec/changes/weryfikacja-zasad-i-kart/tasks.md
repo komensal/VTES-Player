@@ -2197,7 +2197,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2159 102162 Waxen Poetica (Equipment)
 - [x] 3.2160 102163 Weakness (Combat)
 - [x] 3.2161 102164 Weather Control (Combat)
-- [ ] 3.2162 102165 Web of Knives Recruit (Action)
+- [x] 3.2162 102165 Web of Knives Recruit (Action)
 - [x] 3.2163 102166 Week of Nightmares (Master)
 - [x] 3.2164 102167 Weeping Stone (Master)
 - [ ] 3.2165 102168 Weigh the Heart (Action Modifier)
@@ -2718,7 +2718,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6090.200063 Alvaro, The Scion of Angelica (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6091.200064 Amadeo (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6092.200065 Amaravati (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6093.200066 Amavi (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6093.200066 Amavi (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6094.200067 Amber (G5) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6095.200068 Ambrogino Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6096.200069 Ambrogino Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2964,16 +2964,16 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6336.200302 Cristos Mantigo (G3) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6337.200304 Crusher (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6338.200305 Cybele (G4) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6339.200306 Cynthia Ingold (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6339.200306 Cynthia Ingold (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6340.200307 Cyscek (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6341.200308 Daliah (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6342.200309 Daliyah (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6343.200310 Damaskenos, Herald of Leandro (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6344.200311 Dame Hollerton (G4) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6344.200311 Dame Hollerton (G4) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6345.200312 Dan Murdock (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6346.200313 Dancin' Dana (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6347.200314 Dancin' Dana (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6348.200315 Dani (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6348.200315 Dani (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6349.200316 Danielle Diron (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6350.200317 Danielle Diron (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6351.200318 Danny Larkshill (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3218,7 +3218,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6590.200549 Gustaphe Brunnelle (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6591.200550 Gustav Breidenstein (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6592.200551 Gustav Mallenhous (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6593.200552 Gustavo Morales (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6593.200552 Gustavo Morales (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6594.200553 Gwen Brand (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6595.200554 Gwendolyn (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6596.200555 Gwendolyn Fleming (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3820,7 +3820,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7192.201141 Quentin King III (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7193.201142 Quentin King III (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7194.201143 Qufur am-Heru (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7195.201144 Quincy, The Trapper (G3) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7195.201144 Quincy, The Trapper (G3) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7196.201145 Quinton McDonnell (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7197.201146 Quira, The Bitch Queen (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7198.201147 Rabbat, The Sewer Goddess (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4138,7 +4138,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7510.201449 Violet Tremain (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7511.201450 Violette Prentiss (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7512.201451 Virgil (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7513.201452 Virginie, Prodigy (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7513.201452 Virginie, Prodigy (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7514.201453 Viri (G6) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7515.201454 Virstania, The Great Mother (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7516.201455 Vittorio Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -5800,7 +5800,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8595.102164|Weather Control — verify ruling against engine: "The damage is environmental. [RTR 19970630]" ([RTR 19970630])
 - [x] 8596.102164|Weather Control — verify ruling against engine: "The damage is applied even if the combat ends prematurely (eg. by {200929|Mariel, Lady Thunder}, {100040|Alpha Glint})."
 - [x] 8597.102164|Weather Control — verify ruling against engine: "Both minions have the opportunity to play prevention and non-prevention pre-range effects before mending the damage. If"
-- [ ] 8598.102165|Web of Knives Recruit — verify ruling against engine: "It is not an action to put a vampire in play (eg. {100198|Blood Cult Awareness Network} does not give it -1 stealth)."
+- [x] 8598.102165|Web of Knives Recruit — verify ruling against engine: "It is not an action to put a vampire in play (eg. {100198|Blood Cult Awareness Network} does not give it -1 stealth)."
 - [ ] 8599.102168|Weigh the Heart — verify ruling against engine: "'[AUS][SER] Cards and effects that are played "as the action is announced" must be played before playing "regular" action" ([AUS], [SER])
 - [ ] 8600.102168|Weigh the Heart — verify ruling against engine: "'[AUS][SER] If the action targets multiple Methuselah, you choose one minion, which must be controlled by one of the target" ([AUS], [SER])
 - [ ] 8601.102168|Weigh the Heart — verify ruling against engine: "'[AUS][SER] Replace the action card (if any) before playing it. [ANK 20181208]'" ([AUS], [SER], [ANK 20181208])
@@ -6146,7 +6146,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8941.201132|Prejudice — verify ruling against engine: "Can only use his ability when he is bleeding. [ANK 20180514]" ([ANK 20180514])
 - [ ] 8942.201136|Pugfar — verify ruling against engine: "His ability to give a press can only be used during the press step. [PIB 20150121]" ([PIB 20150121])
 - [ ] 8943.201138|Qawiyya el-Ghaduba — verify ruling against engine: "Her ability can be used only once per minion phase. [ANK 20190207] [RBK wording-templates]" ([ANK 20190207], [RBK wording-templates])
-- [ ] 8944.201144|Quincy, The Trapper — verify ruling against engine: "His ability means he must perform the same action twice in two different turns. Tokens can be used to keep track of it"
+- [x] 8944.201144|Quincy, The Trapper — verify ruling against engine: "His ability means he must perform the same action twice in two different turns. Tokens can be used to keep track of it"
 - [ ] 8945.201147|Rabbat, The Sewer Goddess — verify ruling against engine: "Her hunt ability may be used even when she is at full capacity. One blood goes to your pool directly even if it would"
 - [ ] 8946.201147|Rabbat, The Sewer Goddess — verify ruling against engine: "If she strikes to send a vampire to torpor, that vampire is wounded (if they play {102068|Undying Tenacity}, they go to"
 - [ ] 8947.201148|Rachel Brandywine — verify ruling against engine: "When using her ability, make all discards and redraws first, then shuffle the discards back into the library. [RTR 20030519]" ([RTR 20030519])

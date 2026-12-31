@@ -396,3 +396,10 @@ Question: "Only one Hell-for-Leather can be played at a given Discipline each co
 Verdict: Confidence: SURE. The limit is table-wide (either combatant), one per Discipline per combat; all three modes are basic.
 Citations: card text; G00086 (LSJ 20011204-3, PIB 20130704).
 Test: tests/cards/library-verify-wave-517.test.ts — "only one Hell-for-Leather per Discipline each combat, counting BOTH combatants".
+
+### v0.18.20 | 4 201452 Virginie, Prodigy
+judge: opus
+Question: "During an action, Virginie can burn 1 blood to get +1 bleed." May she use it more than once in the same bleed action?
+Verdict: Confidence: SURE. No — once per action; the "During X, do Y" template allows one Y per X for each card.
+Citations: rulebook "Wording templates" (rulebook-fifth-edition.md l.746); G00117 (ANK 20231124, LSJ 19970718).
+Test: tests/cards/library-verify-wave-549.test.ts — "G00117 (ANK 20231124 / LSJ 19970718): only in a bleed action, before resolution; once per action".

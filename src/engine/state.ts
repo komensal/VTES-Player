@@ -2846,6 +2846,10 @@ export interface PermanentInPlay {
    *  (the vampire returns unlocked). docs/descent-into-darkness-design.md */
   descended?: { minion: MinionState; unlock: boolean };
   usedThisPhase: boolean;
+  /** "…with two Ⓓ actions" (Quincy): the targets the first of the two has
+   *  succeeded against, and the turn it did. Targets gone from play are
+   *  simply never offered again. docs/two-action-burn-design.md */
+  halfDone?: Record<MinionId, number>;
   /** This card does not unlock during its next unlock phase (House of Sorrow). */
   skipNextUnlock?: boolean;
   /** The same latch per printed clause, for a card with clauses in more
@@ -3782,6 +3786,8 @@ export type GameEvent =
       /** Static abilities on the self-attached card text. */
       statics?: PermanentStatics;
       tags?: string[];
+      /** "…who is Blood cursed" (Web of Knives Recruit). */
+      bloodCursed?: boolean;
     }
   /** A card in play leaves its place WITHOUT going to the ash heap: it is about
    *  to re-enter play elsewhere (Call the Great Beast: "move this card to your
