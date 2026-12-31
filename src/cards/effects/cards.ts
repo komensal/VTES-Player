@@ -12,6 +12,7 @@ import {
   allocToParams,
   applyReferendumRiders,
   attachTargets,
+  burnAvailablePool,
   compileSpec,
   controllerMeetsRequirements,
   enumerateAllocations,
@@ -44302,9 +44303,9 @@ const firstTradition = (base: CardHandler): CardHandler => {
   return {
     ...base,
     onAnyUnlock(entry, owner, seat, ops) {
-      ops.emit({ type: "PoolBurned", seat, amount: 2 });
+      const burned = burnAvailablePool(ops, seat, 2);
       if ((entry.controller ?? owner.seat) !== seat) return;
-      ops.addCounters(entry.card.id, 2);
+      ops.addCounters(entry.card.id, burned);
       if ((entry.counters ?? 0) >= 6) ops.burnPermanent(entry.card.id);
     },
     choiceOptions(frame) {
@@ -53820,7 +53821,7 @@ const caveOfApples: CardHandler = {
 const creepingSabotage: CardHandler = {
   ...compileSpec(specByName("Creeping Sabotage")),
   onControllerUnlock(_entry, owner, ops) {
-    ops.emit({ type: "PoolBurned", seat: preyOf(ops.state, owner.seat), amount: 1 });
+    burnAvailablePool(ops, preyOf(ops.state, owner.seat), 1);
   },
 };
 
@@ -53834,7 +53835,7 @@ const armyOfRats: CardHandler = {
     for (const p of getSeat(ops.state, owner.seat).permanents) {
       if (p.card.name === "Army of Rats") p.usedThisPhase = true;
     }
-    ops.emit({ type: "PoolBurned", seat: preyOf(ops.state, owner.seat), amount: 1 });
+    burnAvailablePool(ops, preyOf(ops.state, owner.seat), 1);
   },
 };
 
@@ -57682,7 +57683,7 @@ const betrayer = (base: CardHandler): CardHandler => ({
     }
     if (copies.length > 1 || copies[0]!.controller !== unlockingSeat) return;
     if (unlockingSeat === (entry.controller ?? owner.seat)) return;
-    ops.emit({ type: "PoolBurned", seat: unlockingSeat, amount: 1 });
+    burnAvailablePool(ops, unlockingSeat, 1);
     ops.raiseChoice({ seat: unlockingSeat, cardName: "Betrayer", cardId: entry.card.id, key: "guess", optional: true });
   },
   choiceOptions(frame, state) {
@@ -57985,7 +57986,7 @@ const leadershipVacuum = (base: CardHandler): CardHandler => ({
     const replaced = getSeat(ops.state, unlockingSeat).minions.some((m) =>
       m.kind === "vampire" && isReady(m) && (capacityOf(m) >= 8 || m.title !== null));
     if (replaced) ops.burnPermanent(entry.card.id);
-    else if ((entry.counters ?? 0) > 0) ops.emit({ type: "PoolBurned", seat: unlockingSeat, amount: entry.counters! });
+    else if ((entry.counters ?? 0) > 0) burnAvailablePool(ops, unlockingSeat, entry.counters!);
   },
 });
 

@@ -130,6 +130,17 @@ import { slaveOfClan } from "./slaves.ts";
 // Shared helpers
 // ---------------------------------------------------------------------------
 
+/**
+ * A recurring automatic pool burn stops at zero. Several triggers can fire in
+ * one phase before the oust check, and the ones after the pool is empty must
+ * not take it negative (compiled unlock drains clamp the same way).
+ */
+export function burnAvailablePool(ops: EngineOps, seat: SeatId, amount: number): number {
+  const burn = Math.min(Math.max(0, amount), Math.max(0, getSeat(ops.state, seat).pool));
+  if (burn > 0) ops.emit({ type: "PoolBurned", seat, amount: burn });
+  return burn;
+}
+
 /** "An action directed at a location" (Ensconced): the target permanent is a
  *  location card, whoever controls it. */
 export function actionDirectedAtLocation(state: GameState, af: ActionFrame): boolean {
@@ -24050,9 +24061,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
         const torpid = getSeat(ops.state, turnSeat).minions.filter(
           (m) => m.kind === "vampire" && m.inTorpor,
         ).length;
-        if (torpid > 0) {
-          ops.emit({ type: "PoolBurned", seat: turnSeat, amount: eff.amount * torpid });
-        }
+        if (torpid > 0) burnAvailablePool(ops, turnSeat, eff.amount * torpid);
         return;
       }
       if (eff.kind === "burnBloodUnlessHunted") {

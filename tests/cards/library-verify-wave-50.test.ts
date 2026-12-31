@@ -100,6 +100,17 @@ describe("The Path of Lilith", () => {
     alice.engine.burnPermanent("c");
     expect(find(alice.state, "W").counters?.["torture"] ?? 0).toBe(0);
   });
+
+  it("does not burn below 0 when the tortured vampire's controller has no pool left (self-play gen-11)", () => {
+    const t = start(name);
+    play(t);
+    find(t.state, "W").counters = { torture: 1 };
+    t.state.seats[1]!.pool = 0;
+    const alice = phase(t, "Alice", "unlock", { unlockDone: false });
+    alice.engine.decision();
+    expect(alice.state.seats[1]!.pool).toBe(0);
+    expect(alice.state.seats.every((s) => s.pool >= 0)).toBe(true);
+  });
 });
 
 describe("Thicker than Blood", () => {

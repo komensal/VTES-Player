@@ -71,6 +71,16 @@ describe("Curse of Nitocris", () => {
     runTrace(m.engine, [["Bob", choices(m, name).find((i) => i.endsWith(":Carol"))!]]);
     expect(holder(m.state, name)).toBe("Carol");
   });
+
+  it("does not burn below 0 when an earlier unlock drain emptied the pool (self-play gen-11)", () => {
+    const t = start(name);
+    play(t, plays(t).find((i) => i.includes(":Bob:"))!);
+    t.state.seats[1]!.pool = 0;
+    const bob = phase(t, "Bob", "unlock", { unlockDone: false });
+    bob.engine.decision();
+    expect(bob.state.seats[1]!.pool).toBe(0);
+    expect(bob.state.seats.every((s) => s.pool >= 0)).toBe(true);
+  });
 });
 
 describe("Vicissitude Poisoning", () => {

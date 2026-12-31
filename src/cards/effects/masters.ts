@@ -26,7 +26,7 @@ import {
   preyOf,
   vampireCircle,
 } from "../../engine/index.ts";
-import { attachTargets, compileSpec } from "./compile.ts";
+import { attachTargets, burnAvailablePool, compileSpec } from "./compile.ts";
 import type { CardSpec } from "./spec.ts";
 
 type Owner = { seat: SeatId; minion: string | null };
@@ -95,7 +95,7 @@ function curseOfNitocris(spec: CardSpec): CardHandler {
       });
     },
     onControllerUnlock(entry, owner, ops) {
-      ops.emit({ type: "PoolBurned", seat: controllerOf(entry, owner), amount: 1 });
+      burnAvailablePool(ops, controllerOf(entry, owner), 1);
     },
     onEdgeGained(entry, owner, _seat, ops) {
       ops.raiseChoice({
@@ -420,7 +420,7 @@ function pathOfLilith(spec: CardSpec): CardHandler {
       if (unlocking !== controllerOf(entry, owner)) return;
       for (const seat of ops.state.seats) {
         if (!seat.ousted && seat.minions.some((m) => m.kind === "vampire" && (m.counters?.["torture"] ?? 0) > 0)) {
-          ops.emit({ type: "PoolBurned", seat: seat.id, amount: 1 });
+          burnAvailablePool(ops, seat.id, 1);
         }
       }
     },

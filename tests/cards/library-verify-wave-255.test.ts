@@ -436,6 +436,16 @@ describe("Creeping Sabotage (102213) — X blood", () => {
     new VtesEngine(state, testRegistry).decision();
     expect(state.seats[1]!.pool).toBe(8);
   });
+
+  it("two copies at 1 pool burn the last pool, never below 0 (self-play gen-11)", () => {
+    const { state } = table(2, 0, 3);
+    state.seats[1]!.pool = 1;
+    const tf = state.frames[0]!;
+    if (tf.kind === "turn") Object.assign(tf, { phase: "unlock", unlockDone: false });
+    new VtesEngine(state, testRegistry).decision();
+    expect(state.seats[1]!.pool).toBe(0);
+    expect(state.seats.every((s) => s.pool >= 0)).toBe(true);
+  });
 });
 
 // ---------------------------------------------------------------------------
