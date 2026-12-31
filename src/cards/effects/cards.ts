@@ -49204,6 +49204,9 @@ const hideTheMind: CardHandler = {
   // is hand-rolled, and a card that answers no type is invisible to every
   // play-cost modifier and every card that filters by type.
   costTypes: () => ["actionModifier", "combat"],
+  // Printed [obf] in both modes. Hand-rolled, so it must say so itself: without it every "card requiring X" reader
+  // (bans, cost modifiers, ash-heap plays) saw a Discipline-less card (audit 2026-12-30).
+  requiresDisciplines: () => ["obf"],
   // Both modes cancel (docs/out-of-turn-cancels-design.md §4).
   cancelsAsPlayed: () => true,
   options(card, ctx) {
@@ -54411,6 +54414,11 @@ const platinumProtocol: CardHandler = {
   name: "The Platinum Protocol",
   bloodCost: 0,
   isActionCard: true,
+  // "In the hand, library, or ash heap, the card is considered to require any and/or all Disciplines listed on it"
+  // [LSJ 20011204-3] [PIB 20130704]. Once played it requires only the ones used; this hook is given no minion, so
+  // a play-time reader (an action toll, a cancel keyed on a Discipline) also sees all three — a recorded deviation
+  // (docs/partial-support.md). Before the audit of 2026-12-30 it answered none.
+  requiresDisciplines: () => ["obf", "pre", "pro"],
   options(card, ctx) {
     if (ctx.window !== "turn.minion") return [];
     const seat = getSeat(ctx.state, ctx.seat);
