@@ -25172,6 +25172,16 @@ function addCryptAbilities(
           }
           break;
         }
+        case "stealAlly": {
+          for (const s of state.seats) {
+            if (s.ousted || s.id === seat) continue;
+            for (const m of s.minions) {
+              if (m.kind !== "ally" || untargetableBy(m, seat, actor)) continue;
+              out.push({ key: `steal:${m.id}`, label: `steal ${m.name} (${s.id})`, params: { target: m.id }, targetMinion: m.id });
+            }
+          }
+          break;
+        }
         case "demonRaid": {
           for (const s of state.seats) {
             if (s.ousted || s.id === seat) continue;
@@ -25459,6 +25469,9 @@ function addCryptAbilities(
       if (ga.do === "unlockControlledVampireOrMummy" && entry.grantedActionUses?.some(
         (use) => use.minion === actor.id && use.key === "cryptGrantedAction",
       )) return out;
+      if (ga.oneAbility && entry.grantedActionUses?.some(
+        (use) => use.minion === actor.id && use.key === "cryptGrantedAction",
+      )) return out;
       // The cost gates the OPTION as well as being paid: a price the
       // actor cannot meet is not a choice. Paid at RESOLUTION (p. 27),
       // so a blocked action spends nothing.
@@ -25705,6 +25718,11 @@ function addCryptAbilities(
             ops.burnMinion(entry.card.id);
             ops.removeFromAshHeap(seat, entry.card.id);
           }
+          return;
+        }
+        case "stealAlly": {
+          const m = p["target"] ? findMinion(ops.state, p["target"]) : null;
+          if (m) ops.changeMinionControl(m.id, af.actingSeat);
           return;
         }
         case "demonRaid": {
@@ -26126,6 +26144,45 @@ function addCryptAbilities(
     };
   }
 
+  const give = perm?.unlockGiveBlood;
+  if (give !== undefined) {
+    const priorOptions = handler.abilityOptions?.bind(handler);
+    handler.abilityOptions = (entry, owner, ctx) => {
+      const out = [...(priorOptions?.(entry, owner, ctx) ?? [])];
+      const bearer = owner.minion ? findMinion(ctx.state, owner.minion) : null;
+      if (!bearer || !isReady(bearer) || bearer.blood < 1 || entry.usedThisPhase ||
+          ctx.window !== "turn.unlock" || ctx.seat !== bearer.controller || ctx.turnSeat !== bearer.controller) return out;
+      const n = Math.min(give, bearer.blood);
+      const offer = (key: string, who: string, params: Record<string, string>): void => {
+        out.push({ id: `ability:${spec.name}:${entry.card.id}:give:${key}`, kind: "useAbility",
+          label: `${spec.name}: move ${n} blood to ${who}`, source: entry.card.id,
+          params: { act: "giveBlood", ...params } });
+      };
+      for (const s of ctx.state.seats) {
+        if (s.ousted) continue;
+        for (const m of s.minions) {
+          if (m.id !== bearer.id && m.kind === "vampire" && canGainBlood(m)) offer(m.id, m.name, { target: m.id });
+        }
+      }
+      for (const u of getSeat(ctx.state, bearer.controller).uncontrolled) {
+        offer(u.card.id, `${u.card.name} (uncontrolled)`, { card: u.card.id });
+      }
+      return out;
+    };
+    const priorUse = handler.useAbility?.bind(handler);
+    handler.useAbility = (entry, owner, choice, ops) => {
+      if (choice.params["act"] !== "giveBlood") return priorUse?.(entry, owner, choice, ops);
+      const bearer = owner.minion ? findMinion(ops.state, owner.minion) : null;
+      if (!bearer) return;
+      const n = Math.min(give, bearer.blood);
+      entry.usedThisPhase = true;
+      const target = choice.params["target"];
+      ops.emit({ type: "BloodBurned", minion: bearer.id, amount: n });
+      if (target) ops.emit({ type: "BloodGained", minion: target, amount: n });
+      else ops.emit({ type: "UncontrolledBloodAdded", seat: bearer.controller, minion: choice.params["card"]!, amount: n });
+    };
+  }
+
   // In-play paid bleed abilities: some affect their bearer, others the
   // acting minion, even across the table. Costs are paid by the bearer.
   const bleedForBlood = perm?.bleedForBlood;
@@ -26176,11 +26233,13 @@ function addCryptAbilities(
     handler.abilityOptions = (entry, owner, ctx) => {
       const out: LegalOption[] = [...(priorOptions?.(entry, owner, ctx) ?? [])];
       const bearer = owner.minion ? findMinion(ctx.state, owner.minion) : null;
-      if (!bearer || bearer.controller !== ctx.seat || !isReady(bearer)) return out;
+      if (!bearer || bearer.controller !== ctx.seat) return out;
       const af = ctx.action;
       const rf = ctx.referendum;
       boosts.forEach((b, i) => {
         if (bearer.blood < b.blood) return;
+        if (!b.usableInTorpor && !isReady(bearer)) return;
+        if (b.lockBearer && bearer.locked) return;
         // Who receives an intercept boost: the bearer, or — "give another
         // Camarilla vampire you control +1 intercept" (Gianni) — the blocker.
         let recipientId: string = bearer.id;
@@ -26211,7 +26270,8 @@ function addCryptAbilities(
             if (!(currentIntercept(ctx.state, af.actionId, blocker.id) < currentStealth(ctx.state, af.actionId))) return;
             recipientId = blocker.id;
           }
-          if (b.gain === "bleed" && !(af.actionKind === "bleed" && af.acting === bearer.id)) return;
+          if (b.gain === "bleed" && !(af.actionKind === "bleed" &&
+              (b.otherActingInfernal ? af.acting !== bearer.id && isInfernal(acting) : af.acting === bearer.id))) return;
           if (b.gain === "reduceBleed") {
             if (!(af.actionKind === "bleed" && af.target === ctx.seat && currentBleed(ctx.state, af) > 0)) return;
             if (b.againstAllyOrYounger && !(acting.kind === "ally" || capacityOf(acting) < capacityOf(bearer))) return;
@@ -26227,7 +26287,7 @@ function addCryptAbilities(
           out.push({
             id: `ability:${spec.name}:${entry.card.id}:boost:${i}:${size}`,
             kind: "useAbility",
-            label: `${spec.name}: burn ${price} blood — ${what}${b.bleedPenalty ? ` and -${b.bleedPenalty} bleed` : ""}`,
+            label: `${spec.name}: ${b.lockBearer ? "lock" : `burn ${price} blood`} — ${what}${b.bleedPenalty ? ` and -${b.bleedPenalty} bleed` : ""}`,
             source: entry.card.id,
             params: { act: "boost", index: String(i), size: String(size), recipient: recipientId },
           });
@@ -26244,7 +26304,9 @@ function addCryptAbilities(
       const af = ops.action();
       if (b.per === "turn") entry.usedThisTurn = true;
       if (b.per === "action") ops.markInPlayAbilityUsed(`${entry.card.id}:boost${i}`);
-      ops.emit({ type: "BloodBurned", minion: owner.minion, amount: b.perExtra ? size + b.blood : b.blood });
+      if (b.lockBearer) ops.emit({ type: "MinionLocked", minion: owner.minion });
+      const paid = b.perExtra ? size + b.blood : b.blood;
+      if (paid > 0) ops.emit({ type: "BloodBurned", minion: owner.minion, amount: paid });
       if (b.gain === "votes") {
         const rf = ops.state.frames.find((f) => f.kind === "referendum");
         if (rf?.kind === "referendum") rf.usedSources.push(`boost:${entry.card.id}:boost${i}`);

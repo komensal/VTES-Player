@@ -3117,6 +3117,10 @@ export function vampireVotes(
       (p.statics.votesPerReadyBlackHand
         ? getSeat(state, p.controller ?? m.controller).minions.filter((x) =>
             x.kind === "vampire" && isReady(x) && isBlackHand(x)).length
+        : 0) +
+      (p.statics.votesPerReadyUniqueInfernal
+        ? getSeat(state, m.controller).minions.filter((x) =>
+            x.kind === "vampire" && isReady(x) && x.nonUnique !== true && isInfernal(x)).length
         : 0),
     0,
   );

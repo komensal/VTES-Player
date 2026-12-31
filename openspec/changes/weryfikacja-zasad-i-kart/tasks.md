@@ -2757,7 +2757,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6129.200101 Ankou, The (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6130.200103 Annabelle Triabell (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6131.201693 Annabelle Triabell (G6) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6132.200104 Annazir (G5) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6132.200104 Annazir (G5) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6133.200105 Anne-Marie Bourgeois, Inconnu Recruiter (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6134.200106 Anneke (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6135.200107 Anson (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3272,7 +3272,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6644.200602 Honorine Ateba (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6645.200603 Horatio (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6646.200604 Horatio Ballard (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6647.200605 Horde, The (G6) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6647.200605 Horde, The (G6) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6648.200606 Horrock (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6649.200607 Howler (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6650.200608 Hrothulf (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3929,7 +3929,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7301.201245 Sascha Vykos, The Angel of Caine (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7302.201246 Sasha Miklos (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7303.201247 Saul Meira (G5) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7304.201248 Saulot, The Wanderer (G4) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7304.201248 Saulot, The Wanderer (G4) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7305.201249 Saxum, Master of Slaves (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7306.201250 Sayshila (G4) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7307.201251 Scarlet Carson O'Toole (G3) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4166,7 +4166,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 7538.201477 Xaviar (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7539.201478 Xaviar (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7540.201479 Xendil Charmer (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7541.201480 Xeper, Sultan of Lepers (G6) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7541.201480 Xeper, Sultan of Lepers (G6) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7542.201482 Xipe Totec (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7543.201483 Yasmin the Black (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7544.201484 Yavu Matebo (G4) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4928,7 +4928,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7723.100939|Hostile Takeover — verify ruling against engine: "The bidding is conducted in an open format, similar to a referendum. The player who played the card conducts the auction."
 - [ ] 7724.100939|Hostile Takeover — verify ruling against engine: "A Methuselah must be able to pay for their bid. Since the controller pays a reduce cost, they can bid up to twice their"
 - [ ] 7725.100944|Hunger Moon — verify ruling against engine: "If the vampire gains no blood from their hunt, it's not successful, so Hunger Moon's effect does not apply. [LSJ 20050720-2]" ([LSJ 20050720-2])
-- [ ] 7726.100947|I am Legion — verify ruling against engine: "'[DAI][OBF] Can be used to gain a pool after a successful action, without cancelling an [aus] card. [LSJ 20100902-2]'" ([DAI], [OBF], [aus], [LSJ 20100902-2])
+- [x] 7726.100947|I am Legion — verify ruling against engine: "'[DAI][OBF] Can be used to gain a pool after a successful action, without cancelling an [aus] card. [LSJ 20100902-2]'" ([DAI], [OBF], [aus], [LSJ 20100902-2])
 - [x] 7727.100949|Ignore the Searing Flames — verify ruling against engine: "'[DAI] Immune means damage is not inflicted, even if non-preventable or outside combat. [LSJ 20010627] [LSJ 20010629]" ([DAI], [LSJ 20010627], [LSJ 20010629])
 - [ ] 7728.100950|Igoli's Loyalty — verify ruling against engine: "The acting Methuselah participates, and a Methuselah can pass as many times as they want. If only the acting Methuselah"
 - [ ] 7729.100951|Illegal Search and Seizure — verify ruling against engine: "A weapon's "current damage" is the amount of damage that it would inflict if used as a strike by the bearer against a"
@@ -5672,7 +5672,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8467.101954|Temptation — verify ruling against engine: "Multiple Temptations on the same minion are handled separately. Counters from one Temptation do not affect counters on"
 - [ ] 8468.101954|Temptation — verify ruling against engine: "There is no stack in VTES; no effect can be used in response to the decision to burn the counters (e.g. {201274|Shalmath}"
 - [ ] 8469.101954|Temptation — verify ruling against engine: "If Temptation has 0 counters, you may still burn all counters to unlock and take control of a vampire with 0 blood. [LSJ"
-- [ ] 8470.101956|Tend the Flock — verify ruling against engine: "The blood comes from the blood bank. [ANK 20190311]" ([ANK 20190311])
+- [x] 8470.101956|Tend the Flock — verify ruling against engine: "The blood comes from the blood bank. [ANK 20190311]" ([ANK 20190311])
 - [x] 8471.101958|Tension in the Ranks — verify ruling against engine: "Pool is not paid when an imbued is incapacitated. [LSJ 20060409-2]" ([LSJ 20060409-2])
 - [x] 8472.101958|Tension in the Ranks — verify ruling against engine: "When several minions burn or enter Torpor simultaneously, the acting Methuselah sets the order in wich the pool is burned."
 - [x] 8473.101960|Terror Frenzy — verify ruling against engine: "'[ANI] Also affects the cost of combat cards played at then of a round or combat (eg. {100549|Disarm}, {101950|Telepathic" ([ANI])
@@ -5761,7 +5761,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8556.102098|Veiled Sight — verify ruling against engine: "'[CHI] The strike is not ranged. [TOM 19951215-2]'" ([CHI], [TOM 19951215-2])
 - [ ] 8557.102099|Veles' Hunt — verify ruling against engine: "Modifiers and reactions can be played during and after the referendum (eg. {102131|Voter Captivation}, {100519|Delaying"
 - [ ] 8558.102100|Velvet Tongue — verify ruling against engine: "'[ser] Putting a corruption counter on a minion does not give you an opportunity to steal it. [ANK 20200925] [ANK 20211105]'" ([ser], [ANK 20200925], [ANK 20211105])
-- [ ] 8559.102103|Veneficti — verify ruling against engine: "The burn option can be used if all your infernal vampires are in torpor. [LSJ 20091203]" ([LSJ 20091203])
+- [x] 8559.102103|Veneficti — verify ruling against engine: "The burn option can be used if all your infernal vampires are in torpor. [LSJ 20091203]" ([LSJ 20091203])
 - [ ] 8560.102104|Venenation — verify ruling against engine: "Modifiers that are played before block resolution like {100323|Change of Target} can be played after Venenation. [ANK"
 - [ ] 8561.102104|Venenation — verify ruling against engine: "If the combat is canceled by Venenation, the action is still blocked, the blocking minion locks. {101179|Mask of a Thousand"
 - [x] 8562.102113|Vessel — verify ruling against engine: "Can be used when the vampire is in torpor. [PIB 20150522]" ([PIB 20150522])
@@ -5910,15 +5910,15 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8705.200094|Angelo — verify ruling against engine: "Angelo can be in the "unique circle of one" of any vampire, including another copy of himself. Two uncontrolled Angelo"
 - [ ] 8706.200094|Angelo — verify ruling against engine: "He cannot attempt an action to employ a retainer, nor strike to steal a retainer. [LSJ 20050315] [LSJ 20010210]" ([LSJ 20050315], [LSJ 20010210])
 - [ ] 8707.200103|Annabelle Triabell — verify ruling against engine: "Her ability applies to all Toreadors, not just the ones in play at the time the action resolved. [LSJ 20030811]" ([LSJ 20030811])
-- [ ] 8708.200104|Annazir — verify ruling against engine: "He cannot perform the action provided by his ability twice in the same turn. [ANK 20220615]" ([ANK 20220615])
-- [ ] 8709.200104|Annazir — verify ruling against engine: "The action provided by his ability is directed against the Methuselah controlling the equipment or location, not the minion"
+- [x] 8708.200104|Annazir — verify ruling against engine: "He cannot perform the action provided by his ability twice in the same turn. [ANK 20220615]" ([ANK 20220615])
+- [x] 8709.200104|Annazir — verify ruling against engine: "The action provided by his ability is directed against the Methuselah controlling the equipment or location, not the minion"
 - [ ] 8710.200106|Anneke — verify ruling against engine: "Her ability only affects the rule restricting who gets to block an action. She must still meet all other requirements"
 - [x] 8711.200116|Antonio d'Erlette — verify ruling against engine: "'Cost reductions apply (eg. {101443|Powerbase: Tshwane}), except if they require an action (eg. {100332|Charisma}). [LSJ"
 - [ ] 8712.200119|Anu Diptinatpa — verify ruling against engine: "Her ability can only be used on an acting bleeding minion. [ANK 20220502]" ([ANK 20220502])
 - [ ] 8713.200135|Arika — verify ruling against engine: "Arika's prey can use a location during her unlock phase before burning it. [ANK 20200629]" ([ANK 20200629])
 - [ ] 8714.200135|Arika — verify ruling against engine: "The effect only triggers once each unlock phase. Any Locations put into play after the effect is resolved are unaffected"
-- [ ] 8715.200136|Arishat — verify ruling against engine: "Her ability applies to Priscus votes and ballots. [LSJ 19971001]" ([LSJ 19971001])
-- [ ] 8716.200136|Arishat — verify ruling against engine: "Her ability to force a vampire to abstain can cancel the votes and ballots of the vampire. [LSJ 20100311]" ([LSJ 20100311])
+- [x] 8715.200136|Arishat — verify ruling against engine: "Her ability applies to Priscus votes and ballots. [LSJ 19971001]" ([LSJ 19971001])
+- [x] 8716.200136|Arishat — verify ruling against engine: "Her ability to force a vampire to abstain can cancel the votes and ballots of the vampire. [LSJ 20100311]" ([LSJ 20100311])
 - [ ] 8717.200138|Armin Brenner — verify ruling against engine: "His ability is applied after the referendum effects are applied, including any oust and pool gained from it. [LSJ 20090115-2]" ([LSJ 20090115-2])
 - [ ] 8718.200145|Asguresh — verify ruling against engine: "If his ability is used to cancel a strike, another strike is chosen. [LSJ 20100206]" ([LSJ 20100206])
 - [ ] 8719.200145|Asguresh — verify ruling against engine: "If a canceled card had a "Do Not Replace Until" clause on it (or alternate replacement like {101869|Steely Tenacity}),"
@@ -6242,7 +6242,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 9037.201467|White Lily — verify ruling against engine: "Can only use her ability when she is in combat herself. [ANK 20221021]" ([ANK 20221021])
 - [ ] 9038.201471|Winterlich — verify ruling against engine: "You can still use the burn options of cards with a requirement he could meet when you play them, but does not meet while"
 - [x] 9039.201478|Xaviar — verify ruling against engine: "'[MERGED] Is Camarilla. If the base version was the one in play, it changes sect as it is merged. If it had an anarch" ([MERGED])
-- [ ] 9040.201480|Xeper, Sultan of Lepers — verify ruling against engine: "Is not titled. If he gets a title, his additional votes are added to the ones provided by the title. [LSJ 20100601]" ([LSJ 20100601])
+- [x] 9040.201480|Xeper, Sultan of Lepers — verify ruling against engine: "Is not titled. If he gets a title, his additional votes are added to the ones provided by the title. [LSJ 20100601]" ([LSJ 20100601])
 - [ ] 9041.201486|Yazid Tamari — verify ruling against engine: "'[MERGED] Is Anarch Black Hand Seraph. If the base version was the one in play, it changes sect as it is merged. [ANK" ([MERGED])
 - [ ] 9042.201499|Zack North — verify ruling against engine: "'[MERGED] Is Anarch. If the base version was the one in play, it changes sect as it is merged. [ANK 20180524]'" ([MERGED], [ANK 20180524])
 - [ ] 9043.201506|Zhenga — verify ruling against engine: "She can choose the order in which the allies brought by her ability come into play (e.g. bring a first ally, then {102144|War"

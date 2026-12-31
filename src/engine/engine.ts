@@ -16478,9 +16478,13 @@ export class VtesEngine implements EngineOps {
   private immuneToDamage(minion: MinionId, source: MinionId | null, retainer: boolean): boolean {
     const m = findMinion(this.state, minion);
     if (!m) return false;
-    const fromAlly = source !== null && findMinion(this.state, source)?.kind === "ally";
+    const from = source !== null ? findMinion(this.state, source) : null;
+    // "Damage Baali inflict" (Saulot): strikes and effects that name the
+    // minion; a retainer's damage is the retainer's own [RTR 19970630].
     return m.attached.some((p) => (p.statics.immuneDamageFrom ?? [])
-      .some((k) => (k === "ally" ? fromAlly : retainer)));
+      .some((k) => (k === "ally" ? from?.kind === "ally"
+        : k === "baali" ? !retainer && from?.clan === "Baali"
+        : retainer)));
   }
 
   /** "Inflicts no damage in combat" (Ex Nihilo). */

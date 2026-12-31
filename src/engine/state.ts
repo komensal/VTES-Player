@@ -1484,6 +1484,8 @@ export interface PermanentStatics {
    *  Black Hand vampires YOU control" (Black Hand Emissary) — read live from
    *  the card's current controller. */
   votesPerReadyBlackHand?: boolean;
+  /** "+1 vote for each ready unique infernal vampire you control" (Xeper). */
+  votesPerReadyUniqueInfernal?: boolean;
   /** "During each political action, this Seraph gets X additional votes,
    *  where X is the number of Gehenna cards in play" (Emergency Powers) —
    *  read live, political referendums only. */
@@ -2603,7 +2605,7 @@ export interface PermanentStatics {
    *  non-mortal allies or with strike cards requiring a Discipline. */
   strikeBonus?: Array<{ amount: number; vsNonMortalAlly?: boolean; requiresDiscipline?: string[] }>;
   /** Immune: damage from these is not inflicted, preventable or not. */
-  immuneDamageFrom?: Array<"ally" | "retainer">;
+  immuneDamageFrom?: Array<"ally" | "retainer" | "baali">;
   /** "Blood hunts cannot be called on the attached vampire" (Archon). */
   noBloodHunt?: boolean;
   /** "If <this vampire> is diablerized, no blood hunt can be called." */

@@ -39327,6 +39327,10 @@ export const cardSpecs: CardSpec[] = [
     krcgId: 102103,
     name: "Veneficti",
     unique: true,
+    // Burn option; an infernal vampire in torpor does not meet the
+    // requirement [LSJ 20091203].
+    burnOption: true,
+    burnOptionReadyOnly: true,
     cardType: "ally",
     bloodCost: 0,
     poolCost: 1,
@@ -41627,7 +41631,10 @@ export const cryptSpecs: CardSpec[] = [
 
         flatCrypt(200101, "The Ankou (G5)", {}), // fala 46 wierna (300) dobrane vanilla
     flatCrypt(200103, "Annabelle Triabell (G3)", { bleed: 1, stealth: 1 }), // fala 46 wierna (300) statics
-    flatCrypt(200104, "Annazir (G5)", { bleed: 1 }), // fala 46 wierna (300) dobrane
+    cryptPerm(200104, "Annazir (G5)", { statics: { bleed: 1 }, grantedActions: [
+      { do: "burnPermanent", what: "location", directed: true, oneAbility: true },
+      { do: "stealEquipment", directed: true, oneAbility: true },
+    ] }),
         flatCrypt(200105, "Anne-Marie Bourgeois, Inconnu Recruiter (G5)", { playCostMod: { amount: -1, pays: "pool", cardTypes: ["equipment"], minions: "bearer" } }),
     flatCrypt(200106, "Anneke (G1)", { bleed: 1 }), // fala 46 wierna (300) dobrane
         cryptPerm(200107, "Anson (G1)", { statics: { twoMasterActionsWhileReady: true } }),
@@ -42022,7 +42029,9 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(200598, "Hillanvale (G6)", {}), // fala 46 wierna (300) cryptPerm Gehenna
   flatCrypt(200599, "Hiram \"Hide\" DeVries (G5)", {}), // fala 34 wierna (28) — ostatnie crypt vanilla
     flatCrypt(200604, "Horatio Ballard (G3)", {}), // fala 46 wierna (300) statics
-    cryptPerm(200605, "The Horde (G6)", {}), // fala 46 wierna (300) cryptPerm Gehenna
+    cryptPerm(200605, "The Horde (G6)", { boosts: [
+      { blood: 0, gain: "bleed", amount: 1, lockBearer: true, otherActingInfernal: true, usableInTorpor: true },
+    ] }),
       flatCrypt(200606, "Horrock (G3)", { playCostMod: { amount: -1, pays: "blood", requiresDiscipline: ["pro"], minions: "bearer" } }),
     flatCrypt(200607, "Howler (G2)", { strength: 1, maneuverPerCombat: 1, cannotUseWeapons: true }),
       rushCrypt(200608, "Hrothulf (G3)", { targets: "minion", othersOnly: true, cost: { burnEdge: true } }), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
@@ -42531,7 +42540,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201244, "Sascha Vykos, The Angel of Caine (G2)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201245, "Sascha Vykos, The Angel of Caine (G2 ADV)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201247, "Saul Meira (G5)", { phaseActs: [{ window: "discard", bloodCost: 1, do: { kind: "unlock", who: { blackHand: true } } }] }),
-    cryptPerm(201248, "Saulot, The Wanderer (G4)", { statics: { bleed: 1, strength: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
+    cryptPerm(201248, "Saulot, The Wanderer (G4)", { statics: { bleed: 1, strength: 1, immuneDamageFrom: ["baali"] }, unlockGiveBlood: 2 }),
     flatCrypt(201249, "Saxum, Master of Slaves (G2)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201250, "Sayshila (G4)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(201252, "Schuyler (G4)", {}), // fala 32 wierna (421): przejrzane
@@ -42724,7 +42733,8 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201476, "Wynn (G1)", { stealth: 1 }), // fala 32 wierna (421)
     cryptPerm(201477, "Xaviar (G3)", { preventSelfEachCombat: { amount: 1 }, beforeRangeStrength: { blood: 2, strength: 2 } }),
     cryptPerm(201478, "Xaviar (G3 ADV)", { unlockAfterOwnReferendumPass: true }), // fala 32 wierna (421): przejrzane
-    flatCrypt(201480, "Xeper, Sultan of Lepers (G6)", {}), // fala 32 wierna (421): przejrzane
+    cryptPerm(201480, "Xeper, Sultan of Lepers (G6)", { statics: { votesPerReadyUniqueInfernal: true },
+      grantedAction: { do: "stealAlly", directed: true } }),
     flatCrypt(201482, "Xipe Totec (G5)", { stealth: 1, strength: 1 }), // fala 32 wierna (421)
     flatCrypt(201483, "Yasmin the Black (G3)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201484, "Yavu Matebo (G4)", {}), // fala 32 wierna (421): przejrzane

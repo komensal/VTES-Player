@@ -6394,6 +6394,13 @@ export interface CardSpec {
       politicalOnly?: boolean;
       /** "During a bleed action, …" (Hope): offered only in a bleed action. */
       bleedActionOnly?: boolean;
+      /** "…can LOCK to give …" (The Horde): locking is the price. */
+      lockBearer?: boolean;
+      /** "…give ANOTHER acting infernal minion +1 bleed" (The Horde): the
+       *  bleed goes to the acting minion, whoever controls it. */
+      otherActingInfernal?: boolean;
+      /** Usable while the bearer is in torpor (G00027). */
+      usableInTorpor?: boolean;
       /** "…to give ANOTHER <sect> vampire you control +1 intercept" (Gianni):
        *  the blocking vampire receives it, not the bearer. */
       forOther?: { sect?: Sect };
@@ -6534,6 +6541,10 @@ export interface CardSpec {
       target?: "self" | "any" | "otherControlledSabbat" | "controlledRavnos" | "anarch";
       limit?: "action" | "turn";
     };
+    /** "During your unlock phase, you can move N blood from him to a vampire
+     *  in play or in your uncontrolled region" (Saulot). Once per phase; with
+     *  less than N, what there is moves. */
+    unlockGiveBlood?: number;
     /** During your unlock phase, one controlled vampire pays to change clan. */
     unlockTransformClan?: { from: string; to: string; blood: number; discipline: string };
     /** "Once each combat involving \<a minion you control\>, \<this
@@ -7235,6 +7246,8 @@ export interface CardSpec {
         | "burnSelfForBlood"
         /** "…can steal a demon ally or burn a demon retainer". */
         | "demonRaid"
+        /** "He can steal an ally controlled by another Methuselah" (Xeper). */
+        | "stealAlly"
         /** "…can move an equipment from a vampire in torpor to a ready
          *  minion you control". */
         | "moveTorporGear"
@@ -7357,6 +7370,10 @@ export interface CardSpec {
       unlockAtTurnEnd?: boolean;
       /** `burnBlood`: counters put on the granting card on success. */
       selfCounter?: number;
+      /** Several grants of ONE printed ability ("burn a location or steal an
+       *  equipment"): using any of them uses them all for the turn
+       *  (Annazir, ANK 20220615). */
+      oneAbility?: boolean;
       /** Target filters shared by the minion-targeting arms. */
       younger?: boolean;
       minCapacity?: number;

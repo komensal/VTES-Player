@@ -403,3 +403,10 @@ Question: "During an action, Virginie can burn 1 blood to get +1 bleed." May she
 Verdict: Confidence: SURE. No — once per action; the "During X, do Y" template allows one Y per X for each card.
 Citations: rulebook "Wording templates" (rulebook-fifth-edition.md l.746); G00117 (ANK 20231124, LSJ 19970718).
 Test: tests/cards/library-verify-wave-549.test.ts — "G00117 (ANK 20231124 / LSJ 19970718): only in a bleed action, before resolution; once per action".
+
+### v0.18.22 | 7304.201248 Saulot, The Wanderer
+judge: opus
+Question: "During your unlock phase, you can move 2 blood from him to a vampire in play or in your uncontrolled region" — with only 1 blood, may he move 1? And what is "damage Baali inflict" ("Damage Baali inflict on Saulot is reduced to 0")?
+Verdict: He moves what he has (up to 2). Damage is a minion's only when it is its strike or an effect that says the minion inflicts it; referendum, event, master, retainer and other environmental damage is not reduced.
+Citations: V5 rulebook glossary "Target" (as many counters as possible); online rulebook "Environmental damage"; [RTR 19970630].
+Test: tests/cards/library-verify-wave-551.test.ts — "with 1 blood moves 1; with none nothing is offered"; "a Baali's strikes do him no damage; another clan's do".
