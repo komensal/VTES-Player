@@ -31,6 +31,14 @@ npx tsx scripts/agent-trial.mts run --models antigravity --tables 2 --seed 31 --
 
 It first plays the ten reference games on its own. If it stops, run the same command again: it resumes.
 
+**Model and conversations (so the results compare with the earlier trial, 2026-12-25..27):**
+- In Antigravity pick **Gemini Helium, effort xhigh** by hand in the model selector of the conversation. The earlier
+  games were played by `gemini-helium-xhigh` (checked in `~/.gemini/antigravity/brain/*/.system_generated/logs/transcript.jsonl`).
+  Do not rely on a subagent's `model:` field: a subagent set to Carbon once ran on Helium.
+- **One game per conversation.** Paste the instructions into a NEW conversation for every game; the runner keeps the
+  game and the agent keeps its notes in the file, so nothing is lost. One long conversation re-reads its whole history
+  at every decision and burns the quota about three times faster.
+
 ## Instructions for the agent
 
 You are playing Vampire: The Eternal Struggle against four bots, in a project whose engine is still being verified.
@@ -66,5 +74,11 @@ allow. The game runner is already running in another window; never start or stop
 
 4. After each game, add 3-5 lines to the same file: who won, which bot decisions looked bad and why.
 
-5. Do NOT edit any code, config or test, do not commit, do not run other npm scripts. Only `next`, `answer`
+5. **Play ONE game, then stop.** When the game you are playing ends (`next` shows the next game starting, or
+   `agent-io/finished.txt` appears) and its summary is written, stop and say so; do not answer the next game's
+   decisions. The owner opens a new conversation for it.
+
+6. Keep each bug entry to 2-4 lines (decision, card, what happened, what should happen).
+
+7. Do NOT edit any code, config or test, do not commit, do not run other npm scripts. Only `next`, `answer`
    and `rules:lookup`.
