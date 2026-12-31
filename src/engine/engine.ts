@@ -33,6 +33,8 @@ import {
   costSourceAvailable,
   auraFillsHunt,
   bleedAnnounceTax,
+  clanBleedToll,
+  ownVotesDoubled,
   contestName,
   isAdvancedVampire,
   contestRivalsOf,
@@ -1339,9 +1341,14 @@ export class VtesEngine implements EngineOps {
       case "MinionUnlocked":
         getMinion(this.state, ev.minion).locked = false;
         break;
-      case "MinionWoke":
-        getMinion(this.state, ev.minion).awake = true;
+      case "MinionWoke": {
+        const woke = getMinion(this.state, ev.minion);
+        // A limited wake never narrows a full one already in force.
+        if (ev.only === undefined) delete woke.wakeLimit;
+        else if (!woke.awake) woke.wakeLimit = ev.only;
+        woke.awake = true;
         break;
+      }
       case "TitleGranted": {
         const gm = getMinion(this.state, ev.minion);
         gm.title = ev.title;
@@ -5618,6 +5625,7 @@ export class VtesEngine implements EngineOps {
             this.emit({ type: "MinionUnlocked", minion: m.id });
           }
           m.awake = false;
+          delete m.wakeLimit;
           m.bledThisTurn = false;
           m.mandatoryBleedThisTurn = false;
           m.calledPoliticalThisTurn = false;
@@ -6797,7 +6805,12 @@ export class VtesEngine implements EngineOps {
    *  of Hades' Court multiplier) — either direction, that vampire's casts
    *  only. */
   private voteMultiplier(rf: ReferendumFrame, minion: MinionId | undefined): number {
-    return minion !== undefined && rf.doubledVotes === minion ? 2 : 1;
+    if (minion === undefined) return 1;
+    // Orlando: his controller's vampires count double, and no second
+    // multiplier stacks on them.
+    const m = findMinion(this.state, minion);
+    if (m?.kind === "vampire" && ownVotesDoubled(this.state, m.controller)) return 2;
+    return rf.doubledVotes === minion ? 2 : 1;
   }
 
   private resolveReferendum(rf: ReferendumFrame): void {
@@ -8390,6 +8403,33 @@ export class VtesEngine implements EngineOps {
   unlockReactingMinion(minion: MinionId): void {
     this.chargeUnlockEffectTax(minion);
     this.emit({ type: "MinionUnlocked", minion });
+  }
+
+  /** "As if unlocked" without unlocking — the third door of the clause below. */
+  wakeMinion(minion: MinionId, only?: string): void {
+    if (findMinion(this.state, minion)?.locked) this.chargeUnlockEffectTax(minion);
+    this.emit({ type: "MinionWoke", minion, ...(only !== undefined ? { only } : {}) });
+  }
+
+  /**
+   * A wake limited to one Discipline's reaction cards (`wakeLimit`, Helena):
+   * enumerate twice, awake and not, and keep of the wake's extras only the
+   * plays requiring that Discipline. Blocking reads `awake` elsewhere and is
+   * not narrowed. docs/tier0-crypt-abilities-3-design.md §1
+   */
+  private withWakeLimit(seat: SeatId, fn: () => LegalOption[]): LegalOption[] {
+    const limited = getSeat(this.state, seat).minions.filter((m) => m.wakeLimit !== undefined && m.awake && m.locked);
+    const all = fn();
+    if (limited.length === 0) return all;
+    for (const m of limited) m.awake = false;
+    let asLocked: Set<string>;
+    try {
+      asLocked = new Set(fn().map((o) => o.id));
+    } finally {
+      for (const m of limited) m.awake = true;
+    }
+    return all.filter((o) => asLocked.has(o.id) || (o.kind === "playCard" && limited.some((m) => m.id === o.minion &&
+      (this.registry[o.name]?.requiresDisciplines?.(o.mode, o.params["variant"]) ?? []).includes(m.wakeLimit!))));
   }
 
   /**
@@ -14781,7 +14821,7 @@ export class VtesEngine implements EngineOps {
   private commandBleedPossible(m: MinionState): boolean {
     const prey = preyOf(this.state, m.controller);
     return canAct(m) && !bleedSpent(m) && !mustHunt(m) && !cannotAttemptBleed(this.state, m) &&
-      canRepeatAction(this.state, m, "bleed") && m.blood >= bleedAnnounceTax(m, prey);
+      canRepeatAction(this.state, m, "bleed") && m.blood >= bleedAnnounceTax(m, prey, this.state);
   }
 
   /** "When one of them bleeds successfully, or when all that can bleed have,
@@ -19217,6 +19257,14 @@ export class VtesEngine implements EngineOps {
     let entered = false;
     {
       // The action's cost is paid at resolution, only on success (p. 27).
+      // "Any Malkavian's bleed actions cost 1 additional blood" (Tryphosa)
+      // is part of it [PIB 20121031].
+      const bleeding = af.actionKind === "bleed" ? findMinion(this.state, af.acting) : null;
+      const toll = bleeding ? clanBleedToll(this.state, bleeding).blood : 0;
+      if (!af.card && toll > 0 && bleeding) {
+        if (toll > bleeding.blood) af.grantedEdgeCostUnpaid = true;
+        if (bleeding.blood > 0) this.emit({ type: "BloodBurned", minion: bleeding.id, amount: Math.min(toll, bleeding.blood) });
+      }
       if (af.card) {
         const handler = this.handler(af.card.instance.name);
         // "…can use those counters to pay some or all of the cost": what
@@ -19269,8 +19317,8 @@ export class VtesEngine implements EngineOps {
             return false;
           }
         }
-        const paid = this.spendCostCounters(af, { blood: price.blood + xBlood, pool: price.pool });
-        const blood = Math.max(0, price.blood + xBlood - paid.blood);
+        const paid = this.spendCostCounters(af, { blood: price.blood + xBlood + toll, pool: price.pool });
+        const blood = Math.max(0, price.blood + xBlood + toll - paid.blood);
         const pool = Math.max(0, price.pool - paid.pool);
         // "If a minion cannot pay the entire cost of an action when the
         // action resolves, what cost can be paid is paid, and the action
@@ -19298,7 +19346,7 @@ export class VtesEngine implements EngineOps {
       const bleedSourceOk =
         !af.equipmentSource ||
         !!findMinion(this.state, af.acting)?.attached.some((p) => p.card.id === af.equipmentSource);
-      if (af.actionKind === "bleed" && af.target !== null && bleedSourceOk && !(af.card && af.grantedEdgeCostUnpaid)) {
+      if (af.actionKind === "bleed" && af.target !== null && bleedSourceOk && !((af.card || toll > 0) && af.grantedEdgeCostUnpaid)) {
         // "If more than 1 pool is bled in this action, ignore the excess"
         // (Contingency Planning): what is BLED is capped, so every reader
         // below — the burn and the success hooks — sees the capped figure.
@@ -19869,7 +19917,10 @@ export class VtesEngine implements EngineOps {
   private finishAction(af: ActionFrame, success: boolean): void {
     // Wake effects last "for the duration of the action" (p. 44).
     for (const seat of this.state.seats) {
-      for (const m of seat.minions) m.awake = false;
+      for (const m of seat.minions) {
+        m.awake = false;
+        delete m.wakeLimit;
+      }
     }
     this.pop();
     // "When one of them bleeds successfully" (Chain of Command).
@@ -20558,6 +20609,10 @@ export class VtesEngine implements EngineOps {
   }
 
   private abilityOptionsFor(seat: SeatId, window: WindowId): LegalOption[] {
+    return this.withWakeLimit(seat, () => this.abilityOptionsForInner(seat, window));
+  }
+
+  private abilityOptionsForInner(seat: SeatId, window: WindowId): LegalOption[] {
     // p. 7: only cancels and wakes live in the as-played period. A card in
     // play that IS a cancel (Meditative Grove) opts in per handler — the
     // `abilityAnySeat` shape, so the default stays right and the exception
@@ -21249,9 +21304,9 @@ export class VtesEngine implements EngineOps {
       // bleed you" (Minor Boon), or an announcement tax she cannot pay
       // (Tainted Vitae). docs/boons-design.md §4
       return !cannotAttemptBleed(this.state, m) &&
-        m.blood >= bleedAnnounceTax(m, preySeat) &&
+        m.blood >= bleedAnnounceTax(m, preySeat, this.state) &&
         // …and a toll she cannot pay on top of it (Enrage superior).
-        this.tollAffordable(m, "other", bleedAnnounceTax(m, preySeat));
+        this.tollAffordable(m, "other", bleedAnnounceTax(m, preySeat, this.state));
     });
     const bleedValue = (m: MinionState): number =>
       prospectiveBleed(this.state, m, preySeat);
@@ -21288,7 +21343,7 @@ export class VtesEngine implements EngineOps {
         !bleedSpent(m) &&
         !cannotAttemptBleed(this.state, m) &&
         canRepeatAction(this.state, m, "bleed") &&
-        m.blood >= bleedAnnounceTax(m, preySeat)
+        m.blood >= bleedAnnounceTax(m, preySeat, this.state)
       ) {
         const amount = bleedValue(m);
         options.push({
@@ -21309,7 +21364,7 @@ export class VtesEngine implements EngineOps {
         !bleedSpent(m) &&
         !cannotAttemptBleed(this.state, m) &&
         canRepeatAction(this.state, m, "bleed") &&
-        m.blood >= bleedAnnounceTax(m, predSeat)
+        m.blood >= bleedAnnounceTax(m, predSeat, this.state)
       ) {
         const amount = prospectiveBleed(this.state, m, predSeat);
         options.push({
@@ -21512,7 +21567,7 @@ export class VtesEngine implements EngineOps {
       if (!this.canAffordTargetedPoolTax(o, m)) return false;
       if (o.action === "hunt") return true;
       let cost = 0;
-      if (o.action === "bleed") cost = bleedAnnounceTax(m, preyOf(this.state, m.controller));
+      if (o.action === "bleed") cost = bleedAnnounceTax(m, preyOf(this.state, m.controller), this.state);
       if (o.action === "leaveTorpor") cost = this.leaveTorporCost(m);
       if (o.action === "rescue" && o.targetMinion) {
         const victim = findMinion(this.state, o.targetMinion);
@@ -21657,7 +21712,7 @@ export class VtesEngine implements EngineOps {
   }
 
   private handlerOptions(seat: SeatId, window: WindowId): LegalOption[] {
-    return this.withOrunView(seat, "", () => this.handlerOptionsInner(seat, window));
+    return this.withWakeLimit(seat, () => this.withOrunView(seat, "", () => this.handlerOptionsInner(seat, window)));
   }
 
   private handlerOptionsInner(seat: SeatId, window: WindowId): LegalOption[] {
@@ -26248,6 +26303,16 @@ export class VtesEngine implements EngineOps {
       cycle: newCycle(order),
     };
     this.state.frames.push(frame);
+    // "When Ira plays a card that requires Auspex": the card is now pending,
+    // so a question raised here sits on top of its as-played window.
+    if (option.minion) {
+      const by = findMinion(this.state, option.minion);
+      for (const entry of [...(by?.attached ?? [])]) {
+        const d = entry.statics.drawsOnDisciplinePlay;
+        if (d === undefined || !frame.requires?.includes(d)) continue;
+        this.registry[entry.card.name]?.onBearerCardFrame?.(entry, { seat: by!.controller, minion: by!.id }, { requires: frame.requires }, this);
+      }
+    }
     if (veil.cancel) {
       this.markCanceled(frame, true);
       if (veil.burn && option.minion) {

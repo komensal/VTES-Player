@@ -1237,6 +1237,29 @@ export function stealHuntTargets(state: GameState, m: MinionState): MinionState[
     );
 }
 
+/** "While <bearer> is ready, any <clan>'s bleed actions cost N additional
+ *  blood and get +N stealth" — every Methuselah's minions of that clan. */
+export function clanBleedToll(state: GameState, m: MinionState): { blood: number; stealth: number } {
+  const out = { blood: 0, stealth: 0 };
+  for (const s of state.seats) {
+    for (const bearer of s.minions) {
+      if (!isReady(bearer)) continue;
+      for (const p of bearer.attached) {
+        const t = p.statics.clanBleedToll;
+        if (!t || m.clan !== t.clan) continue;
+        out.blood += t.blood;
+        out.stealth += t.stealth;
+      }
+    }
+  }
+  return out;
+}
+
+/** Does `seat` control a ready Orlando Oriundus? */
+export function ownVotesDoubled(state: GameState, seat: SeatId): boolean {
+  return getSeat(state, seat).minions.some((m) => isReady(m) && m.attached.some((p) => p.statics.doublesOwnVampireVotes));
+}
+
 /**
  * What announcing a bleed against `target` costs `m` in blood: "the attached
  * vampire must burn 1 additional blood to announce a bleed action against
@@ -1244,9 +1267,13 @@ export function stealHuntTargets(state: GameState, m: MinionState): MinionState[
  * three announcements (basic, action card, granted) and asked by every
  * bleed's gate, so a vampire cannot announce a bleed it cannot pay for.
  * docs/hunt-success-design.md §3
+ *
+ * A GATE also passes `state`, adding the table's clan toll (Tryphosa), which
+ * is affordability only here: it is paid at resolution, not announcement.
  */
-export function bleedAnnounceTax(m: MinionState, target: SeatId | null): number {
+export function bleedAnnounceTax(m: MinionState, target: SeatId | null, state?: GameState): number {
   if (target === null) return 0;
+  if (state) return bleedAnnounceTax(m, target) + clanBleedToll(state, m).blood;
   // A BAR is a tax nobody can pay. "This vampire cannot bleed you" (Minor
   // Boon) rides this function because every bleed's gate already asks it —
   // the basic bleed, a bleed action card, a granted bleed — so one line
@@ -1740,6 +1767,7 @@ export function currentStealth(state: GameState, actionId: ActionId): number {
       }
       // "+1 stealth when bleeding" on the bearer (Taking the Skin: Minion).
       if (announced.actionKind === "bleed") {
+        stealth += clanBleedToll(state, acting).stealth;
         for (const p of acting.attached) stealth += p.statics.bleedStealth ?? 0;
       }
       if (announced.actionKind === "hunt") {

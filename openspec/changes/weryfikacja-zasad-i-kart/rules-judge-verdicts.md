@@ -431,3 +431,10 @@ Question: "For each location he or she controls, your prey burns 1 pool or burns
 Verdict: once per prey unlock phase, ordered by the prey among unlock effects; every location the prey controls, attached ones included, contested ones excluded.
 Citations: rulebook Unlock Phase and Contested Cards; ANK 20200629, ANK 20250121.
 Test: tests/cards/library-verify-wave-558.test.ts describe "Arika"
+
+### v0.18.32 | 6087.200060 Alonso Petrodon (G5)
+judge: opus
+Question: "Alonso inflicts 1 unpreventable damage on each anarch controlled by the target of the bleed after bleeding successfully." Do anarchs in torpor take it?
+Verdict: yes, every anarch that Methuselah controls; a torpid one mends 1 blood if it has any and is never burned (not aggravated).
+Citations: rulebook glossary "Torpor Region" (not ready but still controlled), Damage Resolution and Aggravated Damage.
+Test: tests/cards/library-verify-wave-561.test.ts "burns 1 from each anarch the bled Methuselah controls, torpid ones too"

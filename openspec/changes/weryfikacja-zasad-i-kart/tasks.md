@@ -2712,7 +2712,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6084.200057 Allonzo Montoya (G3) (Abomination) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6085.200058 Almiro Suarez (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6086.200059 Almodo Giovanni (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6087.200060 Alonso Petrodon (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6087.200060 Alonso Petrodon (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6088.200061 Alonzo Guillen (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6089.200062 Alu (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6090.200063 Alvaro, The Scion of Angelica (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3253,7 +3253,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6625.200583 Heinrick Schlempt (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6626.200584 Hektor (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6627.200585 Helen Fairchild (G6) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6628.200586 Helena (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6628.200586 Helena (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6629.200587 Helena (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6630.200588 Helena Casimir (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6631.200589 Henri Lavenant (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3306,7 +3306,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6678.200636 Iniko, The Black Lion (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6679.200637 Intisar (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6680.200638 Inyanga (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6681.200639 Ira Rivers (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6681.200639 Ira Rivers (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6682.200640 Irena (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6683.200641 Iris Bennett (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6684.200642 Isabel de Leon (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3446,7 +3446,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6818.200776 Khalid (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6819.200777 Khalil Anvari (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6820.200778 Khalil Ravana (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6821.200779 Khalu (G3) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6821.200779 Khalu (G3) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6822.200780 Khay'tall, Snake of Eden (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6823.200781 Khurshid (G6) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6824.200782 Kij Dansky (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3669,7 +3669,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7041.200996 Misrak (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7042.200997 Missy Shillingford (G6) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7043.200998 Mister Schwartz (G6) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7044.200999 Mistress Fanchon (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7044.200999 Mistress Fanchon (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7045.201000 Mitchell, The Headhunter (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7046.201001 Mithras (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7047.201645 Mithras (G6) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3724,7 +3724,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7096.201047 Nepata (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7097.201048 Nergal (G5) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7098.201049 Nergal (G5) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7099.201050 Nestor Kaba (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7099.201050 Nestor Kaba (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7100.201051 Nettie Hale (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7101.201052 New Blood (GANY) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7102.201053 Ngozi Ekwensu (G5) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3760,7 +3760,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 7132.201081 Omme Enberbenight (G4) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7133.201082 Onaedo (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7134.201083 Ondine "Boudicca" Sinclair (G5) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7135.201084 Orlando Oriundus (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7135.201084 Orlando Oriundus (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7136.201646 Oskar Anasov (G6) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7137.201085 Osric Vladislav (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7138.201086 Otieno (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3985,7 +3985,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7357.201300 Smash (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7358.201301 Smudge the Ignored (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7359.201302 Sobayifa (G3) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7360.201303 Socrate Cidibe (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7360.201303 Socrate Cidibe (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7361.201304 Soldat (G3) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7362.201305 Solomon Batanea (G4) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7363.201306 Sonja Blue (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4073,7 +4073,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7445.201387 Troglodytia (G4) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7446.201388 Troius (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7447.201389 Truman (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7448.201390 Tryphosa (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7448.201390 Tryphosa (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7449.201391 Tsigane (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7450.201392 Tsunda (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7451.201393 Tupdog (G3) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4181,7 +4181,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7553.201493 Yuri, The Talon (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7554.201494 Yuri Kerezenski (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7555.201495 Yusuf, Scribe of Alamut (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7556.201496 Yvette, The Hopeless (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7556.201496 Yvette, The Hopeless (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7557.201497 Zachary (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7558.201498 Zack North (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7559.201499 Zack North (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -6202,7 +6202,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8997.201383|Tori Longwood — verify ruling against engine: "Her ability still applies when in torpor. [LSJ 20011022] [LSJ 20100902-2]" ([LSJ 20011022], [LSJ 20100902-2])
 - [ ] 8998.201386|Travis "Traveler72" Miller — verify ruling against engine: "Must announce which conviction he burns as part of the terms of the action granted by his ability. [RTR 20111202]" ([RTR 20111202])
 - [ ] 8999.201387|Troglodytia — verify ruling against engine: "If the master card is not replaced immediately (eg. {102151|Wash}), you look at then hand without the replacement card."
-- [ ] 9000.201390|Tryphosa — verify ruling against engine: "The additional blood cost is not paid if the action does not succeed. [PIB 20121031]" ([PIB 20121031])
+- [x] 9000.201390|Tryphosa — verify ruling against engine: "The additional blood cost is not paid if the action does not succeed. [PIB 20121031]" ([PIB 20121031])
 - [x] 9001.201393|Tupdog — verify ruling against engine: "Card with disciplines choices (eg. [vis]/[tha]) are considered of the discipline they are played as. [PIB 20150924-2]" ([vis], [tha], [PIB 20150924-2])
 - [ ] 9002.201409|Undele — verify ruling against engine: "Undele's ability returns cards by name (i.e. if there is more than 1 copy of the same card in your ash heap, it will return"
 - [ ] 9003.201415|Uriah Winter — verify ruling against engine: "Can still defect if in torpor, and will remain in torpor if he does so. [RTR 19941109]" ([RTR 19941109])

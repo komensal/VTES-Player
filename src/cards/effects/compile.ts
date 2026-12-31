@@ -55,6 +55,7 @@ import {
   blockWouldSucceed,
   auraBlocksPolitical,
   bleedAnnounceTax,
+  ownVotesDoubled,
   bleedBarred,
   bleedSpent,
   cannotAttemptBleed,
@@ -1091,7 +1092,7 @@ function costOf(
   // docs/hunt-success-design.md §3
   const announceTax =
     minion && mode?.effects.some((e) => e.kind === "actionBleed")
-      ? bleedAnnounceTax(minion, bleedTarget ?? preyOf(ctx.state, minion.controller))
+      ? bleedAnnounceTax(minion, bleedTarget ?? preyOf(ctx.state, minion.controller), ctx.state)
       : 0;
   const price = playCostFor(
     ctx.state,
@@ -11435,8 +11436,10 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             if (m.blood < costOf(spec, ctx, m, mode).blood) continue;
             // "Only usable by a ready unlocked vampire other than the acting
             // vampire … only one multiplier per vampire each action."
+            // "Other multipliers may not be played on your vampires" (Orlando).
             if (mode.effects.some((e) => e.kind === "doubleCallerVotes") &&
-                (m.id === ref.callingMinion || m.locked || ref.doubledVotes !== undefined)) continue;
+                (m.id === ref.callingMinion || m.locked || ref.doubledVotes !== undefined ||
+                 ownVotesDoubled(ctx.state, ref.caller))) continue;
             // "Gains votes against": not for a vampire voting in favor
             // [LSJ 20031115].
             if (mode.effects.some((e) => e.kind === "modifyVotes" && e.direction === "against") &&
@@ -12847,13 +12850,13 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
           }
           case "wake": {
             if (!play.minion) throw new Error(`${spec.name}: no playing minion`);
-            ops.emit({ type: "MinionWoke", minion: play.minion });
+            ops.wakeMinion(play.minion);
             break;
           }
           case "wakeOther": {
             const target = play.params["target"];
             if (!target) throw new Error(`${spec.name}: no wake target`);
-            ops.emit({ type: "MinionWoke", minion: target });
+            ops.wakeMinion(target);
             break;
           }
           case "noLockForBlocking": {
@@ -16435,7 +16438,7 @@ export function permanentBleedGrant(
         // The grant's cost is paid at resolution (p. 27); Tainted Vitae's
         // is paid at announcement — the gate asks for both.
         // docs/hunt-success-design.md §3
-        const tax = bleedAnnounceTax(m, preyOf(ctx.state, m.controller));
+        const tax = bleedAnnounceTax(m, preyOf(ctx.state, m.controller), ctx.state);
         if (m.blood < (g.cost?.blood ?? 0) + tax) continue;
         if (getSeat(ctx.state, ctx.seat).pool < (g.cost?.pool ?? 0)) continue;
         // Per minion, per action, per copy (p. 20).

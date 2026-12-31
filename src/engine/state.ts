@@ -410,6 +410,10 @@ export interface MinionState {
   locked: boolean;
   /** Wake effect active for the current action — does NOT unlock (p. 44). */
   awake: boolean;
+  /** A wake limited to one Discipline's reaction cards (and blocking): "play
+   *  reaction cards that require Auspex [aus] as if unlocked" (Helena). Set
+   *  only while `awake`. docs/tier0-crypt-abilities-3-design.md §1 */
+  wakeLimit?: string;
   inTorpor: boolean;
   /** "…and he or she doesn't unlock as normal during the unlock phase as long
    *  as he or she remains in torpor" (Rowan Ring, Wooden Stake) — stays even
@@ -2660,6 +2664,16 @@ export interface PermanentStatics {
   againstVoterSeatsBurnPool?: number;
   /** A card in play: every minion of this clan gets this much stealth (Loup). */
   clanStealth?: { clan: string; amount: number };
+  /** "While Tryphosa is ready, any Malkavian's bleed actions cost 1
+   *  additional blood and get +1 stealth." The blood is part of the action's
+   *  cost: paid at resolution, only on success [PIB 20121031]. */
+  clanBleedToll?: { clan: string; blood: number; stealth: number };
+  /** "Your vampires' votes are doubled when results are tallied, and other
+   *  multipliers may not be played on your vampires" (Orlando Oriundus). */
+  doublesOwnVampireVotes?: boolean;
+  /** "When Ira plays a card that requires Auspex, you may draw an additional
+   *  card" — the bearer's handler hears `onBearerCardFrame`. */
+  drawsOnDisciplinePlay?: string;
   /** "Burn this card … after a <clan> performs a successful action" (Loup). */
   burnAfterClanSuccess?: string;
   /** "If a card named X you play is canceled, you can move that card from
@@ -3461,7 +3475,7 @@ export type GameEvent =
   /** A link counter tying a vampire to a Methuselah (Hexaped). */
   | { type: "LinkCounterGiven"; minion: MinionId; seat: SeatId }
   | { type: "MinionUnlocked"; minion: MinionId }
-  | { type: "MinionWoke"; minion: MinionId }
+  | { type: "MinionWoke"; minion: MinionId; only?: string }
   /** `city` is the CITY THE TITLE IS TO ("Prince of Chicago"), and it is
    *  what makes the title contestable: `titleContestKey` keys prince,
    *  baron and archbishop on the city alone, so a granted title without

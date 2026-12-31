@@ -42149,7 +42149,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200636, "Iniko, The Black Lion (G4)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       cryptPerm(200637, "Intisar (G2)", { phaseActs: [{ window: "unlock", needs: "edge", do: { kind: "payPoolToLock", pool: 1 } }] }),
     flatCrypt(200638, "Inyanga (G4)", { intercept: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-    cryptPerm(200639, "Ira Rivers (G3)", { requiresReady: true, statics: { conditional: [{intercept: 1, actionCardTypes: ["politicalAction"]}] } }), // fala 46 wierna (300) cryptPerm Gehenna
+    cryptPerm(200639, "Ira Rivers (G3)", { requiresReady: true, statics: { conditional: [{intercept: 1, actionCardTypes: ["politicalAction"]}], drawsOnDisciplinePlay: "aus" } }),
       flatCrypt(200641, "Iris Bennett (G5)", { olderBlockerSeesHand: true }),
       cryptPerm(200644, "Isanwayen (G4)", { phaseActs: [{ window: "master", lockSelf: true, do: { kind: "masterAction" } }], statics: { rescueSurcharge: 1 } }),
       cryptPerm(200646, "Isouda de Blaise (G4)", { phaseActs: [{ window: "discard", burnEdge: true, do: { kind: "unlock", who: "self" } }] }),
@@ -42521,7 +42521,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201081, "Omme Enberbenight (G4)", { playCostMod: { amount: -1, pays: "blood", requiresDiscipline: ["myt"], minions: "bearer" } }),
     cryptPerm(201082, "Onaedo (G4)", { statics: { conditional: [{stealth: 1, actionKinds: ["diablerize"], readyNamedVampire: "Otieno"}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
   flatCrypt(201083, "Ondine \"Boudicca\" Sinclair (G5)", { strength: 1, conditional: [{stealth: 1, actionKinds: ["bleed"], controller: {hasEdge: true}}] }), // fala 34 wierna (28) — ostatnie crypt vanilla
-    cryptPerm(201084, "Orlando Oriundus (G4)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
+    cryptPerm(201084, "Orlando Oriundus (G4)", { statics: { bleed: 1, doublesOwnVampireVotes: true } }),
     flatCrypt(201085, "Osric Vladislav (G5)", { stealth: 1 }), // fala 32 wierna (421)
     flatCrypt(201086, "Otieno (G4)", { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Guruhi"]}}}] }), // fala 47 wierna (300) statics
     cryptPerm(201087, "Owain Evans, The Wanderer (G3)", { feedUnlockingSeat: 1 }), // fala 47 wierna (300) cryptPerm
@@ -42757,7 +42757,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201387, "Troglodytia (G4)", { strength: 1 }), // fala 32 wierna (421)
     flatCrypt(201388, "Troius (G4)", { strength: 1 }), // fala 47 wierna (300) statics
     flatCrypt(201389, "Truman (G2)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201390, "Tryphosa (G4)", { stealth: 1 }), // fala 32 wierna (421)
+    flatCrypt(201390, "Tryphosa (G4)", { clanBleedToll: { clan: "Malkavian", blood: 1, stealth: 1 } }),
     // Burn at the end of your minion phase: the `tupdog` handler.
     rushCrypt(201393, "Tupdog (G3)", { targets: "minion" }, {
       notUnique: true,
@@ -54759,7 +54759,7 @@ const platinumProtocol: CardHandler = {
       // the check `modesFor` makes for spec cards (2026-12-28).
       if (!(["obf", "pre", "pro"] as const).some((d) => playLevelOf(m, d) !== undefined)) continue;
       // Tainted Vitae's announcement tax (docs/hunt-success-design.md §3).
-      if (m.blood < bleedAnnounceTax(m, prey.id)) continue;
+      if (m.blood < bleedAnnounceTax(m, prey.id, ctx.state)) continue;
       // Ian Forestal may meet ONE missing clause "as though": his choice.
       const missing = playsMissingDisciplines(m)
         ? (["obf", "pre", "pro"] as const).filter((d) => disciplinesOf(m)[d] === undefined) : [];
@@ -59135,7 +59135,7 @@ const ayeCard = (base: CardHandler): CardHandler => ({
     for (const p of bearer.attached.filter((a) => a.card.name === "Aye" && !a.locked).slice(0, 3)) {
       ops.emit({ type: "PermanentLocked", cardId: p.card.id });
     }
-    ops.emit({ type: "MinionWoke", minion: bearer.id });
+    ops.wakeMinion(bearer.id);
   },
 });
 
@@ -59366,6 +59366,102 @@ const LAIBON_OVERLAYS: Array<[string, (base: CardHandler) => CardHandler]> = [
   ["Aye", ayeCard],
   ["Orun", orunCard],
   ["Pallid", pallidCard],
+];
+
+/** "If Helena is locked and ready, she can burn a blood to be able to attempt
+ *  to block and/or play reaction cards that require Auspex [aus] as if
+ *  unlocked for the remainder of the action." A wake limited to Auspex
+ *  (docs/tier0-crypt-abilities-3-design.md §1). */
+const helena = (base: CardHandler): CardHandler => ({
+  ...base,
+  abilityOptions(entry, owner, ctx) {
+    const out = [...(base.abilityOptions?.(entry, owner, ctx) ?? [])];
+    const m = owner.minion ? findMinion(ctx.state, owner.minion) : null;
+    const af = ctx.action;
+    if (!m || !af || ctx.window !== "action.effects" || ctx.seat !== m.controller || af.actingSeat === m.controller) return out;
+    if (!isReady(m) || !m.locked || m.awake || m.expelledThisTurn || m.blood < 1) return out;
+    out.push({ id: `ability:${entry.card.name}:${entry.card.id}:wake`, kind: "useAbility",
+      label: `${m.name}: burn 1 blood to block and play Auspex reactions as if unlocked`,
+      source: entry.card.id, params: { act: "wake" } });
+    return out;
+  },
+  useAbility(entry, owner, choice, ops) {
+    if (choice.params["act"] !== "wake" || !owner.minion) return base.useAbility?.(entry, owner, choice, ops);
+    ops.emit({ type: "BloodBurned", minion: owner.minion, amount: 1 });
+    ops.wakeMinion(owner.minion, "aus");
+  },
+});
+
+/** "Khalu may burn 5 blood to cancel a minion card played by your predator or
+ *  prey as it is played (no cost is paid)." */
+const khalu = (base: CardHandler): CardHandler => ({
+  ...base,
+  abilityInAsPlayed: true,
+  abilityOptions(entry, owner, ctx) {
+    const out = [...(base.abilityOptions?.(entry, owner, ctx) ?? [])];
+    const m = owner.minion ? findMinion(ctx.state, owner.minion) : null;
+    const pending = ctx.pendingCard;
+    if (!m || ctx.window !== "card.asPlayed" || ctx.seat !== m.controller || !isReady(m) || m.blood < 5) return out;
+    if (!pending || pending.canceled || !isMinionCardPlay(pending) || pending.seat === m.controller) return out;
+    if (pending.seat !== preyOf(ctx.state, m.controller) && pending.seat !== predatorOf(ctx.state, m.controller)) return out;
+    out.push({ id: `ability:${entry.card.name}:${entry.card.id}:cancel`, kind: "useAbility",
+      label: `${m.name}: burn 5 blood to cancel ${pending.card.name}`, source: entry.card.id, params: { act: "cancel" } });
+    return out;
+  },
+  useAbility(entry, owner, choice, ops) {
+    if (choice.params["act"] !== "cancel" || !owner.minion) return base.useAbility?.(entry, owner, choice, ops);
+    const top = ops.state.frames[ops.state.frames.length - 1];
+    if (top?.kind !== "cardPlay") return;
+    ops.cancelPendingCard(true);
+    ops.emit({ type: "BloodBurned", minion: owner.minion, amount: 5 });
+  },
+});
+
+/** "When Ira plays a card that requires Auspex [aus], you may draw an
+ *  additional card from your library (discard down to your hand size
+ *  afterward)." */
+const iraRivers = (base: CardHandler): CardHandler => ({
+  ...base,
+  onBearerCardFrame(entry, owner, _info, ops) {
+    const m = owner.minion ? findMinion(ops.state, owner.minion) : null;
+    if (!m || !isReady(m) || getSeat(ops.state, m.controller).library.length === 0) return;
+    ops.raiseChoice({ seat: m.controller, cardName: entry.card.name, cardId: entry.card.id, key: "draw", optional: true });
+  },
+  choiceOptions(frame, state, registry) {
+    if (frame.key !== "draw") return base.choiceOptions?.(frame, state, registry) ?? [];
+    return (["yes", "no"] as const).map((a) => ({
+      id: `choice:${frame.cardName}:${frame.cardId}:draw:${a}`,
+      kind: "answerChoice" as const,
+      label: a === "yes" ? "Draw an additional card (then discard down)" : "Do not draw",
+      params: { draw: a },
+    }));
+  },
+  applyChoice(frame, choice, ops) {
+    if (frame.key !== "draw") return base.applyChoice?.(frame, choice, ops);
+    if (choice.params["draw"] !== "yes") return;
+    ops.drawCards(frame.seat, 1);
+    ops.discardDownToHandSize(frame.seat, frame.cardName, frame.cardId);
+  },
+});
+
+/** "Alonso inflicts 1 unpreventable damage on each anarch controlled by the
+ *  target of the bleed after bleeding successfully." Controlled, so torpid
+ *  anarchs too (rules-judge 2026-12-31). */
+const alonso = (base: CardHandler): CardHandler => ({
+  ...base,
+  onBleedSuccess(entry, owner, info, ops) {
+    base.onBleedSuccess?.(entry, owner, info, ops);
+    if (owner.minion !== info.actingMinion) return;
+    const anarchs = getSeat(ops.state, info.target).minions.filter((m) => m.sect === "anarch").map((m) => m.id);
+    for (const id of anarchs) ops.applyEnvironmentalDamage(id, 1, false, info.actingMinion);
+  },
+});
+
+const CRYPT_ABILITY_OVERLAYS: Array<[string, (base: CardHandler) => CardHandler]> = [
+  ["Helena (G3)", helena],
+  ["Khalu (G3)", khalu],
+  ["Ira Rivers (G3)", iraRivers],
+  ["Alonso Petrodon (G5)", alonso],
 ];
 
 /** Sunset Strip, Hollywood: two locks. "Lock to give all vampires +1 stealth
@@ -60767,7 +60863,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     };
   }
   // Last: some Trophies are bespoke handlers registered above.
-  for (const [name, overlay] of [...TROPHY_OVERLAYS, ...MASTER_OVERLAYS, ...TABLE_MASTER_OVERLAYS, ...PATH_OVERLAYS, ...LAIBON_OVERLAYS, ...GEHENNA_EVENT_OVERLAYS]) {
+  for (const [name, overlay] of [...TROPHY_OVERLAYS, ...MASTER_OVERLAYS, ...TABLE_MASTER_OVERLAYS, ...PATH_OVERLAYS, ...LAIBON_OVERLAYS, ...GEHENNA_EVENT_OVERLAYS, ...CRYPT_ABILITY_OVERLAYS]) {
     const base = registry[name]!;
     Object.assign(base, overlay({ ...base }));
   }

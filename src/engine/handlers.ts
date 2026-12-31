@@ -797,6 +797,9 @@ export interface EngineOps {
   /** "Unlock this vampire" (Guard Dogs) — unlock so the controller can then
    *  block through the normal flow. */
   unlockReactingMinion(minion: MinionId): void;
+  /** Wake `minion` for this action; `only` limits the wake to blocking and
+   *  to reaction cards requiring that Discipline. Pays Burden the Mind. */
+  wakeMinion(minion: MinionId, only?: string): void;
   /** "During this action, this vampire can burn 1 blood for +1 intercept"
    *  (Eyes of the Wild) — a repeatable, action-scoped grant. With `pool`,
    *  "once this action you may burn 1 pool to give that vampire +1
@@ -2616,6 +2619,10 @@ export interface CardHandler {
   /** A Methuselah who did not hold the Edge has just got it (Curse of
    *  Nitocris). */
   onEdgeGained?(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, seat: SeatId, ops: EngineOps): void;
+  /** The bearer of this card played a card, now pending in its as-played
+   *  window: a question raised here is answered first. `requires` is what
+   *  the played mode requires (Ira Rivers). */
+  onBearerCardFrame?(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, info: { requires: string[] }, ops: EngineOps): void;
   /** The bearer of this card played a card (Vicissitude Poisoning). */
   onBearerPlayedCard?(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, info: { name: string; discipline?: string }, ops: EngineOps): void;
   /** A minion was burned, from the ready region or from torpor; read
