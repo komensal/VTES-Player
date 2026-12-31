@@ -47,3 +47,8 @@ Generation *.bat
 
 # Private deck data: TWDA copy, the owner's exported decks (docs/value-encoding-v2-design.md §3)
 data/decks/
+
+# Local scratch of the Claude sessions (debug scripts, smoke runs, drafts): never committed.
+tmp-dbg/
+# Backups of the raw card snapshot taken before a data refresh.
+data/vtes-raw.pre-*-backup.json
