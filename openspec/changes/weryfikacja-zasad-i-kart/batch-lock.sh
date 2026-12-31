@@ -4,15 +4,25 @@
 #       prints "TOOK", "TOOK (stale lock N min removed)" or "BUSY N min"
 #   ... beat      the holder refreshes its heartbeat
 #   ... release   the holder removes the lock
+#   ... hold <command...>
+#                 runs <command> in the CALLER's folder and beats once a
+#                 minute while it runs (only while it runs); exits with the
+#                 command's status. Every long check (npm test, vite build,
+#                 simulate) goes through it, foreground or background: a
+#                 batch waiting 40 minutes on its test suite was taken for
+#                 dead and a second batch redid its cards (2026-12-31, twice).
 #
 # A DIRECTORY lock: `mkdir` is atomic and a failed `mkdir` writes nothing,
 # so a run that only checks can never refresh or empty the lock. The age
 # comes from the heartbeat file's CONTENT (epoch seconds), not from a file
 # modification time. (The old file lock was kept "seconds old" by every
 # skipping run and blocked all batches from 2026-12-07 02:36 to 08:45.)
+ORIG=$PWD
 cd "$(dirname "$0")" || exit 1
 L=.batch-lock.d
-STALE_MIN=30
+HERE=$PWD
+# 45, not 30: a long rules-judge call between two beats must not look dead.
+STALE_MIN=45
 # Hard cap on a lock's TOTAL age, however fresh its heartbeat: a runaway
 # wait loop that called `beat` every 20 s held the lock from 2026-12-23 to
 # 12-27 with no batch running. No batch takes three hours.
@@ -62,5 +72,24 @@ case "$1" in
     date +%s > "$L/beat"; echo beat
     ;;
   release) rm -rf "$L"; echo released ;;
-  *) echo "usage: batch-lock.sh take|beat|release"; exit 1 ;;
+  hold)
+    shift
+    [ "${1:-}" = "--" ] && shift
+    (( $# > 0 )) || { echo "usage: batch-lock.sh hold <command...>"; exit 1; }
+    ( cd "$ORIG" && exec "$@" ) &
+    pid=$!
+    ticks=0
+    # Bounded twice over: it stops when the command exits, and the lock's
+    # own 180-minute cap makes `beat` stop refreshing (expired) after that.
+    while kill -0 "$pid" 2>/dev/null; do
+      sleep 5
+      ticks=$(( ticks + 1 ))
+      if (( ticks % 12 == 0 )) && [ -d "$HERE/$L" ] && (( $(total_min) < MAX_MIN )); then
+        date +%s > "$HERE/$L/beat"
+      fi
+    done
+    wait "$pid"
+    exit $?
+    ;;
+  *) echo "usage: batch-lock.sh take|beat|release|hold <command...>"; exit 1 ;;
 esac

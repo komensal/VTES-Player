@@ -37,7 +37,7 @@ blocked every batch for six hours).
 1. Take the lock (Bash, from the working folder):
    `bash openspec/changes/weryfikacja-zasad-i-kart/batch-lock.sh take`
    It prints `TOOK`, `TOOK (stale lock N min removed)` or `BUSY N min`.
-   It removes a lock older than 30 minutes by itself.
+   It removes a lock whose heartbeat is older than 45 minutes by itself.
 2. **BUSY** → another batch is running: **stop immediately**, change
    nothing, reply only "batch already running — skipped (N min)".
 3. **While you work, refresh the heartbeat** after each major step (facts
@@ -48,6 +48,13 @@ blocked every batch for six hours).
    condition then keeps the lock alive with nobody working: one did, from
    2026-12-23 to 12-27, and blocked every batch for four days. To wait for
    a background command, wait for its completion notice, then beat once.
+   **Every long command goes through `hold`** — `npm test`, `npx vite build`,
+   `npm run simulate`, a long vitest run, foreground OR background:
+   `bash CH/batch-lock.sh hold npm test` (it runs the command in your folder,
+   beats once a minute only while the command runs, and exits with its
+   status). Without it a batch waiting on its test suite looks dead after
+   45 minutes and the next run takes the lock and redoes the same cards
+   (happened twice on 2026-12-31).
    Any wait loop you do write must have a fixed iteration cap. The script
    also enforces this: a lock older than 180 minutes in total is stale
    however fresh its heartbeat, and `beat` on such a lock refuses
@@ -244,7 +251,8 @@ Put new tests in a new file `tests/cards/library-verify-wave-<N>.test.ts`
    `node scripts/card-status-by-set.cjs > docs/card-status-by-set.md`.
 2. Bump the version +0.0.1 in `src/version.ts` AND `package.json`
    (two-digit patch, rolls 0.13.99 → 0.14.00).
-3. `npm run typecheck`, `npm test`, `npx vite build`, `npm run simulate`.
+3. `npm run typecheck`, then through the lock's `hold`: `bash CH/batch-lock.sh hold npm test`,
+   `bash CH/batch-lock.sh hold npx vite build`, `bash CH/batch-lock.sh hold npm run simulate`.
    All four must be green. If something is red and you cannot fix it in
    this batch, revert only your batch's broken part (with the file-edit
    tools, not `git stash`/`git reset`), put those items in
