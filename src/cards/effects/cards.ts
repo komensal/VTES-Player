@@ -7,7 +7,7 @@
  */
 
 import type { ActionFrame, CardHandler, CardInstance, CardInstanceId, DisciplineLevel, CardPlayFrame, ChoiceFrame, ConditionalStatic, MinionId, EngineOps, GameState, HandlerRegistry, LegalOption, MinionState, PermanentInPlay, PermanentStatics, PlayContext, PlayCostCardType, ReferendumFrame, SeatId, VampireTitle } from "../../engine/index.ts";
-import { TITLE_VOTES, isInfernal, BLOOD_BROTHER_CIRCLES, actionCardContinuable, actionTargetSeats, ashCombatOptions, locquipmentTargets,vampireCircle, auraBlocksPolitical, canRepeatAction, blockEligibleSeats, blockWouldSucceed, bleedAnnounceTax, bleedBarred, bleedSpent, cannotAttemptBleed, canReact, mayAttemptBlock, canAct, canUseCombatManeuver, canManeuverNow, committedDiablerieSinceLastTurn, isMinionCardPlay, playCostFor, canGainBlood, capacityOf, isSterile, CITY_TITLES, CLANS, disciplinesOf, DISCIPLINES, handSizeOf, cardsTowardHandSize, minionHasTag, cannotBeEquipped, currentBleed, currentIntercept, currentStealth, findMinion, getMinion, getSeat, hasVoice, playLevelOf, playsMissingDisciplines, isBlackHand, isReady, isSeraph, playOptionId, predatorOf, preyOf, referendumOpenToPlay, titleContestKey, untargetableBy, vampireMayVote, vampireVotes } from "../../engine/index.ts";
+import { TITLE_VOTES, isInfernal, BLOOD_BROTHER_CIRCLES, actionCardContinuable, actionTargetSeats, ashCombatOptions, locquipmentTargets,vampireCircle, auraBlocksPolitical, canRepeatAction, blockEligibleSeats, blockWouldSucceed, bleedAnnounceTax, bleedBarred, bleedSpent, cannotAttemptBleed, canReact, mayAttemptBlock, canAct, canUseCombatManeuver, canManeuverNow, committedDiablerieSinceLastTurn, isMinionCardPlay, playCostFor, canGainBlood, capacityOf, isSterile, CITY_TITLES, CLANS, disciplinesOf, DISCIPLINES, handSizeOf, cardsTowardHandSize, minionHasTag, cannotBeEquipped, currentBleed, currentIntercept, currentStealth, findMinion, getMinion, getSeat, hasVoice, playLevelOf, playsMissingDisciplines, isBlackHand, cannotReceiveTitle, isReady, isSeraph, playOptionId, predatorOf, preyOf, referendumOpenToPlay, titleContestKey, untargetableBy, vampireMayVote, vampireVotes } from "../../engine/index.ts";
 import {
   allocToParams,
   applyReferendumRiders,
@@ -33198,14 +33198,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Possession [101423] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Possession [101423] — "[nec] Move a vampire from your ash heap to your
+    // uncontrolled region. [NEC] Move a vampire from your ash heap to your
+    // ready region with 1 blood." No stealth is printed.
     krcgId: 101423,
     name: "Possession",
     cardType: "action",
     bloodCost: 2,
     usable: [],
     modes: [
-      { level: "basic", discipline: "nec", effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "nec", effects: [{ kind: "actionAshVampire", to: "uncontrolled" }] },
+      { level: "superior", discipline: "nec", effects: [{ kind: "actionAshVampire", to: "ready" }] },
     ],
   },
   {
@@ -41639,7 +41642,7 @@ export const cryptSpecs: CardSpec[] = [
     condCrypt(200170, "Barry (G2)", [{ strength: 1, inCombatWith: { kind: "ally" } }, { strength: 1, inCombatWith: { kind: "vampire", younger: true } }], {}),
       flatCrypt(200171, "Barth (G3)", { neighbourStealthPenalty: { maxCapacity: 3, amount: 1 } }),
       flatCrypt(200172, "Bartholomew (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
-    flatCrypt(200173, "Basil (G2)", { strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
+    flatCrypt(200173, "Basil (G2)", { opposingStrengthBonus: { amount: 1, older: true } }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
       flatCrypt(200174, "Basilia (G1)", { handStrikesAlwaysAggravated: true }),
       cryptPerm(200175, "Basir (G4)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200176, "Batsheva (G4)", { conditional: [{strength: 1, inCombatWith: {kind: "vampire", clan: "Tzimisce"}}] }), // fala 46 wierna (300) statics
@@ -42038,7 +42041,7 @@ export const cryptSpecs: CardSpec[] = [
       flatCrypt(200702, "Jezebelle (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200703, "Jibade el-Bahrawi (G4)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
       flatCrypt(200704, "Jibade el-Bahrawi (G4 ADV)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200705, "Jimmy Dunn (G2)", {}), // fala 47 wierna (300) vanilla
+      flatCrypt(200705, "Jimmy Dunn (G2)", { burnsPriorCopy: true }),
     // "Camarilla: While João has no title, he cannot block titled vampires. He gets +1 stealth during actions to put vampires in play."
     condCrypt(200707, "João Bilé (G4)", [{ stealth: 1, actionPutsVampireInPlay: true }],
       { cannotBlockActors: { titled: true, whileUntitled: true } }),
@@ -42140,7 +42143,7 @@ export const cryptSpecs: CardSpec[] = [
     // "…can change the sect of an Anarch with no blood to Sabbat as a +1
     // stealth Ⓓ action." (The stealth is the action's, not Leila's.)
     cryptPerm(200829, "Leila Monroe (G4)", { grantedAction: { do: "convertSect", targetSect: "anarch", toSect: "sabbat", stealth: 1, directed: true } }),
-    flatCrypt(200830, "Lena Rowe (G2)", {}), // fala 47 wierna (300) vanilla
+    flatCrypt(200830, "Lena Rowe (G2)", { noTitle: true }),
     flatCrypt(200831, "Leo Washington (G4)", { combatGrants: [{ gain: "maneuver", toFoe: true, firstRoundOnly: true, foe: { older: true } }] }),
     flatCrypt(200832, "Leon (G2)", { blockerInterceptMods: [{ amount: -1, clans: ["Gangrel antitribu"] }] }),
     cryptPerm(200833, "Lernean (G4)", { combatPaid: [{ gain: "additionalStrike", blood: 1, per: "round" }] }),
@@ -44711,7 +44714,7 @@ const ahrimaneProtectorate: CardHandler = {
 function readyUntitledLaibon(state: GameState, clan: string): MinionState[] {
   return state.seats.filter((seat) => !seat.ousted).flatMap((seat) => seat.minions)
     .filter((m) => m.kind === "vampire" && m.clan === clan && m.sect === "laibon" &&
-      isReady(m) && m.title === null && m.titleContest === undefined);
+      isReady(m) && m.title === null && m.titleContest === undefined && !cannotReceiveTitle(m));
 }
 
 function laibonKholoHandler(name: string, clan: string, title: VampireTitle): CardHandler {
@@ -59890,6 +59893,90 @@ const TABLE_MASTER_OVERLAYS: Array<[string, (base: CardHandler) => CardHandler]>
   ["Ruins of Charizel", ruinsOfCharizel],
 ];
 
+/** "Sabbat: During your unlock phase, older Sabbat vampires controlled by
+ *  other Methuselahs can burn 1 blood to lock Feo." The window is Feo's
+ *  controller's unlock phase; the deciding seat is the OTHER one. */
+const feoRamosAbility: Pick<CardHandler, "abilityAnySeat" | "abilityOptions" | "useAbility"> = {
+  abilityAnySeat: true,
+  abilityOptions(entry, owner, ctx) {
+    if (ctx.window !== "turn.unlock" || ctx.turnSeat !== owner.seat || ctx.seat === owner.seat) return [];
+    const feo = owner.minion ? findMinion(ctx.state, owner.minion) : null;
+    if (!feo || feo.locked) return [];
+    return getSeat(ctx.state, ctx.seat).minions
+      .filter((m) => m.kind === "vampire" && m.sect === "sabbat" && isReady(m) && m.blood >= 1 &&
+        capacityOf(m) > capacityOf(feo))
+      .map((m) => ({
+        id: `ability:Feo Ramos (G3):${entry.card.id}:lock:${m.id}`,
+        kind: "useAbility" as const,
+        label: `${m.name}: burn 1 blood to lock ${feo.name}`,
+        source: entry.card.id,
+        params: { minion: m.id },
+      }));
+  },
+  useAbility(_entry, owner, choice, ops) {
+    const payer = choice.params["minion"];
+    if (!payer || !owner.minion) return;
+    ops.emit({ type: "BloodBurned", minion: payer, amount: 1 });
+    ops.emit({ type: "MinionLocked", minion: owner.minion });
+  },
+};
+
+/** "Sabbat: Black Hand vampires can steal Olga as a Ⓓ action that costs
+ *  1 pool." A grant to other Methuselahs' Black Hand vampires. */
+const olgaTriminovAbility: Pick<CardHandler, "actionOptions" | "useActionOption" | "resolveGrantedAction"> = {
+  actionOptions(entry, owner, ctx) {
+    if (ctx.window !== "turn.minion" || ctx.seat === owner.seat || owner.minion === null) return [];
+    const olga = findMinion(ctx.state, owner.minion);
+    const seat = getSeat(ctx.state, ctx.seat);
+    if (!olga || seat.pool < 1) return [];
+    return seat.minions
+      .filter((m) => m.kind === "vampire" && isBlackHand(m) && canAct(m))
+      .map((m) => ({
+        id: `act:Olga Triminov:${entry.card.id}:steal:${m.id}`,
+        kind: "useEntryAction" as const,
+        label: `${m.name}: steal ${olga.name} (costs 1 pool)`,
+        source: entry.card.id,
+        minion: m.id,
+        actionKey: "steal",
+        params: {},
+      }));
+  },
+  useActionOption(entry, owner, choice, ops) {
+    if (!owner.minion) return;
+    ops.announceEntryAction(entry, choice.minion, {
+      targetMinion: owner.minion,
+      cost: { pool: 1 },
+      effect: { key: "steal" },
+    });
+  },
+  resolveGrantedAction(_entry, af, ops) {
+    if (af.grantedEffect?.key !== "steal" || !af.targetMinion) return;
+    if (findMinion(ops.state, af.targetMinion)) ops.changeMinionControl(af.targetMinion, af.actingSeat);
+  },
+};
+
+/** "If Michael performs a successful action to enter combat with a minion,
+ *  he can set the range for the first round of the resulting combat to
+ *  long." Before range is determined; once set it stays set, while other
+ *  pre-range effects are still playable [RTR 19970630, ANK 20180720]. */
+const michaelDiCarloAbility: Pick<CardHandler, "abilityOptions" | "useAbility"> = {
+  abilityOptions(entry, owner, ctx) {
+    const cf = ctx.combat;
+    if (ctx.window !== "combat.beforeRange" || ctx.seat !== owner.seat || !cf) return [];
+    if (cf.rushBy !== owner.minion || cf.round !== 1 || cf.skipRangeNextRound || cf.rangeLocked) return [];
+    return [{
+      id: `ability:Michael diCarlo:${entry.card.id}:long`,
+      kind: "useAbility" as const,
+      label: "Michael diCarlo: set the range to long",
+      source: entry.card.id,
+      params: {},
+    }];
+  },
+  useAbility(_entry, _owner, _choice, ops) {
+    ops.setCombatRange("long");
+  },
+};
+
 export function buildHandlerRegistry(): HandlerRegistry {
   const registry: HandlerRegistry = {};
   for (const spec of cardSpecs) {
@@ -59914,6 +60001,9 @@ export function buildHandlerRegistry(): HandlerRegistry {
     registry[spec.name] = compileSpec(spec);
   }
   registry["Mictlantecuhtli (G5)"]!.onDiablerie = mictlantecuhtliDiablerie;
+  Object.assign(registry["Feo Ramos (G3)"]!, feoRamosAbility);
+  Object.assign(registry["Olga Triminov (G3)"]!, olgaTriminovAbility);
+  Object.assign(registry["Michael diCarlo (G4)"]!, michaelDiCarloAbility);
   // Ambrosius's pathos counters are a retainer-scoped upkeep, independent
   // of which card the retainer is. Preserve each card's own hooks.
   for (const handler of Object.values(registry)) {

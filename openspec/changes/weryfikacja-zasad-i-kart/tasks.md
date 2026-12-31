@@ -1458,7 +1458,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1420 101420 Port Authority (Event)
 - [ ] 3.1421 101421 Port Hunting Ground (Master)
 - [ ] 3.1422 101422 The Portrait (Action)
-- [ ] 3.1423 101423 Possession (Action)
+- [x] 3.1423 101423 Possession (Action)
 - [x] 3.1424 101424 Potence (Master)
 - [ ] 3.1425 101425 Potio Martyrium (Action)
 - [x] 3.1426 101426 Pounce (Combat)
@@ -2827,7 +2827,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6199.200170 Barry (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6200.200171 Barth (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6201.200172 Bartholomew (G2) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6202.200173 Basil (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6202.200173 Basil (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6203.200174 Basilia (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6204.200175 Basir (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6205.200176 Batsheva (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2930,7 +2930,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6302.200270 Chavi Oraczko (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6303.200271 Chester DuBois (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6304.200272 Christanius Lionel, The Mad Chronicler (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6305.200273 Christine Boscacci (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6305.200273 Christine Boscacci (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6306.200274 Christopher Houghton (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6307.201638 Chun Hei (G6) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6308.200275 Cicatriz (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3122,7 +3122,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6494.200459 Fatima al-Faqadi (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6495.200460 Federico di Padua (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6496.200461 Felicia Mostrom (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6497.200462 Feo Ramos (G3) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6497.200462 Feo Ramos (G3) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6498.200463 Fergus Alexander (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6499.200464 Ferox, The Rock Lord (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6500.200465 Ferox, The Rock Lord (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3181,7 +3181,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6553.200516 Gideon Fontaine (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6554.200517 Gilbert Duane (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6555.201617 Gilbert Duane (G6) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6556.200518 Gillespi Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6556.200518 Gillespi Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6557.200519 Gillian Krader (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6558.200520 Giotto Verducci (G2) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6559.200521 Giovanni del Georgio (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3370,7 +3370,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6742.200702 Jezebelle (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6743.200703 Jibade el-Bahrawi (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6744.200704 Jibade el-Bahrawi (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6745.200705 Jimmy Dunn (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6745.200705 Jimmy Dunn (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6746.200706 Jing Wei (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6747.200707 João Bilé (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6748.200708 Joaquin Murietta (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3499,7 +3499,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6871.200828 Legba (G6) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6872.200829 Leila Monroe (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6873.201622 Len Konopka (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6874.200830 Lena Rowe (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6874.200830 Lena Rowe (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6875.200831 Leo Washington (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6876.200832 Leon (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6877.200833 Lernean (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3650,7 +3650,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7022.200978 Mercy, Knight Inquisitor (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7023.200979 Merrill Molitor (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7024.200980 Meshenka (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7025.200981 Michael diCarlo (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7025.200981 Michael diCarlo (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7026.200982 Michael Luther (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7027.200983 Michaela (G5) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7028.201644 Mickey Wheeler (G6) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3751,7 +3751,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7123.201073 Ohanna (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7124.201618 Okulos (G7) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7125.201074 Old Neddacka (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7126.201075 Olga Triminov (G3) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7126.201075 Olga Triminov (G3) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7127.201076 Oliver Thrace (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7128.201077 Olivia (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7129.201078 Olugbenga (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3888,7 +3888,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 7260.201206 Rosemarie (G4) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7261.201651 Rowena (G6) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7262.201207 Roxanne, Rectrix of the 13th Floor (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7263.201208 Royce (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7263.201208 Royce (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7264.201209 Rudolfo Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7265.201210 Rufina Soledad (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7266.201519 Rurik Rakoczy (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -5281,7 +5281,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8076.101418|Political Struggle — verify ruling against engine: "Priscus ballots are not taken into account. [ANK 20211009] [LSJ 20041025]" ([ANK 20211009], [LSJ 20041025])
 - [ ] 8077.101420|Port Authority — verify ruling against engine: "'The cards are replaced before unlocking cards: other unlock effects cannot be ordered before. [ANK 20200629-2] [LSJ 20091208]'" ([ANK 20200629-2], [LSJ 20091208])
 - [ ] 8078.101422|The Portrait — verify ruling against engine: "If the revealed vampire is between 7 and 10 capacity and the acting vampire has bled this turn already, he simply unlocks"
-- [ ] 8079.101423|Possession — verify ruling against engine: "Any continuous effect having been applied to the vampire before is lost when they go in the ash heap. [LSJ 20040726]" ([LSJ 20040726])
+- [x] 8079.101423|Possession — verify ruling against engine: "Any continuous effect having been applied to the vampire before is lost when they go in the ash heap. [LSJ 20040726]" ([LSJ 20040726])
 - [ ] 8080.101425|Potio Martyrium — verify ruling against engine: "Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]" ([ANK 20190203])
 - [ ] 8081.101425|Potio Martyrium — verify ruling against engine: "The damage is done during combat, the opponent can use combat cards to prevent it. [LSJ 20100205]" ([LSJ 20100205])
 - [ ] 8082.101425|Potio Martyrium — verify ruling against engine: "The damage does not depend on range. [ANK 20181024]" ([ANK 20181024])
@@ -6028,10 +6028,10 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8823.200688|Jenna Cross — verify ruling against engine: "If a cost reduction applies (eg. {201226|Salvador Garcia}), the controller can choose to apply it first so that her ability"
 - [ ] 8824.200703|Jibade el-Bahrawi — verify ruling against engine: "Gets +1 stealth when using {101902|The Summoning} at superior [PRE]. [LSJ 20091207]" ([PRE], [LSJ 20091207])
 - [ ] 8825.200704|Jibade el-Bahrawi — verify ruling against engine: "Jihade's special can be used multiple times each combat. [LSJ 20040617]" ([LSJ 20040617])
-- [ ] 8826.200705|Jimmy Dunn — verify ruling against engine: "Can be influenced out if you already control one. [RTR 20180303]" ([RTR 20180303])
-- [ ] 8827.200705|Jimmy Dunn — verify ruling against engine: "If a second Jimmy Dunn is brought out during an action, and the first Jimmy (if he has Vicissitude) plays {101581|Reform"
-- [ ] 8828.200705|Jimmy Dunn — verify ruling against engine: "If a second Jimmy Dunn is brought out during an action, the acting vampire is not considered to be "burning" the first"
-- [ ] 8829.200705|Jimmy Dunn — verify ruling against engine: "If a non-contesting second copy of Jimmy enters play (via {100954|Illusions of the Kindred}, for example), the first Jimmy"
+- [x] 8826.200705|Jimmy Dunn — verify ruling against engine: "Can be influenced out if you already control one. [RTR 20180303]" ([RTR 20180303])
+- [x] 8827.200705|Jimmy Dunn — verify ruling against engine: "If a second Jimmy Dunn is brought out during an action, and the first Jimmy (if he has Vicissitude) plays {101581|Reform"
+- [x] 8828.200705|Jimmy Dunn — verify ruling against engine: "If a second Jimmy Dunn is brought out during an action, the acting vampire is not considered to be "burning" the first"
+- [x] 8829.200705|Jimmy Dunn — verify ruling against engine: "If a non-contesting second copy of Jimmy enters play (via {100954|Illusions of the Kindred}, for example), the first Jimmy"
 - [ ] 8830.200720|Josef von Bauren — verify ruling against engine: "His ability can be used multiple times if one has multiple discard phase actions. [ANK 20190725]" ([ANK 20190725])
 - [ ] 8831.200736|Julio Martinez — verify ruling against engine: "His special can be used multiple times each action [LSJ 20040617]" ([LSJ 20040617])
 - [ ] 8832.200742|Kahina the Sorceress — verify ruling against engine: "Her ability inflicts a total of one damage to a minion with one or more corruption counters. [LSJ 20030820]" ([LSJ 20030820])
@@ -6100,7 +6100,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8895.200976|Menele — verify ruling against engine: "'[MERGED] Is Independent. If the base version was the one in play, it changes sect as it is merged. If it had an anarch" ([MERGED])
 - [ ] 8896.200979|Merrill Molitor — verify ruling against engine: "The damage he treats as normal is handled before any aggravated damage that is being treated as aggravated damage. [LSJ"
 - [ ] 8897.200979|Merrill Molitor — verify ruling against engine: "If an aggravated damage is inflicted with {101942|Target Vitals}, the additional damages are still aggravated. [LSJ 20100527]" ([LSJ 20100527])
-- [ ] 8898.200981|Michael diCarlo — verify ruling against engine: "When setting the range for the round, no other effect can be used to reset the range, but other pre-range effects can"
+- [x] 8898.200981|Michael diCarlo — verify ruling against engine: "When setting the range for the round, no other effect can be used to reset the range, but other pre-range effects can"
 - [ ] 8899.200982|Michael Luther — verify ruling against engine: "His ability is only usable once each referendum, even if he unlocks somehow during the referendum. [LSJ 20041207]" ([LSJ 20041207])
 - [ ] 8900.200983|Michaela — verify ruling against engine: "Can only use her ability when she is in combat herself. [ANK 20221021]" ([ANK 20221021])
 - [ ] 8901.200988|Mikael Birkholm — verify ruling against engine: "The "first" aim implies working down from the top of the library. [LSJ 20100511]" ([LSJ 20100511])
@@ -6154,7 +6154,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8949.201173|Reg Driscoll — verify ruling against engine: "His ability is activated after he equips with the equipment. He cannot use his ability to move the {100678|Eye of Hazimel},"
 - [ ] 8950.201173|Reg Driscoll — verify ruling against engine: "You may move all or none the equipment he gets to just one minion, but you cannot split. [LSJ 20050217] [LSJ 20090622]" ([LSJ 20050217], [LSJ 20090622])
 - [ ] 8951.201181|Reverend Adams — verify ruling against engine: "'[MERGED] Is Camarilla. If the base version was the one in play, it changes sect as it is merged. If it had an anarch" ([MERGED])
-- [ ] 8952.201184|Rex, The Necronomist — verify ruling against engine: "Card with multiple types (eg. Combat/Action Modifier) are considered of the type they are played as, not both. [PIB 20150924-2]" ([PIB 20150924-2])
+- [x] 8952.201184|Rex, The Necronomist — verify ruling against engine: "Card with multiple types (eg. Combat/Action Modifier) are considered of the type they are played as, not both. [PIB 20150924-2]" ([PIB 20150924-2])
 - [ ] 8953.201189|Rico Loco — verify ruling against engine: "The damage he takes during the master phase from his ability is environmental. [RTR 19970630]" ([RTR 19970630])
 - [ ] 8954.201214|Ruxandra — verify ruling against engine: "The cards must all be discarded at once, then replaced. [LSJ 19981005] [ANK 20230404]" ([LSJ 19981005], [ANK 20230404])
 - [ ] 8955.201226|Salvador Garcia — verify ruling against engine: "A card requiring a Baron (eg. {101324|Open War}) is a card requiring an Anarch. [LSJ 20050128] [LSJ 20080603]" ([LSJ 20050128], [LSJ 20080603])

@@ -1405,6 +1405,7 @@ export interface EngineOps {
    *  controlled vampire; shuffle the crypt. */
   advanceFromCrypt(seat: SeatId, minion: MinionId): boolean;
   takeBurnedMinion(args:{ seat: SeatId; from: SeatId; cardId: CardInstanceId; lock: boolean; blood?: number; anyBurnTime?: boolean }): boolean;
+  ashVampireToUncontrolled(seat: SeatId, cardId: CardInstanceId): void;
   exchangeHandWithAshHeap(seat: SeatId, handCard: CardInstanceId, ashCard: CardInstanceId): void;
   /** Lock a permanent (lock-to-use abilities). */
   lockPermanent(cardId: CardInstanceId): void;

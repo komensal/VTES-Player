@@ -153,7 +153,7 @@ import type {
   VoteGrants,
   VampireTitle,
 } from "./state.ts";
-import { equipmentBarred, preventionBarred, HAND_STRIKE, SABBAT_PATHS, TITLE_VOTES, resolvePerSeat, vampirePath } from "./state.ts";
+import { equipmentBarred, preventionBarred, HAND_STRIKE, SABBAT_PATHS, TITLE_VOTES, resolvePerSeat, vampirePath, cannotReceiveTitle } from "./state.ts";
 import { cardSpecs } from "../cards/effects/cards.ts";
 import { tagSharedLevels, withInscriptionUse } from "../cards/effects/compile.ts";
 import {
@@ -712,9 +712,9 @@ export class VtesEngine implements EngineOps {
     // the only effect that can force it, so this is where it belongs —
     // the sweep in settle cannot tell which copy is the incoming one.
     const taker = getSeat(this.state, to);
-    if (this.uniqueMinion(m) && (
-      taker.minions.some((x) => this.uniqueMinion(x) && contestName(x) === contestName(m)) ||
-      (taker.contested ?? []).some((c) => c.minion && this.uniqueMinion(c.minion) && contestName(c.minion) === contestName(m))
+    if (this.contestable(m) && (
+      taker.minions.some((x) => this.contestable(x) && contestName(x) === contestName(m)) ||
+      (taker.contested ?? []).some((c) => c.minion && this.contestable(c.minion) && contestName(c.minion) === contestName(m))
     )) {
       this.burnMinion(minionId);
       return;
@@ -972,6 +972,11 @@ export class VtesEngine implements EngineOps {
     // "This vampire cannot gain a non-Anarch title" (Persona Non Grata).
     if (ev.type === "TitleGranted" && TITLE_SECTS[ev.title] !== "anarch" &&
         findMinion(this.state, ev.minion)?.attached.some((p) => p.statics.noNonAnarchTitle)) return;
+    // "\<This vampire\> cannot receive any title" (Lena Rowe).
+    if (ev.type === "TitleGranted") {
+      const m = findMinion(this.state, ev.minion);
+      if (m && cannotReceiveTitle(m)) return;
+    }
     // The Eldest Command Undeath: any blood goes to the blood bank instead.
     if (ev.type === "BloodGained" && this.state.frames.some((f) =>
       (f.kind === "referendum" && f.noBloodGainFor === ev.minion) ||
@@ -1088,6 +1093,14 @@ export class VtesEngine implements EngineOps {
     }
     if (ev.type === "VampireEnteredPlay" || ev.type === "VampireTokenEnteredPlay" || ev.type === "MinionSectChanged") {
       const vampire = findMinion(this.state, ev.minion);
+      // "If a second Jimmy would enter play, burn the first Jimmy in play
+      // instead of contesting him" — also one the same Methuselah controls
+      // [RTR 20180303]. A non-contesting copy burns nothing [LSJ 19991110].
+      if (ev.type !== "MinionSectChanged" && vampire && this.burnsPriorCopy(vampire) && vampire.nonUnique !== true) {
+        const older = this.state.seats.flatMap((s) => s.minions).filter((m) =>
+          m.id !== vampire.id && m.nonUnique !== true && contestName(m) === contestName(vampire));
+        for (const m of older) this.burnMinion(m.id);
+      }
       if (vampire?.kind === "vampire") {
         for (const { entry, owner } of this.allEntries()) {
           const handler = this.registry[entry.card.name];
@@ -1584,6 +1597,34 @@ export class VtesEngine implements EngineOps {
           attached: [],
           inUncontrolledRegion: true,
         };
+        // "Any continuous effect having been applied to the vampire before is
+        // lost when they go in the ash heap" [LSJ 20040726]: the title, sect
+        // and clan go back to what is printed…
+        if (snap.printed) {
+          card.title = snap.printed.title;
+          card.sect = snap.printed.sect;
+          card.clan = snap.printed.clan;
+          delete card.titleCity;
+          delete card.titleClan;
+          delete card.dormantTitle;
+          delete card.underlyingSect;
+          delete card.clanChanges;
+          delete card.strengthUntilUnlock;
+        }
+        // …while the card's OWN printed ability comes back with it (the
+        // burnt copy was stored with nothing attached).
+        const own = this.registry[card.name]?.cryptEntry?.();
+        if (own) {
+          card.attached = [{
+            card: { id: card.id, name: card.name },
+            controller: ev.seat,
+            owner: card.owner ?? ev.from ?? ev.seat,
+            locked: false,
+            usedThisPhase: false,
+            statics: own.statics,
+            tags: [...new Set([...own.tags, ...(snap.printed?.flight ? ["flight"] : [])])],
+          }];
+        }
         seat.uncontrolled.push({ card, counters: 0 });
         break;
       }
@@ -1666,6 +1707,12 @@ export class VtesEngine implements EngineOps {
         delete entry.card.attachmentsOutOfPlay;
         entry.card.locked = false; // enters play face up, unlocked (p. 36)
         entry.card.owner ??= ev.seat; // p. 16: ownership, fixed for the game
+        entry.card.printed ??= {
+          title: entry.card.title,
+          sect: entry.card.sect,
+          clan: entry.card.clan,
+          flight: entry.card.attached.some((p) => p.card.id === entry.card.id && p.tags.includes("flight")),
+        };
         entry.card.clan = clanWhenControlled(entry.card);
         seat.minions.push(entry.card);
         entry.card.enteredPlayAt = this.state.eventLog.length;
@@ -3558,6 +3605,16 @@ export class VtesEngine implements EngineOps {
     return false;
   }
 
+  /** "Cannot be contested; … burn the first" (Jimmy Dunn). Unique still,
+   *  but no contest and no self-contest bar ever applies to him. */
+  private burnsPriorCopy(m: MinionState): boolean {
+    return this.registry[m.name]?.cryptEntry?.().statics.burnsPriorCopy === true;
+  }
+
+  private contestable(m: MinionState): boolean {
+    return this.uniqueMinion(m) && !this.burnsPriorCopy(m);
+  }
+
   /** Is this minion a unique card, and so contestable (p. 17)? */
   private uniqueMinion(m: MinionState): boolean {
     if (m.nonUnique === true) return false;
@@ -3628,7 +3685,7 @@ export class VtesEngine implements EngineOps {
         }
       }
       for (const m of s.minions) {
-        if (this.uniqueMinion(m)) add(contestName(m), { seat: m.controller, held: false, minion: m });
+        if (this.contestable(m)) add(contestName(m), { seat: m.controller, held: false, minion: m });
         for (const p of m.attached) {
           // The minion's own card is the minion, already counted; count
           // it twice and every unique ally would contest with itself.
@@ -20399,9 +20456,9 @@ export class VtesEngine implements EngineOps {
         });
       }
       // Influencing out a second copy would voluntarily contest yourself.
-      const selfContest = this.uniqueMinion(u.card) && (
-        seat.minions.some((m) => this.uniqueMinion(m) && contestName(m) === contestName(u.card)) ||
-        (seat.contested ?? []).some((c) => c.minion && this.uniqueMinion(c.minion) && contestName(c.minion) === contestName(u.card))
+      const selfContest = this.contestable(u.card) && (
+        seat.minions.some((m) => this.contestable(m) && contestName(m) === contestName(u.card)) ||
+        (seat.contested ?? []).some((c) => c.minion && this.contestable(c.minion) && contestName(c.minion) === contestName(u.card))
       );
       if (
         !selfContest && u.counters >= capacityOf(u.card) &&
@@ -24953,6 +25010,14 @@ export class VtesEngine implements EngineOps {
     this.emit({ type: "MinionReturnedFromDescent", cardId, seat, locked: !held.unlock });
     this.burnPermanent(cardId);
     return true;
+  }
+
+  /** "Move a vampire from your ash heap to your uncontrolled region"
+   *  (Possession [nec]): no blood on it, nothing attached. */
+  ashVampireToUncontrolled(seat: SeatId, cardId: CardInstanceId): void {
+    const card = (getSeat(this.state, seat).ashHeap ?? []).find((c) => c.id === cardId);
+    if (!card?.burntVampire) return;
+    this.emit({ type: "AshVampireSummoned", seat, cardId, from: seat });
   }
 
   takeBurnedMinion(args: { seat: SeatId; from: SeatId; cardId: CardInstanceId; lock: boolean; blood?: number; anyBurnTime?: boolean }): boolean {

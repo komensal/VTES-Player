@@ -96,6 +96,7 @@ import {
   otherCopies,
   currentStealth,
   findMinion,
+  cannotReceiveTitle,
   getMinion,
   getSeat,
   hasVoice,
@@ -2397,6 +2398,25 @@ function enumerateRushTargets(
   return targets;
 }
 
+/** The vampires in a seat's ash heap that Possession may move. Into the
+ *  ready region, one the seat already has a copy of in play is left out: a
+ *  Methuselah cannot voluntarily contest with themself (p. 17). */
+function ashVampires(
+  state: GameState,
+  registry: HandlerRegistry,
+  seatId: SeatId,
+  to: "uncontrolled" | "ready",
+): CardInstance[] {
+  const seat = getSeat(state, seatId);
+  return (seat.ashHeap ?? []).filter((c) => {
+    const was = c.burntVampire;
+    if (c.crypt !== true || !was) return false;
+    if (to === "uncontrolled") return true;
+    if (registry[c.name]?.cryptEntry?.().statics.burnsPriorCopy) return true;
+    return !seat.minions.some((m) => contestName(m) === contestName(was));
+  });
+}
+
 /**
  * "An ally or retainer that has been burned from play since your last
  * turn" (Compel the Spirit): the seat's own ash-heap cards that left play by
@@ -3918,6 +3938,17 @@ function compileActionCard(spec: CardSpec): CardHandler {
             // is not offered with no such minion [ANK 20200420-3].
             for (const b of burnedMinionsOfOthersSinceLastTurn(ctx.state, ctx.registry, ctx.seat)) {
               push(mode, { ash: b.card.id, from: b.from });
+            }
+          } else if (mode.effects.some((e) => e.kind === "actionAshVampire")) {
+            // Possession: the vampire is chosen at announcement (p. 25); not
+            // offered with an ash heap holding none [ANK 20200420-3].
+            const eff = mode.effects.find((e) => e.kind === "actionAshVampire");
+            const to = eff?.kind === "actionAshVampire" ? eff.to : "uncontrolled";
+            const seen = new Set<string>();
+            for (const c of ashVampires(ctx.state, ctx.registry, ctx.seat, to)) {
+              if (seen.has(c.name)) continue;
+              seen.add(c.name);
+              push(mode, { ash: c.id });
             }
           } else if (mode.effects.some((e) => e.kind === "actionRemoveBurnedMinion")) {
             // Ghost-Eater: the minion is chosen at announcement (p. 25); the
@@ -5692,6 +5723,13 @@ function compileActionCard(spec: CardSpec): CardHandler {
             ops.takeBurnedMinion({ seat: af.actingSeat, from, cardId: ash, lock: e.lock });
             break;
           }
+          case "actionAshVampire": {
+            const ash = af.card?.params["ash"];
+            if (!ash || !ashVampires(ops.state, ops.registry, af.actingSeat, e.to).some((c) => c.id === ash)) break;
+            if (e.to === "uncontrolled") ops.ashVampireToUncontrolled(af.actingSeat, ash);
+            else ops.takeBurnedMinion({ seat: af.actingSeat, from: af.actingSeat, cardId: ash, lock: false, anyBurnTime: true });
+            break;
+          }
           case "actionRemoveBurnedMinion": {
             // Re-derive at resolution: the chosen minion may have left the
             // heap (or been taken) since announcement — then nothing is
@@ -6376,11 +6414,13 @@ function compileActionCard(spec: CardSpec): CardHandler {
   // "Actions to put vampires in play" (João Bilé): the card that becomes a
   // vampire, commands vampires out, or returns one from an ash heap. Read
   // per MODE, at announcement. docs/uncontrolled-siphon-design.md
-  const PUTS = ["becomesVampire", "commandVampires", "actionEternalMask", "actionTakeBurnedMinion"];
+  const PUTS = ["becomesVampire", "commandVampires", "actionEternalMask", "actionTakeBurnedMinion", "actionAshVampire"];
   if (spec.modes.some((m) => m.effects.some((e) => PUTS.includes(e.kind)))) {
     handler.putsVampireInPlay = (modeLevel, params, state) =>
       modeOf(spec, modeLevel, params["variant"]).effects.some((e) => {
         if (!PUTS.includes(e.kind)) return false;
+        // Possession [nec] only fills the uncontrolled region.
+        if (e.kind === "actionAshVampire") return e.to === "ready";
         // Daemonic Possession may bring back an ALLY instead.
         if (e.kind !== "actionTakeBurnedMinion") return true;
         return state.seats.find((s) => s.id === params["from"])?.ashHeap
@@ -14119,6 +14159,8 @@ export function attachTargets(
       if (a.notNamePrefix && m.name.startsWith(a.notNamePrefix)) continue;
       if (a.infernal && !isInfernal(m)) continue;
       if (a.untitled && m.title !== null) continue;
+      // "…cannot receive any title" (Lena Rowe): no title card goes on them.
+      if (spec.permanent?.grantsTitle && cannotReceiveTitle(m)) continue;
       if (a.notSect !== undefined && m.sect === a.notSect) continue;
       if (a.enteredLastInfluence && !(m.influencedTurn !== undefined && m.controller === seatId &&
           m.influencedTurn === getSeat(state, seatId).lastTurnEnded)) continue;
@@ -18984,6 +19026,14 @@ function compilePoliticalAction(spec: CardSpec): CardHandler {
             { caller: ctx.seat, callingMinion: m.id, terms: {} } as unknown as ReferendumFrame,
             ctx.state,
           ).length === 0
+        ) {
+          continue;
+        }
+        // A referendum that would put a title on its caller is not theirs to
+        // call if they cannot receive one (Lena Rowe).
+        if (
+          cannotReceiveTitle(m) &&
+          spec.modes.some((md) => md.effects.some((e) => e.kind === "refPutInPlay" && e.onActor === true && e.grantsTitle))
         ) {
           continue;
         }

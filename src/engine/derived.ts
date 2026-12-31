@@ -892,6 +892,8 @@ export function opposingGrantedStrength(state: GameState, m: MinionState): numbe
     const g = p.statics.opposingStrengthBonus;
     if (!g) continue;
     if (g.clan !== undefined && m.clan !== g.clan) continue;
+    // "OLDER vampires get +1 strength in combat with Basil".
+    if (g.older && (m.kind !== "vampire" || capacityOf(m) <= capacityOf(foe))) continue;
     if (g.titled && (m.kind !== "vampire" || m.title === null)) continue;
     if (g.notSect !== undefined && (m.kind !== "vampire" || m.sect === g.notSect)) continue;
     total += g.amount;

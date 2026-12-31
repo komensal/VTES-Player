@@ -2333,6 +2333,10 @@ export type EffectPrimitive =
    *  ([nec]); `lock: false` for [NEC] (Daemonic Possession). Chosen at
    *  announcement; undirected. docs/daemonic-possession-design.md */
   | { kind: "actionTakeBurnedMinion"; lock: boolean }
+  /** "[nec] Move a vampire from your ash heap to your uncontrolled region.
+   *  [NEC] …to your ready region with 1 blood" (Possession). Chosen at
+   *  announcement; undirected. */
+  | { kind: "actionAshVampire"; to: "uncontrolled" | "ready" }
   /** "Choose a minion or retainer in any ash heap who was burned from play
    *  since your last turn. Remove it from the game to add X blood to this
    *  vampire, X = the capacity of the chosen vampire or the starting life of

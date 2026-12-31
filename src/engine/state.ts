@@ -364,6 +364,10 @@ export interface MinionState {
   /** The event-log index at which this vampire entered play (Toy Chest Test:
    *  "put into play since your last turn"). */
   enteredPlayAt?: number;
+  /** What this vampire's card prints for the fields play can rewrite, noted
+   *  as it first enters play, so a burned card moved back out of the ash
+   *  heap carries none of them (Possession, LSJ 20040726). */
+  printed?: { title: MinionState["title"]; sect: MinionState["sect"]; clan: MinionState["clan"]; flight: boolean };
   id: MinionId;
   name: string;
   kind: MinionKind;
@@ -2525,7 +2529,12 @@ export interface PermanentStatics {
    *  mirror of every other combat static here. Read by
    *  `opposingGrantedStrength` off the live frame
    *  (docs/crypt-wave-3.md §1). */
-  opposingStrengthBonus?: { amount: number; clan?: string; titled?: boolean; notSect?: Sect };
+  opposingStrengthBonus?: { amount: number; clan?: string; titled?: boolean; notSect?: Sect; older?: boolean };
+  /** "\<This vampire\> cannot be contested; if a second one would enter
+   *  play, burn the first" (Jimmy Dunn). docs/crypt-drawbacks-design.md */
+  burnsPriorCopy?: boolean;
+  /** "\<This vampire\> cannot receive any title" (Lena Rowe). */
+  noTitle?: boolean;
   /** "\<This vampire\> gets +2 votes when casting votes AGAINST BLOOD HUNT
    *  referendums" (Jason Newberry). Unlike every other vote static, this
    *  one depends on which WAY the vote is being cast — a direction chosen
@@ -7481,6 +7490,11 @@ export function canReact(m: MinionState): boolean {
 /** Printed Black Hand, or made so by a card in play (Blooding). */
 export function isSeraph(m: MinionState): boolean {
   return m.seraph === true || m.attached.some((p) => p.statics.grantsSeraph === true);
+}
+
+/** "Cannot receive any title" (Lena Rowe). */
+export function cannotReceiveTitle(m: MinionState): boolean {
+  return m.attached.some((p) => p.statics.noTitle === true);
 }
 
 export function isBlackHand(m: MinionState): boolean {
