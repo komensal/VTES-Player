@@ -1278,7 +1278,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1240 101240 Monocle of Clarity (Equipment)
 - [ ] 3.1241 101241 Monomancy (Action)
 - [x] 3.1242 101242 Monster (Master)
-- [ ] 3.1243 101243 Morgue Hunting Ground (Master)
+- [x] 3.1243 101243 Morgue Hunting Ground (Master)
 - [x] 3.1244 101244 Morphean Blow (Combat)
 - [ ] 3.1245 101245 Mouthpiece (Action Modifier)
 - [ ] 3.1246 101246 Movement of the Mind (Combat)
@@ -1351,7 +1351,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1313 101313 Occlusion (Action Modifier/Combat)
 - [ ] 3.1314 101314 Octopod (Combat)
 - [ ] 3.1315 101315 Of Noble Blood (Action)
-- [ ] 3.1316 101316 Off Kilter (Action)
+- [x] 3.1316 101316 Off Kilter (Action)
 - [x] 3.1317 101317 Ohoyo Hopoksia (Bastet) (Ally)
 - [x] 3.1318 101318 Old Friends (Action Modifier)
 - [x] 3.1319 101319 Olid Loa (Combat)
@@ -1675,7 +1675,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1637 101637 Riposte (Combat)
 - [ ] 3.1638 101638 Rise of the Fallen (Action)
 - [x] 3.1639 101639 Rise of the Nephtali (Event)
-- [ ] 3.1640 101640 The Rising (Event)
+- [x] 3.1640 101640 The Rising (Event)
 - [ ] 3.1641 101641 Ritual Challenge (Action)
 - [ ] 3.1642 101642 Ritual of the Bitter Rose (Action Modifier/Combat)
 - [x] 3.1643 101643 Ritual Scalpel (Equipment)
@@ -2164,7 +2164,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2126 102129 Voice of Madness (Reaction)
 - [ ] 3.2127 102130 Voices of the Castle (Reaction)
 - [x] 3.2128 102131 Voter Captivation (Action Modifier)
-- [ ] 3.2129 102132 Vox Domini (Master)
+- [x] 3.2129 102132 Vox Domini (Master)
 - [x] 3.2130 102133 Vox Senis (Master)
 - [ ] 3.2131 102134 Vulnerability (Master)
 - [ ] 3.2132 102135 Vulture's Buffet (Action)
@@ -4388,7 +4388,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7183.100215|Blood Trade — verify ruling against engine: "Does not prevent {100410|Consanguineous Boon} to be played. [LSJ 20040531-2]" ([LSJ 20040531-2])
 - [ ] 7184.100216|Blood Turnip — verify ruling against engine: "The transferred blood or life is converted to the fitting type (blood or life) depending on the opponent (vampire or ally)."
 - [ ] 7185.100216|Blood Turnip — verify ruling against engine: "When entering combat with an opposing Anarch, they get the blood and decide where Blood Turnip goes (the blood does not"
-- [ ] 7186.100217|Blood Weakens — verify ruling against engine: "You do not replace cards that require a discipline during any action. [ANK 20201015]" ([ANK 20201015])
+- [x] 7186.100217|Blood Weakens — verify ruling against engine: "You do not replace cards that require a discipline during any action. [ANK 20201015]" ([ANK 20201015])
 - [ ] 7187.100218|Bloodbath — verify ruling against engine: "The target does not get an extra vote if it already has or subsequently gains a title. If the target loses his title,"
 - [x] 7188.100219|Bloodform — verify ruling against engine: "'[VIC] Immune means damage is not inflicted, even if non-preventable or outside combat. [LSJ 20010627] [LSJ 20010629]" ([VIC], [LSJ 20010627], [LSJ 20010629])
 - [ ] 7189.100221|Blooding by the Code — verify ruling against engine: "Can be played on a vampire with superior Valeren [VAL]. [LSJ 20051012]" ([VAL], [LSJ 20051012])
@@ -5414,11 +5414,11 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8209.101637|Riposte — verify ruling against engine: "'[cel] [CEL] If the strike is dodged, no damage is done. [LSJ 19980526] [RTR 20041202]'" ([cel], [CEL], [LSJ 19980526], [RTR 20041202])
 - [ ] 8210.101637|Riposte — verify ruling against engine: ""[cel] [CEL] Is a damage dealing strike and can be modified by other effects like {101942|Target Vitals} or {100489|Dam\" ([cel], [CEL])
 - [ ] 8211.101639|Rise of the Nephtali — verify ruling against engine: "The title stays in play when the event is removed (eg {102057|The Uncoiling}) but can't be claimed any more with the action."
-- [ ] 8212.101640|The Rising — verify ruling against engine: "Anything that would increase the pool amount is considered "gaining pool". [ANK 20181105]" ([ANK 20181105])
-- [ ] 8213.101640|The Rising — verify ruling against engine: "Methuselahs do not gain the pool granted by a bleed action (eg. {101055|Kindred Spirits}) if they do not have the edge"
-- [ ] 8214.101640|The Rising — verify ruling against engine: "Methuselahs gain the pool granted by an effect after a successful bleed action (eg. {201411|The unnamed}), since they"
-- [ ] 8215.101640|The Rising — verify ruling against engine: "When ousting their prey, Methuselahs decide if they gain the VP before or after gaining the pool. [LSJ 20100208]" ([LSJ 20100208])
-- [ ] 8216.101640|The Rising — verify ruling against engine: ""{101316|Off Kilter}'s additional pool cannot be gained if you do not have a VP (edge is burned before pool is gained).\"
+- [x] 8212.101640|The Rising — verify ruling against engine: "Anything that would increase the pool amount is considered "gaining pool". [ANK 20181105]" ([ANK 20181105])
+- [x] 8213.101640|The Rising — verify ruling against engine: "Methuselahs do not gain the pool granted by a bleed action (eg. {101055|Kindred Spirits}) if they do not have the edge"
+- [x] 8214.101640|The Rising — verify ruling against engine: "Methuselahs gain the pool granted by an effect after a successful bleed action (eg. {201411|The unnamed}), since they"
+- [x] 8215.101640|The Rising — verify ruling against engine: "When ousting their prey, Methuselahs decide if they gain the VP before or after gaining the pool. [LSJ 20100208]" ([LSJ 20100208])
+- [x] 8216.101640|The Rising — verify ruling against engine: ""{101316|Off Kilter}'s additional pool cannot be gained if you do not have a VP (edge is burned before pool is gained).\"
 - [ ] 8217.101642|Ritual of the Bitter Rose — verify ruling against engine: "Can be played after a diablerie, before the blood hunt. [ANK 20201228]" ([ANK 20201228])
 - [ ] 8218.101646|Rockheart — verify ruling against engine: "'[VIS] Superior still prevents only half of the current strike. [PIB 20120116]'" ([VIS], [PIB 20120116])
 - [ ] 8219.101652|Root of Vitality — verify ruling against engine: "'[vic] Is not the default action, no blood is paid for the rescue. [ANK 20181017]'" ([vic], [ANK 20181017])
@@ -5752,9 +5752,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8547.102092|Vast Wealth — verify ruling against engine: "Vast Wealth's ability is not usable if the vampire does not share the same controller as Vast Wealth. [RTR 19951017]" ([RTR 19951017])
 - [x] 8548.102092|Vast Wealth — verify ruling against engine: "You do not show cards when you search. [PIB 20121028]" ([PIB 20121028])
 - [x] 8549.102093|Vaticination — verify ruling against engine: "You do not get to see the card drawn as replacement. [PIB 20121031]" ([PIB 20121031])
-- [ ] 8550.102095|Veil of Darkness — verify ruling against engine: "The card that has no effect still counts as played, if it was an action, the vampire is not locked and can perform another"
-- [ ] 8551.102095|Veil of Darkness — verify ruling against engine: "Does not affect allies who play cards requiring a Discipline "as a vampire". [LSJ 20050606]" ([LSJ 20050606])
-- [ ] 8552.102095|Veil of Darkness — verify ruling against engine: "The effect needs to be applied before anyone has an opportunity to play another cancellation effect (eg. {100545|Direct"
+- [x] 8550.102095|Veil of Darkness — verify ruling against engine: "The card that has no effect still counts as played, if it was an action, the vampire is not locked and can perform another"
+- [x] 8551.102095|Veil of Darkness — verify ruling against engine: "Does not affect allies who play cards requiring a Discipline "as a vampire". [LSJ 20050606]" ([LSJ 20050606])
+- [x] 8552.102095|Veil of Darkness — verify ruling against engine: "The effect needs to be applied before anyone has an opportunity to play another cancellation effect (eg. {100545|Direct"
 - [x] 8553.102097|Veil the Legions — verify ruling against engine: "Can only be played by the controller of the acting minion. [LSJ 19990425]" ([LSJ 19990425])
 - [x] 8554.102097|Veil the Legions — verify ruling against engine: ""[OBF] If an action is cancelled after it has been played (e.g. {101935|Tangle Atropos' Hand} but not {100545|Direct Intervention})\" ([OBF])
 - [ ] 8555.102098|Veiled Sight — verify ruling against engine: "'[CHI] The strike can be used on a minion with no blood. [RTR 20010711]'" ([CHI], [RTR 20010711])

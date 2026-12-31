@@ -37899,14 +37899,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Off Kilter [101316] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Off Kilter [101316]: "+1 stealth action. Gain 1 pool. If you do not
+    // have the Edge, you get the Edge. Otherwise, you can burn the Edge to
+    // gain 1 additional pool." The Samedi icon is read from the catalogue.
     krcgId: 101316,
     name: "Off Kilter",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionOffKilter" }] }
     ],
   },
   {

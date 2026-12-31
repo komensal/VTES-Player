@@ -618,6 +618,19 @@ describe("the two cases §6 left untested", () => {
     ["Bob", "play:Poison Pill"],
   ];
 
+  it("Vox Domini is not offered on a blood hunt — it is not a political action", () => {
+    const state = threeSeatGame();
+    Object.assign(minion(state, "V1"), { sect: "anarch", capacity: 6, blood: 4 });
+    Object.assign(minion(state, "W"), { inTorpor: true, blood: 1, capacity: 3 });
+    minion(state, "N").title = "prince";
+    state.seats[1]!.hand.push({ id: "vd", name: "Vox Domini" });
+    const engine = new VtesEngine(state, testRegistry);
+    engine.choose("diablerize:V1:W");
+    const seen = drive(engine, state, []);
+    expect(seen.some((s) => s.seat === "Bob" && s.window === "referendum.polling")).toBe(true);
+    expect(offered(seen, "Bob", "play:Vox Domini")).toBe(false);
+  });
+
   it("a blood hunt offers none of the caller riders — it has no calling vampire", () => {
     const state = threeSeatGame();
     Object.assign(minion(state, "V1"), { sect: "anarch", capacity: 6, blood: 4 });

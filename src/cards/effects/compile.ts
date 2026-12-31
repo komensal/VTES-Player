@@ -4835,8 +4835,19 @@ function compileActionCard(spec: CardSpec): CardHandler {
           case "actionGainPool":
             // "…and YOU gain N pool" (Spoils of War) — the acting
             // minion's CONTROLLER, which is the seat that played the card.
+            if (af.poolBarredAtBleed && getSeat(ops.state, af.actingSeat).victoryPoints < 1) break;
             ops.emit({ type: "PoolGained", seat: af.actingSeat, amount: e.amount });
             break;
+          case "actionOffKilter": {
+            // "Gain 1 pool" comes first: under a pool-gain bar (The Rising)
+            // it is judged before the Edge arrives [LSJ 20100207].
+            const had = ops.state.edge === af.actingSeat;
+            ops.emit({ type: "PoolGained", seat: af.actingSeat, amount: 1 });
+            if (!had) ops.takeEdge(af.actingSeat);
+            else ops.raiseChoice({ seat: af.actingSeat, cardName: spec.name, cardId: af.card?.instance.id ?? "",
+              key: "edgeForPool", optional: true });
+            break;
+          }
           case "actionDrawCrypt":
             // Clotho's Gift [obf]: draw 1, as many as there are [G00160].
             ops.drawFromCrypt(af.actingSeat);
@@ -5090,7 +5101,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
           }
           case "poolGainOnBleedSuccess":
             // "If the bleed is successful (for 1 or more)".
-            if (bleedOk) {
+            if (bleedOk && !(af.poolBarredAtBleed && getSeat(ops.state, af.actingSeat).victoryPoints < 1)) {
               ops.emit({ type: "PoolGained", seat: af.actingSeat, amount: e.amount });
             }
             break;
@@ -6158,6 +6169,15 @@ function compileActionCard(spec: CardSpec): CardHandler {
      * docs/bleed-riders-sweep.md
      */
     choiceOptions(frame, state) {
+      if (frame.key === "edgeForPool") {
+        if (state.edge !== frame.seat) return [];
+        return [{
+          id: `choice:${spec.name}:${frame.cardId}:edgeForPool:yes`,
+          kind: "answerChoice" as const,
+          label: `${spec.name}: burn the Edge to gain 1 additional pool`,
+          params: {},
+        }];
+      }
       if (frame.key === "cryptDraw") {
         const minion = frame.params?.["minion"];
         const cost = frame.params?.["cost"] ?? "0";
@@ -6215,6 +6235,13 @@ function compileActionCard(spec: CardSpec): CardHandler {
       return [];
     },
     applyChoice(frame, choice, ops) {
+      if (frame.key === "edgeForPool") {
+        if (ops.state.edge !== frame.seat) return;
+        // The Edge burns BEFORE the pool arrives [LSJ 20100207].
+        ops.burnEdge(frame.seat);
+        ops.emit({ type: "PoolGained", seat: frame.seat, amount: 1 });
+        return;
+      }
       if (frame.key === "corruptSteal") {
         const victim = choice.params["victim"] ? findMinion(ops.state, choice.params["victim"]) : null;
         if (!victim) return;

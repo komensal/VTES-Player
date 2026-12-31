@@ -150,6 +150,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   tableDiscardRedraw: "board",
   redeemVampireFromAsh: "poolGain",
   actionGainPool: "poolGain",
+  actionOffKilter: "poolGain",
   eachOwnReadyVampireBloodToPool: "poolGain",
   burnTorpidVampire: "deny",
   burnLocation: "deny",

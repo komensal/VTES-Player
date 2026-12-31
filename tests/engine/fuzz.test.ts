@@ -1692,7 +1692,7 @@ function playFuzzGame(seed: number): void {
       if (ev.type === "PoolBurned" && ev.seat === seat.id) pool -= ev.amount;
       if (ev.type === "PoolGained" && ev.seat === seat.id) pool += ev.amount;
       if (ev.type === "PoolMovedToUncontrolled" && ev.seat === seat.id) pool -= 1;
-      if (ev.type === "CounterMovedToPool" && ev.seat === seat.id) pool += 1;
+      if (ev.type === "CounterMovedToPool" && ev.seat === seat.id && !ev.toBank) pool += 1;
     }
     expect(pool, `[seed ${seed}] pool conservation for seat ${seat.id}`).toBe(seat.pool);
   }

@@ -3298,7 +3298,7 @@ export type GameEvent =
   /** A crypt card burned out of the crypt or the uncontrolled region
    *  without ever entering play. Any counters on it return to its
    *  controller's pool. */
-  | { type: "UnseenVampireBurned"; seat: SeatId; minion: MinionId; from: "crypt" | "uncontrolled" }
+  | { type: "UnseenVampireBurned"; seat: SeatId; minion: MinionId; from: "crypt" | "uncontrolled"; toBank?: boolean }
   /** "During your discard phase, draw 1 card, then discard 1 card"
    *  (André the Manipulator). */
   | { type: "DiscardPhaseDrawDiscard"; seat: SeatId; amount: number }
@@ -3567,7 +3567,7 @@ export type GameEvent =
   | { type: "PermanentLocked"; cardId: CardInstanceId }
   | { type: "PermanentUnlocked"; cardId: CardInstanceId }
   | { type: "PoolMovedToUncontrolled"; seat: SeatId; minion: MinionId }
-  | { type: "CounterMovedToPool"; seat: SeatId; minion: MinionId }
+  | { type: "CounterMovedToPool"; seat: SeatId; minion: MinionId; toBank?: boolean }
   | { type: "CryptCardDrawn"; seat: SeatId; minion: MinionId }
   /** An advanced/base pair merges during influence. The advanced card's
    *  stats replace the base's; controlled cards/counters stay and the
@@ -3618,7 +3618,7 @@ export type GameEvent =
   | { type: "MinionBecameInfernal"; minion: MinionId }
   /** An uncontrolled vampire goes back to its crypt; its counters become
    *  pool (Kaymakli Nightmares). */
-  | { type: "UncontrolledReturnedToCrypt"; seat: SeatId; minion: MinionId }
+  | { type: "UncontrolledReturnedToCrypt"; seat: SeatId; minion: MinionId; toBank?: boolean }
   /** What the next predator earns for an oust (Political Flux); null once
    *  it has been paid. */
   | { type: "OustRewardSet"; amount: number | null }
@@ -4375,6 +4375,9 @@ export interface ActionFrame {
    *  at least 1 pool" — burned by `finishAction` unless `bleedBoonPaid`. */
   bleedBoonCard?: CardInstanceId;
   bleedBoonPaid?: boolean;
+  /** The Rising barred the actor's pool gain when the bleed landed, before
+   *  the Edge moved; a VP gained since lifts it. */
+  poolBarredAtBleed?: boolean;
   /** A Major Boon has been played or burned on this bleed. From then on only
    *  cards usable "when the action would be successful" may be played
    *  [LSJ 20090205], and no second boon [LSJ 19990218]. */

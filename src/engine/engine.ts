@@ -954,6 +954,13 @@ export class VtesEngine implements EngineOps {
     // proves pool conservation by replaying the log, and a logged gain
     // that never landed would make the replay disagree with the table.
     if (ev.type === "PoolGained" && this.poolGainBarred(ev.seat)) return;
+    // Counters coming back off a vampire are a pool gain too [ANK 20181105]:
+    // they leave the vampire and go to the bank instead, so these events are
+    // kept and marked rather than dropped.
+    if ((ev.type === "CounterMovedToPool" || ev.type === "UncontrolledReturnedToCrypt" ||
+        ev.type === "UnseenVampireBurned") && this.poolGainBarred(ev.seat)) {
+      ev = { ...ev, toBank: true };
+    }
     if (ev.type === "DamagePrevented" && !ev.retainer) this.notePrevention(ev.minion);
     // Haven Affinity: remembered from the block to the end of that combat.
     if (ev.type === "CombatBegan" || ev.type === "CombatEnded") {
@@ -1422,7 +1429,7 @@ export class VtesEngine implements EngineOps {
           const u = seat.uncontrolled.find((x) => x.card.id === ev.minion);
           if (u) {
             card = u.card;
-            seat.pool += u.counters;
+            if (!ev.toBank) seat.pool += u.counters;
             seat.uncontrolled = seat.uncontrolled.filter((x) => x !== u);
           }
         }
@@ -1545,7 +1552,7 @@ export class VtesEngine implements EngineOps {
         break;
       }
       case "CounterMovedToPool": {
-        getSeat(this.state, ev.seat).pool += 1;
+        if (!ev.toBank) getSeat(this.state, ev.seat).pool += 1;
         findUncontrolled(this.state, ev.seat, ev.minion).counters -= 1;
         break;
       }
@@ -1725,7 +1732,7 @@ export class VtesEngine implements EngineOps {
         const i = seat.uncontrolled.findIndex((u) => u.card.id === ev.minion);
         if (i < 0) break;
         const [u] = seat.uncontrolled.splice(i, 1);
-        seat.pool += u!.counters;
+        if (!ev.toBank) seat.pool += u!.counters;
         if (u!.card.actionCard === true) {
           // An action-created vampire would be put into the crypt: it is
           // burned instead (its card to the ash heap) [LSJ 20041201-2].
@@ -19018,6 +19025,9 @@ export class VtesEngine implements EngineOps {
           if (payer === af.bleedPayer) af.bleedBoonPaid = true;
         }
         if (bleed >= 1) {
+          // The bleed action's OWN pool gain is judged as things stood
+          // before this bleed hands over the Edge [LSJ 20100206-2].
+          if (this.poolGainBarred(af.actingSeat)) af.poolBarredAtBleed = true;
           // Successful bleed of 1+ → the acting minion's controller takes
           // the Edge, whoever the final target is (p. 21; FAQ p. 46).
           // "If you would get the Edge, it is BURNED INSTEAD" (Leverage):

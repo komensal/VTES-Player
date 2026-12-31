@@ -940,6 +940,10 @@ export type EffectPrimitive =
   /** "…and YOU gain N pool" (Spoils of War) — the acting minion's
    *  controller, the pool twin of `actionGainBlood`. */
   | { kind: "actionGainPool"; amount: number }
+  /** "Gain 1 pool. If you do not have the Edge, you get the Edge. Otherwise,
+   *  you can burn the Edge to gain 1 additional pool" (Off Kilter) — in that
+   *  order, so a pool-gain bar is read with the Edge as it stands. */
+  | { kind: "actionOffKilter" }
   /** "Add N blood to another vampire" — a chosen in-play vampire, fixed
    *  at announcement (Fifth Tradition: Hospitality). */
   /** "Add N blood to another vampire" (Fifth Tradition: Hospitality) and,
