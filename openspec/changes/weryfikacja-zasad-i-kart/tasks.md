@@ -1171,7 +1171,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1133 101133 Lupine Assault (Master)
 - [ ] 3.1134 101134 Lure of the Serpent (Action)
 - [x] 3.1135 101135 Lyndhurst Estate, New York (Equipment)
-- [ ] 3.1136 101136 Maabara (Master)
+- [x] 3.1136 101136 Maabara (Master)
 - [ ] 3.1137 101137 Machine Blitz (Combat)
 - [ ] 3.1138 101138 Madman's Quill (Action)
 - [x] 3.1139 101139 Madness Network (Master)
@@ -2811,7 +2811,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6183.200154 Azaneal (G4) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6184.200155 Aziz, Dammar of Istanbul (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6185.200156 Azrael (G6) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6186.200157 Baba Yaga, the Iron Hag (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6186.200157 Baba Yaga, the Iron Hag (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6187.200158 Babalawo Alafin (G4) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6188.200159 Badger (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6189.200160 Badr, Shadow of Granada (G5) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2898,7 +2898,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6270.200239 Cameron (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6271.200240 Camille Devereux, The Raven (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6272.200241 Cao Nguyen (G6) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6273.200242 Capuchin, The (G5) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6273.200242 Capuchin, The (G5) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6274.200243 Cardano (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6275.200244 Carlak (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6276.200245 Carlotta Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3047,7 +3047,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6419.200382 Dr. Oliver Genet (G6) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6420.200383 Dr. Solomon Grey (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6421.200384 Dr. Sutton Gassaway (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6422.200385 Dracon, The (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6422.200385 Dracon, The (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6423.200386 Dragos (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6424.200387 Dre, Leader of the Cold Dawn (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6425.200388 Droescher One-Eye (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4244,13 +4244,13 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7039.100055|Anarch Revolt — verify ruling against engine: "The cost is cumulative if they are multiple copies in play. [LSJ 19980225]" ([LSJ 19980225])
 - [x] 7040.100055|Anarch Revolt — verify ruling against engine: "If a Methuselah controls no ready Anarch by the end of the unlock phase, they must burn 1 pool, even if they had a ready"
 - [x] 7041.100058|Anarch Troublemaker — verify ruling against engine: "Can lock a vampire that is already locked. [PIB 20121031]" ([PIB 20121031])
-- [ ] 7042.100060|Anathema — verify ruling against engine: "Burns the target vampire when the target is reduced to zero blood in combat, regardless of the source of the loss. [RTR"
-- [ ] 7043.100060|Anathema — verify ruling against engine: "'Will not burn a vampire for entering a combat with zero blood: there must be an actual blood loss. [RTR 19980623]'" ([RTR 19980623])
-- [ ] 7044.100060|Anathema — verify ruling against engine: "Diablerie does not trigger Anathema. [LSJ 20021122-2] [ANK 20211112]" ([LSJ 20021122-2], [ANK 20211112])
-- [ ] 7045.100060|Anathema — verify ruling against engine: "Does not trigger if the vampire is burned by aggravated damage during damage resolution. [LSJ 20021120]" ([LSJ 20021120])
-- [ ] 7046.100060|Anathema — verify ruling against engine: "Damage done by combat effects after combat ends do not trigger Anathema. [LSJ 19980225]" ([LSJ 19980225])
-- [ ] 7047.100060|Anathema — verify ruling against engine: "Multiple Anathemas don't multiply the pool gain. Once one Anathema resolves it burns the vampire and the others are burned"
-- [ ] 7048.100060|Anathema — verify ruling against engine: "It is controlled by the controller of the minion it's on - it is not removed when another Methuselah is ousted. [PIB 20121028]" ([PIB 20121028])
+- [x] 7042.100060|Anathema — verify ruling against engine: "Burns the target vampire when the target is reduced to zero blood in combat, regardless of the source of the loss. [RTR"
+- [x] 7043.100060|Anathema — verify ruling against engine: "'Will not burn a vampire for entering a combat with zero blood: there must be an actual blood loss. [RTR 19980623]'" ([RTR 19980623])
+- [x] 7044.100060|Anathema — verify ruling against engine: "Diablerie does not trigger Anathema. [LSJ 20021122-2] [ANK 20211112]" ([LSJ 20021122-2], [ANK 20211112])
+- [x] 7045.100060|Anathema — verify ruling against engine: "Does not trigger if the vampire is burned by aggravated damage during damage resolution. [LSJ 20021120]" ([LSJ 20021120])
+- [x] 7046.100060|Anathema — verify ruling against engine: "Damage done by combat effects after combat ends do not trigger Anathema. [LSJ 19980225]" ([LSJ 19980225])
+- [x] 7047.100060|Anathema — verify ruling against engine: "Multiple Anathemas don't multiply the pool gain. Once one Anathema resolves it burns the vampire and the others are burned"
+- [x] 7048.100060|Anathema — verify ruling against engine: "It is controlled by the controller of the minion it's on - it is not removed when another Methuselah is ousted. [PIB 20121028]" ([PIB 20121028])
 - [ ] 7049.100063|The Ancestor's Talisman — verify ruling against engine: "The effect is not optional. [RTR 19980707] [LSJ 19980722]" ([RTR 19980707], [LSJ 19980722])
 - [x] 7050.100064|Ancient Influence — verify ruling against engine: "Applies a pool gain then a pool loss. {101406|Poison Pill} register a 5 pool loss in all cases, a Methuselah cannot withdraw"
 - [x] 7051.100066|Anesthetic Touch — verify ruling against engine: "Does not end combat as a strike; it ends combat after strike resolution. It is still just a hand strike. [LSJ 20011210-1]" ([LSJ 20011210-1])
@@ -4891,10 +4891,10 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7686.100901|Healing Touch — verify ruling against engine: "'[OBE] Is not the default action, no blood is paid for the rescue. [ANK 20181017]'" ([OBE], [ANK 20181017])
 - [ ] 7687.100907|Heaven's Gate — verify ruling against engine: ""[obe], [OBE] Forbids any combat with the ally afterwards. Cards that would start a new combat cannot be played (eg. {101507|Psyche!},\" ([obe], [OBE])
 - [ ] 7688.100907|Heaven's Gate — verify ruling against engine: "'[obe], [OBE] Can be played before another replacement effect triggers (eg. {100331|Charigger, The Axe}), depending on" ([obe], [OBE])
-- [ ] 7689.100908|Heidelberg Castle, Germany — verify ruling against engine: "'May not be locked "in response" to an effect: all effects are instantaneous except for actions and certain combat effects."
-- [ ] 7690.100908|Heidelberg Castle, Germany — verify ruling against engine: "Cannot be used to put a card on a vampire who is prohibited to have it (eg. an equipment on {200424|Enkidu, The Noah})."
-- [ ] 7691.100908|Heidelberg Castle, Germany — verify ruling against engine: "'Cannot be used before damage is inflicted after action resolution (eg. {100759|Force of Will}, {100492|Daring the Dawn}):"
-- [ ] 7692.100908|Heidelberg Castle, Germany — verify ruling against engine: "'Cannot be used after a diablerie or an {100004|Abactor} resolution and before the Blood Hunt: the Blood Hunt is part"
+- [x] 7689.100908|Heidelberg Castle, Germany — verify ruling against engine: "'May not be locked "in response" to an effect: all effects are instantaneous except for actions and certain combat effects."
+- [x] 7690.100908|Heidelberg Castle, Germany — verify ruling against engine: "Cannot be used to put a card on a vampire who is prohibited to have it (eg. an equipment on {200424|Enkidu, The Noah})."
+- [x] 7691.100908|Heidelberg Castle, Germany — verify ruling against engine: "'Cannot be used before damage is inflicted after action resolution (eg. {100759|Force of Will}, {100492|Daring the Dawn}):"
+- [x] 7692.100908|Heidelberg Castle, Germany — verify ruling against engine: "'Cannot be used after a diablerie or an {100004|Abactor} resolution and before the Blood Hunt: the Blood Hunt is part"
 - [x] 7693.100908|Heidelberg Castle, Germany — verify ruling against engine: "'Can be used to move more blood than the target can hold: the excess goes to the blood bank. [ANK 20170804]'" ([ANK 20170804])
 - [ ] 7694.100908|Heidelberg Castle, Germany — verify ruling against engine: "Can be used between two actions during another Methuselah's turn. [ANK 20210608]" ([ANK 20210608])
 - [ ] 7695.100909|Helicopter — verify ruling against engine: "If directly put (and not equipped) on the vampire, it is not locked (eg. using {100038|Alastor}). [LSJ 20090415] [LSJ" ([LSJ 20090415])
@@ -5023,9 +5023,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7818.101054|Kindred Society Games — verify ruling against engine: "If a vampire has two copies of Kindred Society Games, each copy exerts its own effect. Unlocking the vampire normally"
 - [x] 7819.101056|Kine Resources Contested — verify ruling against engine: "Cannot allocate 4 points to a single Methuselah, but you can allocate points to yourself. [LSJ 20000622]" ([LSJ 20000622])
 - [ ] 7820.101057|King of the Mountain — verify ruling against engine: "'[FOR] Damage dealt to the opponent is environmental. [RTR 19970630] [LSJ 19970801]'" ([FOR], [RTR 19970630], [LSJ 19970801])
-- [ ] 7821.101062|The Kiss of Ra — verify ruling against engine: "When used by an acting vampire in torpor, there is no opportunity to diablerize the acting vampire, as the action is ended"
-- [ ] 7822.101062|The Kiss of Ra — verify ruling against engine: "The action has not reached resolution, it is effectively canceled. The same vampire can undertake the same action again,"
-- [ ] 7823.101062|The Kiss of Ra — verify ruling against engine: "The action was still taken (eg. counts against {100645|Enkil Cog} or [OBF] {102097|Veil the Legions}). [ANK 20210124]" ([OBF], [ANK 20210124])
+- [x] 7821.101062|The Kiss of Ra — verify ruling against engine: "When used by an acting vampire in torpor, there is no opportunity to diablerize the acting vampire, as the action is ended"
+- [x] 7822.101062|The Kiss of Ra — verify ruling against engine: "The action has not reached resolution, it is effectively canceled. The same vampire can undertake the same action again,"
+- [x] 7823.101062|The Kiss of Ra — verify ruling against engine: "The action was still taken (eg. counts against {100645|Enkil Cog} or [OBF] {102097|Veil the Legions}). [ANK 20210124]" ([OBF], [ANK 20210124])
 - [ ] 7824.101066|Kraken's Kiss — verify ruling against engine: "Does not count the damage inflicted before the card was played. [LSJ 20010610]" ([LSJ 20010610])
 - [ ] 7825.101066|Kraken's Kiss — verify ruling against engine: "'[VIC] The strike to steal 2 blood can be used on a minion with less than 2 blood or life. [RTR 20010711]'" ([VIC], [RTR 20010711])
 - [ ] 7826.101072|Lapse — verify ruling against engine: "'[TEM] The opponent cannot play or use the maneuver from a strike (eg. {100001|.44 Magnum}, {101982|Thrown Gate}), since" ([TEM])
@@ -5084,7 +5084,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7879.101132|Lunatic Eruption — verify ruling against engine: "If a minion has two of those, he is stuck and cannot act. [LSJ 20041103]" ([LSJ 20041103])
 - [ ] 7880.101132|Lunatic Eruption — verify ruling against engine: "The action to burn it is directed at the Methuselah who controls the minion it is on. It is undirected if it is yourself."
 - [ ] 7881.101134|Lure of the Serpent — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
-- [ ] 7882.101136|Maabara — verify ruling against engine: "All other players can see which card is selected from the ash heap. [ANK 20200523]" ([ANK 20200523])
+- [x] 7882.101136|Maabara — verify ruling against engine: "All other players can see which card is selected from the ash heap. [ANK 20200523]" ([ANK 20200523])
 - [ ] 7883.101137|Machine Blitz — verify ruling against engine: "A weapon's "current damage" is the amount of damage that it would inflict if used as a strike by the bearer against a"
 - [ ] 7884.101137|Machine Blitz — verify ruling against engine: "The "current damage" amount is set when Machine Blitz is announced. [LSJ 19970224]" ([LSJ 19970224])
 - [ ] 7885.101137|Machine Blitz — verify ruling against engine: "'Does not count as using the weapon: no restriction nor side-effect apply (eg. {100233|Bomb} is not burned, {101685|Sawed-Off"
@@ -5201,9 +5201,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7996.101279|The New Inquisition — verify ruling against engine: "When a vampire goes to torpor, the card is replaced before any other effect (eg. before losing pool to {100698|Fame})."
 - [ ] 7997.101280|New Management — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
 - [ ] 7998.101280|New Management — verify ruling against engine: "Can be used on one of your own location. [LSJ 20080803-2]" ([LSJ 20080803-2])
-- [ ] 7999.101285|Nightmares upon Nightmares — verify ruling against engine: "You can handle the effect by locking an already locked minion, then use his Infernal trait to unlock them. [ANK 20210322-2]" ([ANK 20210322-2])
-- [ ] 8000.101285|Nightmares upon Nightmares — verify ruling against engine: "Mortal allies are not affected, and vampires with capacity above the number of Gehenna cards in play are not affected."
-- [ ] 8001.101285|Nightmares upon Nightmares — verify ruling against engine: "The effect only triggers once each unlock phase. Any minions put into play after the effect is resolved are unaffected"
+- [x] 7999.101285|Nightmares upon Nightmares — verify ruling against engine: "You can handle the effect by locking an already locked minion, then use his Infernal trait to unlock them. [ANK 20210322-2]" ([ANK 20210322-2])
+- [x] 8000.101285|Nightmares upon Nightmares — verify ruling against engine: "Mortal allies are not affected, and vampires with capacity above the number of Gehenna cards in play are not affected."
+- [x] 8001.101285|Nightmares upon Nightmares — verify ruling against engine: "The effect only triggers once each unlock phase. Any minions put into play after the effect is resolved are unaffected"
 - [ ] 8002.101287|Nightstick — verify ruling against engine: "The prevent is effective at long range <REVERSAL> [ANK 20260522]" ([ANK 20260522])
 - [ ] 8003.101290|No Confidence — verify ruling against engine: "Is not a card requiring an Anarch. [LSJ 20080812]" ([LSJ 20080812])
 - [ ] 8004.101290|No Confidence — verify ruling against engine: "'"loses the benefit" means he gets no vote, is not considered titled, and yields the title immediately if it would contest."
@@ -5927,7 +5927,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8722.200148|Astrid Thomas — verify ruling against engine: "Her ability triggers when votes are tallied. [RTR 20001020]" ([RTR 20001020])
 - [ ] 8723.200148|Astrid Thomas — verify ruling against engine: "Tremere who have not yet voted can choose to abstain. [RTR 19941006]" ([RTR 19941006])
 - [ ] 8724.200148|Astrid Thomas — verify ruling against engine: "If her votes are canceled, the other Tremere votes are unaffected by her ability. [RTR 19960530]" ([RTR 19960530])
-- [ ] 8725.200157|Baba Yaga, the Iron Hag — verify ruling against engine: "Her ability applies when she recruits or employs a retainer or ally in a non-normal way (eg. {101342|Pack Alpha}). [PIB"
+- [x] 8725.200157|Baba Yaga, the Iron Hag — verify ruling against engine: "Her ability applies when she recruits or employs a retainer or ally in a non-normal way (eg. {101342|Pack Alpha}). [PIB"
 - [ ] 8726.200167|The Baron — verify ruling against engine: "Cannot play cards requiring a Baron. [PIB 20151116]" ([PIB 20151116])
 - [ ] 8727.200168|Baron Dieudonne — verify ruling against engine: "Cannot play cards requiring a Baron. [PIB 20151116]" ([PIB 20151116])
 - [x] 8728.200179|Beast, The Leatherface of Detroit — verify ruling against engine: "He cannot attempt an action to equip or employ, nor strike to steal an equipment or retainer. [LSJ 20050315] [LSJ 20010210]" ([LSJ 20050315], [LSJ 20010210])
@@ -5944,8 +5944,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8739.200229|Byzar — verify ruling against engine: "His ability does not apply if he's not controlled (ie. uncontrolled or yielded in a contest). [LSJ 20100423]" ([LSJ 20100423])
 - [ ] 8740.200229|Byzar — verify ruling against engine: "'His ability is a replacement effect. It prevents any effect triggering after the vampire burns (eg. {101672|Sacrificial"
 - [ ] 8741.200232|Cailean — verify ruling against engine: "When setting the range for the round, no other effect can be used to reset the range, but other pre-range effects can"
-- [ ] 8742.200242|The Capuchin — verify ruling against engine: "If he burns, he looses all cards and counters on him, all cards and effects lose track of him and he is considered a new"
-- [ ] 8743.200242|The Capuchin — verify ruling against engine: "If his controller is not his original owner and he burns, he goes to his original owner ash heap, breaking all control"
+- [x] 8742.200242|The Capuchin — verify ruling against engine: "If he burns, he looses all cards and counters on him, all cards and effects lose track of him and he is considered a new"
+- [x] 8743.200242|The Capuchin — verify ruling against engine: "If his controller is not his original owner and he burns, he goes to his original owner ash heap, breaking all control"
 - [ ] 8744.200247|Carmine Giovanni — verify ruling against engine: "Her additional life ability applies and her stealth ability can be used when she is in torpor. [LSJ 20011022] [LSJ 20100902-2]" ([LSJ 20011022], [LSJ 20100902-2])
 - [ ] 8745.200249|Carolina Vález — verify ruling against engine: "She is immune to unlock damage from allies like {100014|Abyssal Hunter} and {102173|Wendell Delburton} [ANK 20210228]" ([ANK 20210228])
 - [ ] 8746.200269|Chaundice — verify ruling against engine: "Can use her ability to prevent 4 damage on a single strike. [LSJ 20100708]" ([LSJ 20100708])

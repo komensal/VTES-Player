@@ -22065,6 +22065,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
           st.toLibraryInMasterPhase &&
           ctx.window === "turn.master" &&
           ctx.turnSeat === controller &&
+          ctx.state.frames[0]?.kind === "turn" && ctx.state.frames[0].masterActionsLeft > 0 &&
           (entry.stored ?? []).length > 0
         ) {
           for (const c of entry.stored ?? []) {
@@ -22131,6 +22132,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
           return;
         }
         if (act === "toLibrary") {
+          ops.spendMasterAction();
           ops.storedToLibrary(
             entry.card.id,
             choice.params["card"]!,
@@ -34106,6 +34108,82 @@ function addPhaseActs(
       const tf = ops.state.frames[0];
       if (!bearer || !isReady(bearer) || bearer.controller !== turnSeat || tf?.kind !== "turn") return;
       tf.transfersLeft += transfers;
+    };
+  }
+
+  // "If <this> is burned, move him to his owner's uncontrolled region and
+  // you get +3 transfers …" (The Capuchin). The burn has already filed the
+  // card in its OWNER's ash heap [ANK 20200417]; it goes on from there as a
+  // fresh vampire, and the transfers go to whoever controlled it.
+  const burnedBack = perm?.burnedReturnsToUncontrolled;
+  if (burnedBack) {
+    const priorBurned = handler.onBearerBurned?.bind(handler);
+    handler.onBearerBurned = (entry, info, ops) => {
+      priorBurned?.(entry, info, ops);
+      if (entry.card.id !== info.minion) return;
+      const home = ops.state.seats.find((s) =>
+        (s.ashHeap ?? []).some((c) => c.id === info.minion && c.burntVampire));
+      if (!home) return;
+      // "All cards and effects lose track of him and he is considered a new
+      // vampire" — the id is the same, so drop what points at it (The Rack).
+      for (const e of [...ops.state.seats.flatMap((s) => [...s.permanents, ...s.minions.flatMap((m) => m.attached)])]) {
+        if (e.chosen === info.minion) delete e.chosen;
+        if (e.chosenMinion === info.minion) delete e.chosenMinion;
+        if (e.chosenMinions) e.chosenMinions = e.chosenMinions.filter((id) => id !== info.minion);
+      }
+      ops.emit({ type: "AshVampireSummoned", seat: home.id, cardId: info.minion });
+      ops.emit({ type: "NextInfluenceTransfersOwed", seat: info.controller, amount: burnedBack.transfers });
+    };
+  }
+
+  // "Once each turn, <this> can unlock when she successfully recruits an
+  // ally or employs a retainer" (Baba Yaga). Optional, so a choice; the
+  // use is spent only when she actually unlocks.
+  if (perm?.unlockOnRecruitOrEmploy) {
+    const offer = (entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, ops: EngineOps) => {
+      const me = bearerOf(ops.state, owner);
+      if (!me || !me.locked || entry.usedThisTurn) return;
+      ops.raiseChoice({ seat: me.controller, cardName: spec.name, cardId: entry.card.id, key: "recruitUnlock" });
+    };
+    const priorResolved = handler.onActionResolved?.bind(handler);
+    handler.onActionResolved = (entry, owner, info, ops) => {
+      priorResolved?.(entry, owner, info, ops);
+      const me = bearerOf(ops.state, owner);
+      if (!me || !info.success || info.acting !== me.id) return;
+      const af = ops.action();
+      const played = af?.card?.instance.id;
+      if (!played) return;
+      const attached = me.attached.find((p) => p.card.id === played);
+      const playedHandler = ops.registry[af!.card!.instance.name];
+      if (attached?.tags.includes("retainer") ||
+          playedHandler?.extraActionTypes?.(af!.card!.mode, af!.card!.params["variant"]).includes("retainer") ||
+          findMinion(ops.state, played)?.kind === "ally") offer(entry, owner, ops);
+    };
+    const priorArrived = handler.onBearerRecruitedOrEmployed?.bind(handler);
+    handler.onBearerRecruitedOrEmployed = (entry, owner, ops) => {
+      priorArrived?.(entry, owner, ops);
+      offer(entry, owner, ops);
+    };
+    const priorChoices = handler.choiceOptions?.bind(handler);
+    handler.choiceOptions = (frame, state, registry) => {
+      if (frame.key !== "recruitUnlock") return priorChoices?.(frame, state, registry) ?? [];
+      return (["unlock", "decline"] as const).map((answer) => ({
+        id: `choice:${spec.name}:${frame.cardId}:recruitUnlock:${answer}`,
+        kind: "answerChoice" as const,
+        label: answer === "unlock" ? `${spec.name}: unlock` : `${spec.name}: stay locked`,
+        params: { answer },
+      }));
+    };
+    const priorApply = handler.applyChoice?.bind(handler);
+    handler.applyChoice = (frame, choice, ops) => {
+      if (frame.key !== "recruitUnlock") return priorApply?.(frame, choice, ops);
+      if (choice.params["answer"] !== "unlock") return;
+      const me = ops.state.seats.flatMap((s) => s.minions)
+        .find((m) => m.attached.some((p) => p.card.id === frame.cardId));
+      const entry = me?.attached.find((p) => p.card.id === frame.cardId);
+      if (!me?.locked || !entry || entry.usedThisTurn) return;
+      entry.usedThisTurn = true;
+      ops.emit({ type: "MinionUnlocked", minion: me.id });
     };
   }
 

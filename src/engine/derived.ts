@@ -776,6 +776,9 @@ export function handSizeOf(state: GameState, seatId: SeatId): number {
   // static carrying an action condition correctly contributes nothing
   // (docs/crypt-wave-1.md §2).
   for (const m of getSeat(state, seatId).minions) {
+    // A flat "+N hand size" printed on a vampire or its equipment (The
+    // Capuchin, Shaal Fragment) — printed without "while ready".
+    for (const p of m.attached) size += p.statics.handSize ?? 0;
     if (!isReady(m)) {
       // Printed without "while ready": the passive works in torpor too.
       for (const p of m.attached) {

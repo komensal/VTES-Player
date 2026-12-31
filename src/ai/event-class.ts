@@ -80,7 +80,7 @@ const EFFECTS = [
   "BloodHuntCalled", "ActingMinionChanged", "CardStoredOnMinion", "ChosenMinionSet",
   "CombatStrengthChanged", "CombatantReplaced", "CommandBleedSucceeded", "DescendedBloodGained",
   "MinionBecameInfernal", "MinionDescended", "MinionReturnedFromDescent", "MinionReturnedToCryptBottom",
-  "PermanentDetached", "VampireJoinedPath", "VampiresCommanded",
+  "PermanentDetached", "VampireJoinedPath", "VampiresCommanded", "NextInfluenceTransfersOwed",
 ] as const satisfies readonly EventType[];
 
 /** Compile-time totality: this line fails to type-check, naming the event

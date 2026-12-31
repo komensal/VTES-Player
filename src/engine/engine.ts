@@ -1259,6 +1259,11 @@ export class VtesEngine implements EngineOps {
       case "TurnOrderReversed":
         this.state.turnOrderReversed = !this.state.turnOrderReversed;
         break;
+      case "NextInfluenceTransfersOwed": {
+        const seat = getSeat(this.state, ev.seat);
+        seat.nextInfluenceTransfers = (seat.nextInfluenceTransfers ?? 0) + ev.amount;
+        break;
+      }
       case "StoredVampireRevived": {
         const holder = this.findPermanent(ev.holder);
         const i = (holder.stored ?? []).findIndex((c) => c.id === ev.cardId);
@@ -10995,7 +11000,13 @@ export class VtesEngine implements EngineOps {
       if (strike.stealBlood > 0) {
         if (cf.range === "long" && !strike.ranged) return;
         const v = getMinion(this.state, victim);
-        const taken = Math.min(v.blood, strike.stealBlood);
+        // "…steals 1 additional blood or life with ranged strikes (even at
+        // close range)" (The Dracon) — the steal half of the damage bonus
+        // added in `pushPendingDamage`.
+        const stealBonus = strike.ranged && !strike.asRangedCopy
+          ? (findMinion(this.state, source)?.attached ?? []).reduce((n, p) => n + (p.statics.rangedStealBonus ?? 0), 0)
+          : 0;
+        const taken = Math.min(v.blood, strike.stealBlood + stealBonus);
         if (taken > 0) steals.push({ victim, source, amount: taken });
         return;
       }
@@ -13967,6 +13978,20 @@ export class VtesEngine implements EngineOps {
       cost: pool,
       ...(args.extraTags ? { extraTags: args.extraTags } : {}),
     });
+
+    // A retainer or ally that arrives outside an action of its own (Pack
+    // Alpha) is still employed / recruited by this minion [PIB 20150105-2].
+    // The action paths are read by `onActionResolved` instead.
+    if (!args.asAction) {
+      const after = findMinion(this.state, bearer.id);
+      const employed = after?.attached.some((p) => p.card.id === card.id && p.tags.includes("retainer"));
+      const recruited = findMinion(this.state, card.id)?.kind === "ally";
+      if (after && (employed || recruited)) {
+        for (const p of [...after.attached]) {
+          this.registry[p.card.name]?.onBearerRecruitedOrEmployed?.(p, { seat: seat.id, minion: after.id }, this);
+        }
+      }
+    }
   }
 
   seatCardBecomesVampire(
@@ -15869,6 +15894,7 @@ export class VtesEngine implements EngineOps {
     if (args.cancel) {
       af.afterResolutionDamage = [];
       af.canceled = true;
+      this.allowRepeatOfCanceled(af);
     }
     const ba = this.blockAttempt();
     if (ba) {
@@ -15897,6 +15923,28 @@ export class VtesEngine implements EngineOps {
     // queued-combat path ends the whole action, LSJ 19991025).
     this.cancelQueuedCombat();
     af.step = "blocked";
+  }
+
+  /** "The same vampire can undertake the same action again, but not if it
+   *  was blocked then continued before" [LSJ 20090220] [ANK 20210124] —
+   *  take back the once-per-turn marks this canceled action set. It still
+   *  counts as an action TAKEN, so the other tallies stay. */
+  private allowRepeatOfCanceled(af: ActionFrame): void {
+    if (this.state.eventLog.some((e) => e.type === "ActionContinued" && e.actionId === af.actionId)) return;
+    const m = findMinion(this.state, af.acting);
+    if (!m) return;
+    if (af.actionKind === "bleed") {
+      const grant = m.attached.find((p) => p.statics.extraBleed === true && p.extraBleedSpent === true);
+      if (grant) grant.extraBleedSpent = false;
+      else m.bledThisTurn = false;
+    }
+    if (af.political) m.calledPoliticalThisTurn = false;
+    const use = af.grantedUse;
+    if (use) {
+      const entry = this.findEntry(use.source);
+      const i = entry?.performedActions?.findIndex((u) => u.minion === use.minion && u.key === use.key) ?? -1;
+      if (entry && i >= 0) entry.performedActions!.splice(i, 1);
+    }
   }
 
   cancelQueuedCombat(): void {
@@ -22497,7 +22545,9 @@ export class VtesEngine implements EngineOps {
         for (const p of getSeat(this.state, tf.seat).permanents) {
           bonus += p.statics.transfers ?? 0;
         }
-        tf.transfersLeft = Math.min(tf.turnNumber, 4) + bonus + (tf.bonusTransfers ?? 0);
+        const owed = getSeat(this.state, tf.seat).nextInfluenceTransfers ?? 0;
+        delete getSeat(this.state, tf.seat).nextInfluenceTransfers;
+        tf.transfersLeft = Math.min(tf.turnNumber, 4) + bonus + owed + (tf.bonusTransfers ?? 0);
         // "During your influence phase, …" (Frontal Assault) — every card
         // in play sees the phase begin (docs/granted-rush-design.md §6).
         for (const { entry, owner } of this.allEntries()) {
@@ -23142,6 +23192,10 @@ export class VtesEngine implements EngineOps {
         handler.useActionOption(entry, owner, option, this);
         // Recorded at announcement: a blocked action counts (p. 20).
         (entry.performedActions ??= []).push({ minion: option.minion, key: option.actionKey ?? "" });
+        const announced = this.action();
+        if (announced && announced.acting === option.minion) {
+          announced.grantedUse = { source: option.source, minion: option.minion, key: option.actionKey ?? "" };
+        }
         return;
       }
       case "useManeuver": {

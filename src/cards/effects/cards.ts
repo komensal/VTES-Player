@@ -41686,7 +41686,7 @@ export const cryptSpecs: CardSpec[] = [
       flatCrypt(200154, "Azaneal (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
     cryptPerm(200155, "Aziz, Dammar of Istanbul (G2)", { statics: { strength: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
       flatCrypt(200156, "Azrael (G6)", {}), // fala 47 wierna (300) vanilla
-    cryptPerm(200157, "Baba Yaga, the Iron Hag (G5)", { statics: { strength: 1, bleed: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
+    cryptPerm(200157, "Baba Yaga, the Iron Hag (G5)", { statics: { strength: 1, bleed: 1 }, aggravatedForBlood: { blood: 1 }, unlockOnRecruitOrEmploy: true }),
       // "Laibon: During your unlock phase, if Alafin is ready, you may discard two cards (draw afterward). If the two cards are the same, each other Methuselah's hand size is one card smaller until his or her next unlock phase."
       cryptPerm(200158, "Babalawo Alafin (G4)", { phaseActs: [{ window: "unlock", do: { kind: "discardPair" } }] }),
       flatCrypt(200160, "Badr, Shadow of Granada (G5)", { playCostMod: { amount: -1, pays: "blood", requiresDiscipline: ["obt"], minions: "bearer" } }),
@@ -41723,7 +41723,7 @@ export const cryptSpecs: CardSpec[] = [
       // votes" — once per referendum [ANK 20220705, G00040].
       cryptPerm(200187, "Bela Kardoza (G4)", { boosts: [{ blood: 0, perExtra: true, gain: "votes", amount: 1 }] }),
       cryptPerm(200189, "Benedict Giovanni, Agent (G4)", {}), // fala 46 wierna (300) cryptPerm
-    flatCrypt(200190, "Benjamin Rose (G5)", { stealth: 1, handSize: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
+    flatCrypt(200190, "Benjamin Rose (G5)", { stealth: 1 }),// wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
     flatCrypt(200191, "Bernard, the Scourge (G4)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
       flatCrypt(200192, "Bertrand d'Anjou (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
     flatCrypt(200193, "Beth Malcolm (G5)", { bleed: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
@@ -41762,7 +41762,7 @@ export const cryptSpecs: CardSpec[] = [
       flatCrypt(200235, "Calebros, The Martyr (G2)", {}), // fala 47 wierna (300) vanilla
       cryptPerm(200237, "Callirus (G4)", { phaseActs: [{ window: "unlock", bloodCost: 1, do: { kind: "burnOwnCard" } }] }),
     flatCrypt(200238, "Calvin Cleaver (G4)", { stealth: 1 }), // fala 46 wierna (300) statics
-    flatCrypt(200242, "The Capuchin (G5)", { bleed: 1, intercept: 1 }), // fala 46 wierna (300) statics
+    cryptPerm(200242, "The Capuchin (G5)", { statics: { bleed: 1, intercept: 1, handSize: 2 }, burnedReturnsToUncontrolled: { transfers: 3 } }),
       flatCrypt(200244, "Carlak (G5)", { pressPerCombat: 1 }), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200245, "Carlotta Giovanni (G2)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200246, "Carmen (G5)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
@@ -41815,7 +41815,7 @@ export const cryptSpecs: CardSpec[] = [
       flatCrypt(200310, "Damaskenos, Herald of Leandro (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200312, "Dan Murdock (G1)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200313, "Dancin' Dana (G1)", { strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-    flatCrypt(200314, "Dancin' Dana (G1 ADV)", { handSize: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+    flatCrypt(200314, "Dancin' Dana (G1 ADV)", {}),// wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       cryptPerm(200316, "Danielle Diron (G3)", { unlockForced: [{ kind: "emptyGains", amount: 2 }] }),
       cryptPerm(200317, "Danielle Diron (G3 ADV)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200318, "Danny Larkshill (G2)", { conditional: [{strength: 1, inCombatWith: {kind: "vampire", younger: true}}] }), // fala 46 wierna (300) statics
@@ -41861,7 +41861,8 @@ export const cryptSpecs: CardSpec[] = [
       flatCrypt(200381, "Dr. Morrow, The Skindoctor (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200382, "Dr. Oliver Genet (G6)", { playCostMod: { amount: -1, pays: "bloodOrPool", cardTypes: ["ally", "retainer"], requiresDiscipline: ["nec"], requiresClan: ["Giovanni"], clanOrDiscipline: true, minions: "bearer" } }),
       flatCrypt(200383, "Dr. Solomon Grey (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-    flatCrypt(200385, "The Dracon (G5)", { bleed: 1, strength: 2 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+    flatCrypt(200385, "The Dracon (G5)", { bleed: 1, strength: 2, rangedDamageBonus: 1, rangedStealBonus: 1,
+      playCostMod: { amount: -1, pays: "blood", requiresDiscipline: ["vic"], minions: "bearer" } }),
       flatCrypt(200386, "Dragos (G2)", { playCostMod: { amount: -10, pays: "blood", cardTypes: ["combat"], minions: "bearer" } }),
 
     flatCrypt(200389, "Drozodny (G5)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
@@ -42380,7 +42381,7 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(201026, "Mustafa, The Heir (G4)", { voteCoercion: { clan: "Toreador", blood: 1 } }),
     cryptPerm(201028, "Myrna Goldman (G6)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(201029, "Nadima (G3)", { intercept: 1 }), // fala 32 wierna (421)
-    flatCrypt(201030, "Nahir (G3)", { bleed: 1, handSize: 1 }), // fala 32 wierna (421)
+    flatCrypt(201030, "Nahir (G3)", { bleed: 1 }),// fala 32 wierna (421)
     cryptPerm(201031, "Nahum Enosh (G6)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(201032, "Nails (G4)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201033, "Nakhthorheb (G4)", { statics: { strength: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
@@ -42413,7 +42414,7 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(201057, "Nicomedes (G4)", { phaseActs: [{ window: "turn", repeatable: true, bloodCost: 1, do: { kind: "shuffleHand" } }] }),
     flatCrypt(201059, "Nik (G1)", { blockerInterceptMods: [{ amount: 1, clans: ["Brujah"] }] }),
     cryptPerm(201060, "Nikolaus Vermeulen (G2)", { phaseActs: [{ window: "unlock", do: { kind: "toUncontrolled", from: "self", clans: ["Nosferatu"] } }] }),
-    flatCrypt(201061, "Nitidas (G6)", { handSize: 1 }), // fala 32 wierna (421)
+    flatCrypt(201061, "Nitidas (G6)", {}),// fala 32 wierna (421)
     flatCrypt(201062, "Nizzam al-Latif (G5)", { handStrikesAlwaysAggravated: true }),
     cryptPerm(201063, "Nkechi (G4)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(201064, "Nkule Galadima (G4)", { callerBansVoters: { clans: ["Lasombra"] }, ownerEdgeVoteBonus: 2 }),

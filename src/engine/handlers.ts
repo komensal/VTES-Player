@@ -3106,6 +3106,9 @@ export interface CardHandler {
   onOpposingGoingTorpor?(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, victim: MinionId, ops: EngineOps): boolean;
   /** The minion this card was on has been burned (Soul Gem of Etrius). */
   onBearerBurned?(entry: PermanentInPlay, info: { minion: MinionId; controller: SeatId; capacity: number; vampire: boolean }, ops: EngineOps): void;
+  /** The bearer has just employed a retainer or recruited an ally outside
+   *  an action of that card (Baba Yaga; Pack Alpha). */
+  onBearerRecruitedOrEmployed?(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, ops: EngineOps): void;
   /** The bearer has just rescued a vampire from torpor (Ritual Goblet). */
   onBearerRescued?(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, ops: EngineOps): void;
   /** "During each Methuselah's master phase, that Methuselah …" (Brujah

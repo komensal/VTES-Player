@@ -6513,6 +6513,13 @@ export interface CardSpec {
      *  (Crossbreaker). Round-scoped, so it reuses the flag the combat
      *  cards set (docs/crypt-wave-3.md §3). */
     aggravatedForBlood?: { blood: number; perCombat?: boolean };
+    /** "If \<this vampire\> is burned, move him to his owner's uncontrolled
+     *  region and you get +N transfers at the start of your next influence
+     *  phase" (The Capuchin). */
+    burnedReturnsToUncontrolled?: { transfers: number };
+    /** "Once each turn, \<this vampire\> can unlock when she successfully
+     *  recruits an ally or employs a retainer" (Baba Yaga). */
+    unlockOnRecruitOrEmploy?: boolean;
     /** "\<This vampire\> inflicts +N damage with RANGED strikes (even at
      *  close range)" (Noluthando). The parenthetical describes existing
      *  behaviour — a ranged strike already works at close range — so the

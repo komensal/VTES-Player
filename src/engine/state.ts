@@ -2594,6 +2594,9 @@ export interface PermanentStatics {
    *  ranged strike already works at close range — so the only new thing
    *  is the bonus (docs/crypt-wave-3.md §4). */
   rangedDamageBonus?: number;
+  /** "…or steals 1 additional blood or life with ranged strikes" (The
+   *  Dracon): the steal half of the same clause. */
+  rangedStealBonus?: number;
   /** "A minion opposing <this> cannot strike: dodge during the first round
    *  of combat" (Gabi). */
   opposingNoDodgeFirstRound?: boolean;
@@ -3088,6 +3091,9 @@ export interface SeatState {
    * tripped by the loss rather than a comparison of totals.
    */
   withdrawing?: boolean;
+  /** "+N transfers at the start of your next influence phase" (The
+   *  Capuchin) — held until that phase is granted, then cleared. */
+  nextInfluenceTransfers?: number;
   ousted: boolean;
   victoryPoints: number;
   /** The turn number on which this seat last RECEIVED a victory point —
@@ -3802,6 +3808,7 @@ export type GameEvent =
    *  ready region"). docs/created-vampire-design.md §3 */
   | { type: "PermanentDetached"; cardId: CardInstanceId }
   | { type: "MinionBurned"; minion: MinionId }
+  | { type: "NextInfluenceTransfersOwed"; seat: SeatId; amount: number }
   | { type: "TreatedAsAlly"; minion: MinionId; actionId: ActionId }
   | { type: "AsAllyEnded"; minion: MinionId }
   /** "Remove a vampire from the game" (Golconda: Inner Peace) — p. 16
@@ -4529,6 +4536,9 @@ export interface ActionFrame {
    *  than merely ending unsuccessfully — "after an action resolved" triggers
    *  such as Dabbler do not fire [ANK 20220411]. */
   canceled?: boolean;
+  /** The card-granted action this is ("once each turn per minion"), so a
+   *  CANCELED one can be taken again. */
+  grantedUse?: { source: CardInstanceId; minion: MinionId; key: string };
   /** Monster triggers recorded when a combat involving the bearer ended,
    *  offered alongside after-resolution plays so the controller can order
    *  them in the same after-combat window [ANK 20230314]. */
