@@ -25,15 +25,20 @@ describe("191 missing printed vampire-clan requirements", () => {
     const handler = testRegistry[name]!;
     expect(handler.requiresClans!()).toEqual(clans);
     const disciplines = disciplinesFor(spec.modes);
+    // The card's other printed requirements are met, so only the clan varies.
+    const also = {
+      ...(spec.requiresInfernal ? { infernal: true } : {}),
+      ...(spec.requiresCapacity !== undefined ? { capacity: spec.requiresCapacity } : {}),
+    };
     for (const clan of clans) {
-      const eligible = makeMinion("v", "Alice", { clan, disciplines, ...(spec.requiresInfernal ? { infernal: true } : {}) });
+      const eligible = makeMinion("v", "Alice", { clan, disciplines, ...also });
       expect(handler.modesPlayableBy!(eligible), `${name} ${clan}`).not.toEqual([]);
       // The same printed requirement cannot be met by a different vampire
       // controlled by the same Methuselah, or by a fictitious clan-bearing ally.
       const ally = makeAlly("a", "Alice", 4, { clan, disciplines });
       expect(handler.modesPlayableBy!(ally), `${name} ally`).toEqual([]);
     }
-    const wrong = makeMinion("wrong", "Alice", { clan: "__not_this_clan__", disciplines, ...(spec.requiresInfernal ? { infernal: true } : {}) });
+    const wrong = makeMinion("wrong", "Alice", { clan: "__not_this_clan__", disciplines, ...also });
     expect(handler.modesPlayableBy!(wrong), `${name} wrong clan`).toEqual([]);
     // A source that explicitly ignores requirements may waive the icon too.
     expect(handler.modesPlayableBy!(wrong, true), `${name} ignore requirements`).not.toEqual([]);

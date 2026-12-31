@@ -1031,3 +1031,8 @@ Decision: do it — no owner decision needed (new search filter and two new ride
 ### 3.2162 102165 Web of Knives Recruit — only +1 stealth built (DONE v0.18.20)
 Built: the card waits in play with 3 training counters (compulsory unlock tick, two copies a phase) and becomes a ready Blood cursed Banu Haqim vampire; the unsupported `unique` flag is gone and it now requires Banu Haqim; docs/two-action-burn-design.md; tests in library-verify-wave-549.
 Decision: do it — no owner decision needed (library card that becomes a vampire from the uncontrolled region)
+
+### burn option | 42 specs print the icon but lack the flag (resolved v0.18.23)
+Question: cards with `burn_option` in data/vtes-raw.json whose CardSpec had no `burnOption: true`.
+Decision: do it — no owner decision needed (touches many cards).
+Done: the icon is now read from the registry for all 51 cards (docs/burn-option-design.md §4, tests/cards/library-verify-wave-552.test.ts). Legacy and Shatter the Gate gained their printed requirements; their effects are still stubs under their own tasks.md items (as is Undying Thirst).

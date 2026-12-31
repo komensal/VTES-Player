@@ -8276,19 +8276,14 @@ export interface CardSpec {
   /** "Requires an infernal vampire." */
   requiresInfernal?: boolean;
   requiresVampire?: boolean;
-  /** The printed BURN OPTION icon (p. 17): "a Methuselah who does not
-   *  control a minion who meets the requirements of this card or who is a
-   *  legal target for it, may discard it during ANY Methuselah's unlock
-   *  phase and replace it. Each Methuselah is limited to one such discard
-   *  each unlock phase." Compiled into `burnOptionDiscardable`, which
-   *  reads the spec's own requirement and attach filters.
-   *  docs/burn-option-design.md */
-  burnOption?: boolean;
-  /** The burn option is unavailable while the Methuselah controls a READY
-   *  minion who meets the requirements, a torpid one not counting
-   *  (Consume the Dead [ANK 20240610]); without it any controlled minion
-   *  counts, as p. 17 says. */
+  /** For a card printing the BURN OPTION icon (p. 17): the option is
+   *  unavailable only while the Methuselah controls a READY minion who
+   *  meets the requirements, a torpid one not counting (Consume the Dead
+   *  [ANK 20240610]); without it any controlled minion counts. The icon
+   *  itself is read from the registry. docs/burn-option-design.md */
   burnOptionReadyOnly?: boolean;
+  /** "Requires an unmerged advanced vampire" (Legacy). */
+  requiresUnmergedAdvanced?: boolean;
   /** "Requires 2 OR MORE ready vampires who follow the Path of \<x\>"
    *  (Privileged Position). The only counting requirement in the pool: its
    *  three siblings ask whether SOME ready vampire matches, which one

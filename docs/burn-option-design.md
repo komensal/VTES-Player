@@ -36,7 +36,21 @@ only the turn's; and a **per-Methuselah, per-unlock-phase** limit.
   path, replacement included (p. 7) — and the seat joins `burnOptionUsed`.
   The field is optional so saves and fixtures written before it load.
 
-## §3 Reading taken
+## §4 All 51 icons (v0.18.23) — supersedes §2's first bullet and §3
+
+The hand-set `CardSpec.burnOption` flag is gone: 41 of the 51 printed icons
+did nothing. `buildHandlerRegistry` now gives `burnOptionDiscardable` to
+every library card whose registry entry has `burnOption` (`burnOptionFor`
+in `cards.ts`). "Meets the requirements" is read per minion: the spec's
+`requires*` fields (strict — impersonating a requirement does not count),
+the master clan icon, a ready-Seraph requirement, the printed Discipline.
+A valid target is not asked [ANK 20240610]. A torpid minion counts unless
+the spec says `burnOptionReadyOnly` (set per ruling or printed "ready").
+Transcendent Laibon prints only its target, so it asks for one anywhere
+[LSJ 20110611-2]. A Discipline requirement applies to Unleash Hell's Fury
+too: an infernal vampire without [dai] does not meet it (p. 17).
+
+## §3 Reading taken (v0.10.35)
 
 "Meets the requirements … or is a legal target" is read as: the card
 could be played on/by a minion this seat controls, ignoring cost and

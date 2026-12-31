@@ -170,11 +170,6 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 
 ## Decided — do next
 
-### burn option | 42 specs print the icon but lack the flag
-Question: cards with `burn_option` in data/vtes-raw.json whose CardSpec has no `burnOption: true`, so they cannot be discarded in the unlock phase (p. 17). Ids: 100326, 100164, 100224, 100484, 100579, 100657, 101575, 101643, 101732, 101887, 102003, 102069, 100184, 100186, 100372, 100383, 100393, 100514, 100546, 100668, 100849, 101076, 101220, 101281, 101352, 101586, 101946, 102009, 102093, 102155, 102156, 100595, 101026, 101085, 101269, 101634, 101757, 101800, 101906, 102073, 102158 (and any the scan of `cardSpecs` turns up).
-Checked: v0.18.22 scan; Veneficti fixed. Check each card for a "ready" reading (`burnOptionReadyOnly`, LSJ 20091203) and add a test that scans raw data against the specs.
-Decision: do it — no owner decision needed (touches many cards).
-
 ## Resolved
 
 Moved to `hard-cases-resolved.md` — append finished entries there.

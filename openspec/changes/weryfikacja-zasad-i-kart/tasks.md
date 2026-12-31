@@ -4550,7 +4550,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7345.100423|Coordinate Attacks — verify ruling against engine: "Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]" ([RTR 20030519])
 - [x] 7346.100428|Corpse Minion — verify ruling against engine: "May be used any number of times during a single action. [TOM 19960109]" ([TOM 19960109])
 - [x] 7347.100432|Coterie Tactics — verify ruling against engine: "The vampire who ceases to block is still considered to have blocked the action (e.g. they can play {100308|Cats' Guidance})."
-- [ ] 7348.100433|Council of Seraphim — verify ruling against engine: "The burn option cannot be used if all your Seraph are in torpor. [LSJ 20091204]" ([LSJ 20091204])
+- [x] 7348.100433|Council of Seraphim — verify ruling against engine: "The burn option cannot be used if all your Seraph are in torpor. [LSJ 20091204]" ([LSJ 20091204])
 - [ ] 7349.100434|Courier — verify ruling against engine: "Needs not be unlocked to let you look at a card. [LSJ 20001102]" ([LSJ 20001102])
 - [ ] 7350.100434|Courier — verify ruling against engine: "Multiple Courier can look at and discard the top library card in succession. [LSJ 20001102]" ([LSJ 20001102])
 - [ ] 7351.100434|Courier — verify ruling against engine: "One Courier only lets you look at the top library card once per bleed. [LSJ 20001102-2]" ([LSJ 20001102-2])
@@ -4726,7 +4726,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7521.100665|The Eternal Mask — verify ruling against engine: "If The Eternal Mask is burned by something else than its own effect (including when the vampire it is on is burned), the"
 - [ ] 7522.100667|The Eternals of Sirius — verify ruling against engine: "Pay the cost at the same time you gain pool from it, you do not get ousted in between (ie. can be played when at 4 pool)."
 - [ ] 7523.100667|The Eternals of Sirius — verify ruling against engine: "You must be able to pay the cost to play it (ie. cannot be played when at 3 pool). [ANK 20210714-2]" ([ANK 20210714-2])
-- [ ] 7524.100668|Evil Eye — verify ruling against engine: "The burn option can be used if all your vampires with [mal] are in torpor. [LSJ 20091203]" ([mal], [LSJ 20091203])
+- [x] 7524.100668|Evil Eye — verify ruling against engine: "The burn option can be used if all your vampires with [mal] are in torpor. [LSJ 20091203]" ([mal], [LSJ 20091203])
 - [x] 7525.100669|Ex Nihilo — verify ruling against engine: "During the master phase, the controller chooses between paying the blood or burning the vampire. Reversal of previous"
 - [x] 7526.100669|Ex Nihilo — verify ruling against engine: "If the owner treats aggravated damage as normal, he is immune to them too. [LSJ 20040120]" ([LSJ 20040120])
 - [x] 7527.100673|Exile — verify ruling against engine: ""[PRE] You may lock Orun cards the vampire has even if they're not Laibon. [ANK 20221208]"" ([PRE], [ANK 20221208])
@@ -5045,7 +5045,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7840.101080|Learjet — verify ruling against engine: "The additional replacement is optionnal, you get to see the normal replacement before you decide to draw the additional"
 - [ ] 7841.101083|Leech — verify ruling against engine: "Can target a vampire with no blood [RTR 20010711]" ([RTR 20010711])
 - [ ] 7842.101084|Left for Dead — verify ruling against engine: "Effects to begin a new combat cannot be used on the Left for Dead ally as he is not ready. [LSJ 20020509]" ([LSJ 20020509])
-- [ ] 7843.101085|Legacy — verify ruling against engine: "The burn option can be used if all your unmerged advanced vampires are in torpor. [LSJ 20091203]" ([LSJ 20091203])
+- [x] 7843.101085|Legacy — verify ruling against engine: "The burn option can be used if all your unmerged advanced vampires are in torpor. [LSJ 20091203]" ([LSJ 20091203])
 - [x] 7844.101087|Legacy of Pander — verify ruling against engine: "Multiple copies in play give only 1 vote in total to non-titled Panders. [LSJ 20010819] [PIB 20130723]" ([LSJ 20010819], [PIB 20130723])
 - [ ] 7845.101088|Legacy of Power — verify ruling against engine: "May be used if one of your vampires is in combat with an ally. In this case, your vampire goes into torpor and the ally"
 - [ ] 7846.101088|Legacy of Power — verify ruling against engine: "Is played during combat. [ANK 20200109]" ([ANK 20200109])
@@ -5154,7 +5154,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7949.101218|Ministry — verify ruling against engine: "The additional intercept is gained or lost if the acting vampire changes sect during the action (eg. with {101575|The"
 - [ ] 7950.101219|Minor Boon — verify ruling against engine: "A bleed from this vampire cannot be redirected to you either. [PIB 20130711]" ([PIB 20130711])
 - [ ] 7951.101219|Minor Boon — verify ruling against engine: "Is played after the combat ends, keeping the vampire out of torpor. [RTR 19950509-2]" ([RTR 19950509-2])
-- [ ] 7952.101220|Minor Curse — verify ruling against engine: "The burn option can be used if all your vampires with [mal] are in torpor. [LSJ 20091203]" ([mal], [LSJ 20091203])
+- [x] 7952.101220|Minor Curse — verify ruling against engine: "The burn option can be used if all your vampires with [mal] are in torpor. [LSJ 20091203]" ([mal], [LSJ 20091203])
 - [x] 7953.101223|Mirror Walk — verify ruling against engine: ""[THA] The would be blocker is locked even if he benefits from an effect that prevents him to lock when he blocks. He\" ([THA])
 - [x] 7954.101223|Mirror Walk — verify ruling against engine: "'[THA] If the action is blocked and it was leaving torpor, the blocker does not get an opportunity to diablerize. [PIB" ([THA])
 - [ ] 7955.101230|Mob Rule — verify ruling against engine: "Each Methuselah must decide how much blood to burn for it during the resolution. It does not give an ability for the rest"
@@ -5378,7 +5378,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8173.101573|Red Herring — verify ruling against engine: "Actions provided by cards in play are not the same if the card is not the same, even if the cards have the same name."
 - [ ] 8174.101575|The Red Question — verify ruling against engine: "Is a change of the actual sect. A temporary effect overriding the sect has precedence and if it does, this card burns"
 - [ ] 8175.101575|The Red Question — verify ruling against engine: "Does not make the action an action that "makes this vampire anarch" (eg. {100446|CrimethInc.} cannot be played). [ANK"
-- [ ] 8176.101575|The Red Question — verify ruling against engine: "The burn option cannot be used if you have a non-titled, non-Anarch vampire in torpor. [LSJ 20091204]" ([LSJ 20091204])
+- [x] 8176.101575|The Red Question — verify ruling against engine: "The burn option cannot be used if you have a non-titled, non-Anarch vampire in torpor. [LSJ 20091204]" ([LSJ 20091204])
 - [ ] 8177.101575|The Red Question — verify ruling against engine: "If the action required another (non-Anarch) sect and is not blocked, the action fizzles (is successful but has no effect)."
 - [ ] 8178.101579|Redistribution — verify ruling against engine: "Cannot target an uncontrolled Blood Brother. [LSJ 20061109]" ([LSJ 20061109])
 - [ ] 8179.101581|Reform Body — verify ruling against engine: "If the vampire saves himself from diablerie, the diablerie is considered unsuccessful. The diablerist gets nothing from"
@@ -5406,7 +5406,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8201.101627|Revelations — verify ruling against engine: "'[aus] You do not get to see the card drawn as replacement. [LSJ 20100119] [PIB 20121031]'" ([aus], [LSJ 20100119], [PIB 20121031])
 - [x] 8202.101631|Revolutionary Council - verify ruling against engine: "Unlocked Anarchs are chosen when choosing terms. They still count if they get locked during the vote. [LSJ 20081203]" ([LSJ 20081203])
 - [ ] 8203.101634|Riddle Phantastique — verify ruling against engine: "If put into play with no counters, it burns immediately. [LSJ 20070307]" ([LSJ 20070307])
-- [ ] 8204.101634|Riddle Phantastique — verify ruling against engine: "The burn option can only be used if you do not control a ready Kiasyd (no matter the presence or absence of a valid target)."
+- [x] 8204.101634|Riddle Phantastique — verify ruling against engine: "The burn option can only be used if you do not control a ready Kiasyd (no matter the presence or absence of a valid target)."
 - [ ] 8205.101635|Righteous Aura — verify ruling against engine: "The card is burned before the vampire leaves the ready region (eg. it is burned if {100131|Banishment} is used on the"
 - [ ] 8206.101636|Rigor Mortis — verify ruling against engine: "'[THN] Canceling a maneuver provided by a strike does not cancel the strike (eg. {100029|Aid from Bats}, {100001|.44 Magnum})." ([THN])
 - [ ] 8207.101636|Rigor Mortis — verify ruling against engine: "'[THN] Canceling a maneuver that provides a press does cancel the press. [ANK 20230114]'" ([THN], [ANK 20230114])
@@ -5603,7 +5603,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8398.101882|Street Cred — verify ruling against engine: "Can be played before or after effects that are played at the end of the round or "when the combat would end" (eg. [AUS]" ([AUS])
 - [ ] 8399.101886|Strike with Conviction — verify ruling against engine: "If the action to bleed is blocked or canceled, Strike with Conviction is not burned. [LSJ 20060421] [RTR 20111202]" ([LSJ 20060421], [RTR 20111202])
 - [ ] 8400.101887|Strix — verify ruling against engine: "'[STR] The bleed is considered successful and the Edge gained. The action is resolved before entering combat, effects" ([STR])
-- [ ] 8401.101887|Strix — verify ruling against engine: "The burn option can be used if all your vampires with [str] are in torpor. [LSJ 20091203]" ([str], [LSJ 20091203])
+- [x] 8401.101887|Strix — verify ruling against engine: "The burn option can be used if all your vampires with [str] are in torpor. [LSJ 20091203]" ([str], [LSJ 20091203])
 - [ ] 8402.101889|Stutter-Step — verify ruling against engine: "It is both a hand strike and a dodge. It cannot be used if only hand strikes or only dodges are allowed. [LSJ 20010919]" ([LSJ 20010919])
 - [ ] 8403.101889|Stutter-Step — verify ruling against engine: "The dodge part protects from the opponent's strike (even if done with First Strike), the hand strike part inflicts damage"
 - [x] 8404.101892|Succubus — verify ruling against engine: "Can use her action on a vampire with no blood. [RTR 20010711]" ([RTR 20010711])
@@ -5661,8 +5661,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8456.101945|Taste of Vitae — verify ruling against engine: "Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20001020] [LSJ 20001024]" ([RTR 20001020], [LSJ 20001024])
 - [x] 8457.101945|Taste of Vitae — verify ruling against engine: "Can be played before or after effects that are played at the end of the round or "when the combat would end" (eg. [AUS]" ([AUS])
 - [x] 8458.101945|Taste of Vitae — verify ruling against engine: "Can be played if the opponent was burned. [LSJ 20031201-2]" ([LSJ 20031201-2])
-- [ ] 8459.101946|Tattoo Signal — verify ruling against engine: "The burn option can be used if all your Seraph are in torpor. [LSJ 20091203]" ([LSJ 20091203])
-- [ ] 8460.101946|Tattoo Signal — verify ruling against engine: "You cannot use the burn option if you have a ready Seraph, even if they already have a Tattoo Signal. [LSJ 20070410]" ([LSJ 20070410])
+- [x] 8459.101946|Tattoo Signal — verify ruling against engine: "The burn option can be used if all your Seraph are in torpor. [LSJ 20091203]" ([LSJ 20091203])
+- [x] 8460.101946|Tattoo Signal — verify ruling against engine: "You cannot use the burn option if you have a ready Seraph, even if they already have a Tattoo Signal. [LSJ 20070410]" ([LSJ 20070410])
 - [x] 8461.101947|Taunt the Caged Beast — verify ruling against engine: "'[ANI] The prey goes first in the combat (for declaring maneuvers, strikes, presses). [LSJ 20070319]'" ([ANI], [LSJ 20070319])
 - [x] 8462.101948|Telepathic Counter — verify ruling against engine: "Must be played before the bleed can be considered successful (eg. before [OBF] {101857|Spying Mission}), but can be played" ([OBF])
 - [x] 8463.101951|Telepathic Vote Counting — verify ruling against engine: "May be played before, during, or after votes and ballots have been cast. [LSJ 19980130]" ([LSJ 19980130])
@@ -5696,7 +5696,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8491.101996|Tortured Confession — verify ruling against engine: "Not usable by vampires burned in combat, either. [RTR 19950622]" ([RTR 19950622])
 - [ ] 8492.101998|Touch of Clarity — verify ruling against engine: "Can be used as an action modifier by a non-acting ready unlocked minion controlled by the controller of the acting minion."
 - [ ] 8493.102003|Tracker's Mark — verify ruling against engine: "The action to enter combat is considered to be an action requiring Salubri antitribu. [LSJ 20080604]" ([LSJ 20080604])
-- [ ] 8494.102009|Transcendent Laibon — verify ruling against engine: "The burn option can only be used if there is no Laibon with at least three Aye and three Orun. [LSJ 20110611-2]" ([LSJ 20110611-2])
+- [x] 8494.102009|Transcendent Laibon — verify ruling against engine: "The burn option can only be used if there is no Laibon with at least three Aye and three Orun. [LSJ 20110611-2]" ([LSJ 20110611-2])
 - [ ] 8495.102011|Transfusion — verify ruling against engine: "'[THN] Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]'" ([THN], [TOM 19960226-1])
 - [ ] 8496.102011|Transfusion — verify ruling against engine: "'[THN] Environmental damage do not qualify, only damage inflicted by the acting vampire. [ANK 20200517]'" ([THN], [ANK 20200517])
 - [x] 8497.102012|Trap — verify ruling against engine: "A minion that cannot play or use presses (eg. {201021|Mukhtar Bey}) can play it and does provide the presses, the minion"
@@ -6094,7 +6094,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8889.200955|Mata Hari — verify ruling against engine: "When playing a card requiring a sect, her title makes her a titled vampire of that sect (eg. she can play {100881|Hand"
 - [ ] 8890.200955|Mata Hari — verify ruling against engine: "Orun and Aye cards cannot be placed on her as long as she's not a Laibon. [LSJ 20110611]" ([LSJ 20110611])
 - [x] 8891.200955|Mata Hari — verify ruling against engine: "If her capacity is above 10 when playing {100280|Call the Great Beast}, she burns and it is put into play. If her capacity"
-- [ ] 8892.200955|Mata Hari — verify ruling against engine: "You can still use the burn options of cards with a requirement she could meet when you play them, but does not meet while"
+- [x] 8892.200955|Mata Hari — verify ruling against engine: "You can still use the burn options of cards with a requirement she could meet when you play them, but does not meet while"
 - [ ] 8893.200960|Matteus, Flesh Sculptor — verify ruling against engine: "Can use his ability to get intercept multiple times during the same action. [ANK 20180307-2]" ([ANK 20180307-2])
 - [ ] 8894.200966|Maxwell — verify ruling against engine: "Cannot use his ability to become a Prince if he has changed sect and is no longer Camarilla. [LSJ 20030202]" ([LSJ 20030202])
 - [ ] 8895.200976|Menele — verify ruling against engine: "'[MERGED] Is Independent. If the base version was the one in play, it changes sect as it is merged. If it had an anarch" ([MERGED])
@@ -6218,7 +6218,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 9013.201446|Vidal Jarbeaux — verify ruling against engine: "If a contract chooses him when played (eg. {100546|Dirty Contract}), he is "chosen for the contract" for other cards (eg."
 - [ ] 9014.201446|Vidal Jarbeaux — verify ruling against engine: "Orun and Aye cards cannot be placed on him as long as he's not a Laibon. [LSJ 20110611]" ([LSJ 20110611])
 - [x] 9015.201446|Vidal Jarbeaux — verify ruling against engine: "If his capacity is above 10 when playing {100280|Call the Great Beast}, he burns and it is put into play. If his capacity"
-- [ ] 9016.201446|Vidal Jarbeaux — verify ruling against engine: "You can still use the burn options of cards with a requirement he could meet when you play them, but does not meet while"
+- [x] 9016.201446|Vidal Jarbeaux — verify ruling against engine: "You can still use the burn options of cards with a requirement he could meet when you play them, but does not meet while"
 - [ ] 9017.201446|Vidal Jarbeaux — verify ruling against engine: "His ability do not let him fulfill card requirements if they are not played normally, like when using {100392|Concealed"
 - [ ] 9018.201449|Violet Tremain — verify ruling against engine: "Capacity reduction happens at end of combat even if {101507|Psyche!} Is used [LSJ 20020915]" ([LSJ 20020915])
 - [ ] 9019.201449|Violet Tremain — verify ruling against engine: "Strikes for 2 or more made with a {100267|Bundi} are hand strikes and her capacity reduction special applies. [LSJ 20090902]" ([LSJ 20090902])

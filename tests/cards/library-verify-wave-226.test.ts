@@ -296,7 +296,8 @@ describe("Unleash Hell's Fury — ruling interactions", () => {
 
   it("LSJ 20100203-2: a ready infernal disables burn option even with another copy in play", () => {
     const state = threeSeatGame();
-    Object.assign(find(state, "V1"), { infernal: true });
+    // Meeting the requirements takes the printed [dai] too (p. 17).
+    Object.assign(find(state, "V1"), { infernal: true, disciplines: { dai: "basic" } });
     state.seats[0]!.permanents.push(permanent("copy", "Unleash Hell's Fury", "Alice"));
     state.seats[0]!.hand.push({ id: "burn", name: "Unleash Hell's Fury" });
     Object.assign(state.frames[0]!, { phase: "unlock", unlockDone: false, unlockAbilitiesDone: false });

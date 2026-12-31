@@ -657,6 +657,9 @@ function meetsOwnRequirements(minion: MinionState, spec: CardSpec): boolean {
   // "Requires an unmerged base vampire" (Epiphany): a merge renames the
   // vampire to its advanced printing, so a base name means unmerged.
   if (spec.requiresUnmergedBase && (m.kind !== "vampire" || isAdvancedVampire(m))) return false;
+  if (spec.requiresUnmergedAdvanced && (!isAdvancedVampire(m) || m.kind !== "vampire" || m.merged === true)) {
+    return false;
+  }
   const either = spec.requiresTitleOrTag;
   if (
     either &&
@@ -20439,23 +20442,6 @@ export function compileSpec(printed: CardSpec): CardHandler {
     spec.cardType !== "politicalAction" && !spec.bloodCost && !spec.bloodCostPerOwnCopy &&
     !spec.bloodCostPerPlayedThisCombat && meetsRequirements(probe, spec, false) &&
     (handler.requiresDisciplines?.(mode, variant).length ?? 0) === 0;
-  // The burn option icon (p. 17): discardable when NO minion this seat
-  // controls meets the card's requirements or is a legal target for it —
-  // the spec's own `requires*` fields and its attach filter, read over
-  // every controlled minion (a Salubri in torpor is still "a minion who
-  // meets the requirements"). docs/burn-option-design.md
-  if (spec.burnOption) {
-    handler.burnOptionDiscardable = (state, seatId) => {
-      const clan = spec.permanent?.attachClan;
-      return !getSeat(state, seatId).minions.some(
-        (m) =>
-          (!spec.burnOptionReadyOnly || isReady(m)) &&
-          meetsRequirements(m, spec) &&
-          (clan === undefined || (m.kind === "vampire" && m.clan === clan)) &&
-          (!spec.permanent?.attach || attachTargets(state, seatId, spec).some((t) => t.id === m.id)),
-      );
-    };
-  }
   // "…one card in your ash heap REQUIRING AN ANARCH" (Garibaldi-Meucci
   // Museum) — the exact sibling of requiresClans and requiresDisciplines,
   // added centrally so every spec answers it. docs/ash-heap-design.md §6

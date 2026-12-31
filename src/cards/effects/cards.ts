@@ -9318,9 +9318,6 @@ export const cardSpecs: CardSpec[] = [
     krcgId: 101780,
     name: "Sight Beyond Sight",
     cardType: "master",
-    // The printed burn option icon (p. 17) — the only card in the pool
-    // that carries it. docs/burn-option-design.md
-    burnOption: true,
     bloodCost: 0,
     poolCost: 0,
     unique: true,
@@ -22633,7 +22630,6 @@ export const cardSpecs: CardSpec[] = [
     name: "Council of Seraphim",
     requiresSeraph: true,
     requiresVampire: true,
-    burnOption: true,
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
@@ -26639,6 +26635,7 @@ export const cardSpecs: CardSpec[] = [
     // Strix [101887] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
     krcgId: 101887,
     name: "Strix",
+    burnOptionReadyOnly: true, // [LSJ 20091203]
     cardType: "reaction",
     bloodCost: 1,
     usable: [],
@@ -27926,7 +27923,9 @@ export const cardSpecs: CardSpec[] = [
     // (`isSterile`, `capacityOf`), so burning the card lifts both.
     krcgId: 100134,
     name: "Barrenness",
-    burnOption: true,
+    // [LSJ 20091203]: the burn option is open while every [mal] vampire of
+    // yours is in torpor.
+    burnOptionReadyOnly: true,
     cardType: "action",
     bloodCost: 0,
     permanent: { where: "bearer", statics: {}, tags: [] },
@@ -29698,6 +29697,8 @@ export const cardSpecs: CardSpec[] = [
     krcgId: 100514,
     name: "Deep Cover Agent",
     requiresSeraph: true,
+    // "Requires a ready Seraph" [LSJ 20091203] [ANK 20240610].
+    burnOptionReadyOnly: true,
     // A Seraph is a vampire trait: allies never qualify (black-hand-traits.test.ts).
     requiresVampire: true,
     cardType: "action",
@@ -30442,6 +30443,7 @@ export const cardSpecs: CardSpec[] = [
     // Evil Eye.
     krcgId: 100668,
     name: "Evil Eye",
+    burnOptionReadyOnly: true, // [LSJ 20091203]
     cardType: "combatOrReaction",
     bloodCost: 1,
     delayedReplace: "unlock",
@@ -32421,6 +32423,7 @@ export const cardSpecs: CardSpec[] = [
     // Minor Curse [101220] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101220,
     name: "Minor Curse",
+    burnOptionReadyOnly: true, // [LSJ 20091203]
     cardType: "action",
     bloodCost: 0,
     usable: [],
@@ -34751,7 +34754,6 @@ export const cardSpecs: CardSpec[] = [
     cardType: "master",
     bloodCost: 0,
     unique: true,
-    burnOption: true,
     requiresClan: ["True Brujah"],
     requiresControlledClan: ["True Brujah"],
     permanent: {
@@ -34797,6 +34799,7 @@ export const cardSpecs: CardSpec[] = [
     // Tattoo Signal [101946] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
     krcgId: 101946,
     name: "Tattoo Signal",
+    burnOptionReadyOnly: true, // [LSJ 20091203] [LSJ 20070410]
     requiresSeraph: true,
     requiresVampire: true,
     cardType: "action",
@@ -35362,6 +35365,7 @@ export const cardSpecs: CardSpec[] = [
     krcgId: 102155,
     name: "Watchtower: Chosen are Called",
     requiresControlledSeraph: true,
+    burnOptionReadyOnly: true, // "Requires a ready Seraph."
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
@@ -35374,6 +35378,7 @@ export const cardSpecs: CardSpec[] = [
     krcgId: 102156,
     name: "Watchtower: Four Ride Forth",
     requiresControlledSeraph: true,
+    burnOptionReadyOnly: true, // "Requires a ready Seraph."
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
@@ -36264,7 +36269,6 @@ export const cardSpecs: CardSpec[] = [
     krcgId: 100417,
     name: "Consume the Dead",
     cardType: "action",
-    burnOption: true,
     burnOptionReadyOnly: true,
     bloodCost: 0,
     usable: [],
@@ -36730,7 +36734,6 @@ export const cardSpecs: CardSpec[] = [
     requiresSeraph: true,
     // A Seraph is a vampire trait: allies never qualify (black-hand-traits.test.ts).
     requiresVampire: true,
-    burnOption: true,
     // "Requires a READY Seraph": a Seraph in torpor does not meet it, so the
     // burn option is open [LSJ 20091203]; a ready one closes it even with a
     // copy already in play [LSJ 20100203-2].
@@ -37241,7 +37244,6 @@ export const cardSpecs: CardSpec[] = [
     requiresSect: ["laibon"],
     requiresVampire: true,
     requiresAttachedCount: { name: "Aye", min: 3 },
-    burnOption: true,
     bloodCost: 0,
     usable: [],
     modes: [
@@ -37271,7 +37273,6 @@ export const cardSpecs: CardSpec[] = [
     requiresSect: ["laibon"],
     requiresVampire: true,
     requiresAttachedCount: { name: "Orun", min: 3 },
-    burnOption: true,
     bloodCost: 0,
     usable: [],
     modes: [
@@ -37621,6 +37622,9 @@ export const cardSpecs: CardSpec[] = [
     // Legacy [101085] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101085,
     name: "Legacy",
+    // "Requires an unmerged advanced vampire."
+    requiresUnmergedAdvanced: true,
+    burnOptionReadyOnly: true, // [LSJ 20091203]
     cardType: "action",
     bloodCost: 0,
     usable: [],
@@ -38453,6 +38457,7 @@ export const cardSpecs: CardSpec[] = [
     // Riddle Phantastique [101634] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101634,
     name: "Riddle Phantastique",
+    burnOptionReadyOnly: true, // [ANK 20240610]
     cardType: "action",
     bloodCost: 2,
     usable: [],
@@ -38650,6 +38655,9 @@ export const cardSpecs: CardSpec[] = [
     // Shatter the Gate [101757] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101757,
     name: "Shatter the Gate",
+    // "Requires an infernal Baali with capacity 9 or more."
+    requiresInfernal: true,
+    requiresCapacity: 9,
     cardType: "action",
     bloodCost: 0,
     usable: [],
@@ -39233,7 +39241,8 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     poolCost: 2,
     unique: true,
-    burnOption: true,
+    // [LSJ 20091203]: infernal vampires in torpor do not close the burn option.
+    burnOptionReadyOnly: true,
     requiresInfernal: true,
     permanent: {
       where: "seat",
@@ -39329,7 +39338,6 @@ export const cardSpecs: CardSpec[] = [
     unique: true,
     // Burn option; an infernal vampire in torpor does not meet the
     // requirement [LSJ 20091203].
-    burnOption: true,
     burnOptionReadyOnly: true,
     cardType: "ally",
     bloodCost: 0,
@@ -39404,6 +39412,7 @@ export const cardSpecs: CardSpec[] = [
     // Watchtower: The Wolves Feed [102158] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 102158,
     name: "Watchtower: The Wolves Feed",
+    burnOptionReadyOnly: true, // "…and a ready Seraph."
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
@@ -54096,22 +54105,6 @@ const unleashHellFury: CardHandler = {
     const actor = findMinion(ops.state, af.acting);
     if (actor?.locked) ops.emit({ type: "MinionUnlocked", minion: actor.id });
   },
-  burnOptionDiscardable(state, seatId) {
-    return !getSeat(state, seatId).minions.some((m) => isInfernal(m) && isReady(m));
-  },
-};
-
-/** LSJ 20091203: Barrenness's burn option is available when every [mal]
- *  vampire the controller has is in torpor (or there is none). Like Fury,
- *  readiness is the whole test — the "legal target" clause does not stop the
- *  discard (rules-judge opus SURE, wave 371). */
-const barrenness: CardHandler = {
-  ...compileSpec(specByName("Barrenness")),
-  burnOptionDiscardable(state, seatId) {
-    return !getSeat(state, seatId).minions.some(
-      (m) => m.kind === "vampire" && disciplinesOf(m)["mal"] !== undefined && isReady(m),
-    );
-  },
 };
 
 /** Alamut (100037) — bespoke counter location. Accumulate: after a Banu
@@ -60054,6 +60047,7 @@ const michaelDiCarloAbility: Pick<CardHandler, "abilityOptions" | "useAbility"> 
 
 export function buildHandlerRegistry(): HandlerRegistry {
   const registry: HandlerRegistry = {};
+  const effectiveSpecs = new Map<string, CardSpec>();
   for (const spec of cardSpecs) {
     const printedTags = printedSubtypeTags.get(spec.krcgId);
     const base = {
@@ -60068,6 +60062,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     };
     const effectiveSpec = withPrintedPath(withPrintedClan(base));
     registry[spec.name] = compileSpec(effectiveSpec);
+    effectiveSpecs.set(spec.name, effectiveSpec);
   }
   // The crypt. Keyed by name like every other handler — verified to have
   // no duplicate crypt names and no collisions with library card names
@@ -60338,7 +60333,6 @@ export function buildHandlerRegistry(): HandlerRegistry {
     caveOfApples,
     heartrender,
     unleashHellFury,
-    barrenness,
     alamut,
     deadPool,
     constantRevolution,
@@ -60442,7 +60436,41 @@ export function buildHandlerRegistry(): HandlerRegistry {
     const base = registry[name]!;
     Object.assign(base, overlay({ ...base }));
   }
+  // The burn option (p. 17) follows the PRINTED icon, so no card can lack
+  // it. After every overlay, so no bespoke handler drops it.
+  for (const card of libraryCards) {
+    const handler = registry[card.name];
+    const spec = effectiveSpecs.get(card.name);
+    if (!card.burnOption || !handler || !spec) continue;
+    registry[card.name] = { ...handler, burnOptionDiscardable: burnOptionFor(spec) };
+  }
   return registry;
+}
+
+/**
+ * "A Methuselah who does not control a minion who meets the requirements of
+ * this card … may discard it" (p. 17). Requirements only: a valid target
+ * makes no difference [ANK 20240610], nor does Unique [LSJ 20100203-2].
+ * Impersonating a requirement is not meeting it while the card is in hand
+ * (Vidal Jarbeaux's ruling), hence `strict`. A torpid minion counts unless
+ * the card is marked `burnOptionReadyOnly`. docs/burn-option-design.md
+ */
+function burnOptionFor(spec: CardSpec): (state: GameState, seat: SeatId) => boolean {
+  const icon = masterClanRequirements.get(spec.name);
+  const disciplines = printedDisciplines(spec.name);
+  return (state, seatId) => {
+    // Transcendent Laibon prints no requirement but "a Laibon with three
+    // Aye and three Orun": none anywhere opens the option [LSJ 20110611-2].
+    if (spec.permanent?.attach?.attachedAtLeast) return attachTargets(state, seatId, spec).length === 0;
+    return !getSeat(state, seatId).minions.some(
+      (m) =>
+        (!spec.burnOptionReadyOnly || isReady(m)) &&
+        meetsRequirements(m, spec, true) &&
+        (!icon || (m.kind === "vampire" && m.clan !== null && icon.includes(m.clan))) &&
+        (!spec.requiresControlledSeraph || isSeraph(m)) &&
+        (disciplines.length === 0 || disciplines.some((d) => disciplinesOf(m)[d] !== undefined)),
+    );
+  };
 }
 
 /** All implemented ids (specs + bespoke handlers) for the support test. */
