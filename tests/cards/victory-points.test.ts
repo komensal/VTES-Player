@@ -525,3 +525,40 @@ describe("Life Boon (101103)", () => {
     expect(seat(state, "Carol").victoryPoints).toBe(1);
   });
 });
+
+describe("Who wins (rulebook p. 44): the most victory points, not the last Methuselah standing", () => {
+  // "At the end of the game, the winner is the Methuselah with the most victory points, even if they have been
+  // ousted. In the case of a tie there is no winner of the game." The same Alice/Carol double oust on Bob's turn
+  // as above: Bob gets 2 (Carol's oust + last standing), Carol 1 (Alice's oust) on top of what she had.
+  const finish = (carolBefore: number): GameState => {
+    const state = threeSeatGame();
+    seat(state, "Alice").pool = 0;
+    seat(state, "Carol").pool = 0;
+    seat(state, "Carol").victoryPoints = carolBefore;
+    const engine = at(state, "Bob", "minion");
+    expect(engine.decision()).toBeNull();
+    expect(seat(state, "Bob").ousted).toBe(false);
+    expect(seat(state, "Bob").victoryPoints).toBe(2);
+    return state;
+  };
+  const winner = (state: GameState): string | null | undefined => {
+    const ev = [...state.eventLog].reverse().find((e) => e.type === "GameEnded");
+    return ev?.type === "GameEnded" ? ev.winner : undefined;
+  };
+
+  it("positive control: the last Methuselah standing wins when no one has as many points (2 against 1)", () => {
+    expect(winner(finish(0))).toBe("Bob");
+  });
+
+  it("a 2-2 tie with an ousted Methuselah is a draw, though Bob is the last one standing", () => {
+    const state = finish(1);
+    expect(seat(state, "Carol").victoryPoints).toBe(2);
+    expect(winner(state)).toBeNull();
+  });
+
+  it("an ousted Methuselah with more points wins (3 against 2)", () => {
+    const state = finish(2);
+    expect(seat(state, "Carol").ousted).toBe(true);
+    expect(winner(state)).toBe("Carol");
+  });
+});

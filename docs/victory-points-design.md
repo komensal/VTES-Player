@@ -145,6 +145,17 @@ steal therefore burned 1 of Bob's pool and gave it straight back to Bob.
 frame already agreed with the decision's seat, so only the turn frame
 changes.
 
+## 5a. Who wins (2026-12-31)
+
+"At the end of the game, the winner is the Methuselah with the most victory points, even if they have been ousted.
+In the case of a tie there is no winner of the game" (rulebook p. 44). The engine used to name the last Methuselah
+standing as the winner whatever the points (owner's game: Istvan 2 VP, the ousted Count Dragomir 2 VP, shown as
+"Istvan wins"). `endGame("ousts")` now reads `mostVictoryPoints(state)` AFTER the `onGameEnd` cards (Gambit Accepted
+may add a point): strictly the most points, ousted seats included, `null` on a tie (the UI shows "A draw"). The last
+seat standing still gets its extra point. The `maxTurns` stop names no winner, as before (engine safeguard). The
+tournament Game Win (VEKN 3.7.1: most points AND at least 2) is a tournament matter and is not modelled.
+Tests: `tests/cards/victory-points.test.ts` ("Who wins").
+
 ## 6. Lextalionis
 
 New primitive `refLockSeatMinions` (polarity `other`; summary tag `deny`,

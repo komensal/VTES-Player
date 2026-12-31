@@ -5904,12 +5904,12 @@ export class VtesEngine implements EngineOps {
     }
     const standing = standingSeats(this.state);
     if (standing.length <= 1 && this.state.frames.length > 0) {
-      const winner = standing[0]?.id ?? null;
-      if (winner !== null) {
+      const last = standing[0]?.id ?? null;
+      if (last !== null) {
         // "…and for being the last Methuselah in the game" (p. 44).
-        this.gainVictoryPoint(winner);
+        this.gainVictoryPoint(last);
       }
-      this.endGame(winner);
+      this.endGame("ousts");
       changed = true;
     }
     return changed;
@@ -5960,11 +5960,20 @@ export class VtesEngine implements EngineOps {
   }
 
   /** The game is over: "at the end of the game" cards answer (Gambit
-   *  Accepted), then it ends — whichever way it ended. */
-  private endGame(winner: SeatId | null): void {
+   *  Accepted), then it ends — whichever way it ended.
+   *
+   *  The winner is read AFTER those cards, from the points alone: "the winner
+   *  is the Methuselah with the most victory points, even if they have been
+   *  ousted. In the case of a tie there is no winner of the game" (rulebook
+   *  p. 44). It is NOT the last Methuselah standing: that seat only gets its
+   *  extra point (processOusts), and a 2-2 tie with an ousted seat is a draw.
+   *  The `maxTurns` stop is an engine safeguard, not an end of the game the
+   *  rules know, and names no winner (a recorded deviation). */
+  private endGame(how: "ousts" | "maxTurns"): void {
     for (const { entry, owner } of this.allEntries()) {
       this.registry[entry.card.name]?.onGameEnd?.(entry, owner, this);
     }
+    const winner = how === "ousts" ? mostVictoryPoints(this.state) : null;
     this.emit({ type: "GameEnded", winner });
     this.state.frames.length = 0;
   }
@@ -6041,7 +6050,7 @@ export class VtesEngine implements EngineOps {
     const turnNumber = tf.turnNumber + 1;
     if (this.state.maxTurns !== null && turnNumber > this.state.maxTurns) {
       // Engine safeguard, not a game rule: stop with no winner.
-      this.endGame(null);
+      this.endGame("maxTurns");
       return;
     }
     this.emit({ type: "TurnBegan", seat: next, turnNumber });
@@ -27058,4 +27067,16 @@ export function nextDecision(engine: VtesEngine): DecisionPoint | null {
 
 export function readyUnlockedMinions(state: GameState, seat: SeatId): MinionState[] {
   return getSeat(state, seat).minions.filter((m) => isReady(m) && !m.locked);
+}
+
+/** The seat with strictly the most victory points, ousted seats included; null on a tie (rulebook p. 44). */
+export function mostVictoryPoints(state: GameState): SeatId | null {
+  let best: SeatId | null = null;
+  let top = -Infinity;
+  let tied = false;
+  for (const seat of state.seats) {
+    if (seat.victoryPoints > top) { top = seat.victoryPoints; best = seat.id; tied = false; }
+    else if (seat.victoryPoints === top) tied = true;
+  }
+  return tied ? null : best;
 }
