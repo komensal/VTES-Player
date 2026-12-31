@@ -94,3 +94,32 @@ describe("the own-turn tree", () => {
     expect(() => policyFromName(`value-search:${FIXTURE},tree=0`)).toThrow();
   });
 });
+
+describe("the tree on several worlds (docs/deep-search-design.md §6)", () => {
+  const own = moments(5, 24).filter((m) => m.own);
+  const multi = (worlds: number, belief: boolean): SearchAgent =>
+    new SearchAgent({ registry, seed: 3, valueModel: model, maxOptions: 5, replies: "model", treeSims: 12, treeWorlds: worlds, treeBelief: belief });
+
+  it("one world is exactly the single tree", () => {
+    for (const m of own.slice(0, 4)) {
+      const single = new SearchAgent({ registry, seed: 3, valueModel: model, maxOptions: 5, replies: "model", treeSims: 12 });
+      expect(multi(1, false).decide(m.dp, m.dp.options, m.view, m.masked)).toBe(single.decide(m.dp, m.dp.options, m.view, m.masked));
+    }
+  });
+
+  it("K worlds run K trees, pick a legal option deterministically, and never touch the game", () => {
+    for (const m of own.slice(0, 4)) {
+      const before = JSON.stringify(m.masked);
+      const a = multi(3, true);
+      const picked = a.decide(m.dp, m.dp.options, m.view, m.masked);
+      expect(m.dp.options.some((o) => o.id === picked)).toBe(true);
+      expect(multi(3, true).decide(m.dp, m.dp.options, m.view, m.masked)).toBe(picked);
+      expect(a.treeSimulations).toBeGreaterThan(12);
+      expect(JSON.stringify(m.masked)).toBe(before);
+    }
+  });
+
+  it("the bench spec parses worlds and belief", () => {
+    expect(policyFromName("value-search:" + FIXTURE + ",replies=model,tree=8,worlds=3,belief").name).toContain("worlds=3");
+  });
+});

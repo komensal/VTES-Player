@@ -117,6 +117,16 @@ learned seat (`learnedAgent`, src/ui/botagent.ts) now runs `treeSims: 48`; Node 
 tree; stage C model as value search; then a policy head distilled from search decisions (replacing the
 heuristic as prior and opponent model) before any round tree. Stage D and E stay last.
 
+## 6. The tree on several worlds (2027-01-01)
+
+Stage B ran its tree on ONE world: this seat's own library shuffled, every other seat's hand still masked — so
+in the simulation the table never answered with a card it holds. `worlds=K` runs the tree K times (`treeSims`
+each) and averages each root option's gain (child value minus that world's root value) over the worlds that
+opened it; the final pick is one-ply's rule on the averaged gains. `belief` builds each world with `sampleWorld`
+(belief.ts: the other seats' face-down cards guessed from public reference lists), so blocks, reactions and
+combat cards can appear in the simulation. `worlds=1` without `belief` is exactly the earlier tree (tested).
+Bench: `tree=48,worlds=4,belief` against `tree=48`, 400 mixed deals — result below when it lands.
+
 ## 4. Not in this plan
 
 Paid or cloud compute (local only). Changing the information boundary. Human game logs as training data (the

@@ -163,6 +163,13 @@ export interface SearchOptions {
   treeSims?: number;
   /** The tree's exploration bonus in score units (`VALUE_SCALE` = one VP), divided by 1 + visits. Default 30. */
   treeC?: number;
+  /** The tree is run on this many worlds, `treeSims` each, and every root option's gain is averaged over them
+   *  (docs/deep-search-design.md §6). 1 (default): the single determinized world. */
+  treeWorlds?: number;
+  /** The tree's worlds name the other seats' face-down cards from the belief (`sampleWorld`), so the table can
+   *  answer with cards in the simulation; off, only this seat's own library is shuffled and other hands stay
+   *  masked. */
+  treeBelief?: boolean;
   /** In `settle`, this seat casts its own votes with its policy, as the modelled table does (owner review,
    *  2026-12-28: the searching seat abstained in its own referendums, so a political action always failed). */
   ownVotes?: boolean;
@@ -214,6 +221,8 @@ export class SearchAgent implements Agent {
   /** Stage B: simulations per own-turn decision (0 = off, one-ply everywhere) and the exploration bonus (score units). */
   private readonly treeSims: number;
   private readonly treeC: number;
+  private readonly treeWorlds: number;
+  private readonly treeBelief: boolean;
   private readonly ownVotes: boolean;
   private readonly vpFloor: boolean;
   private readonly coverCards: boolean;
@@ -257,6 +266,8 @@ export class SearchAgent implements Agent {
     this.passMargin = Math.max(0, opts.passMargin ?? 0);
     this.treeSims = Math.max(0, Math.floor(opts.treeSims ?? 0));
     this.treeC = opts.treeC ?? 30;
+    this.treeWorlds = Math.max(1, Math.floor(opts.treeWorlds ?? 1));
+    this.treeBelief = opts.treeBelief ?? false;
     this.ownVotes = opts.ownVotes ?? false;
     this.vpFloor = opts.vpFloor ?? false;
     this.coverCards = opts.coverCards ?? false;
@@ -448,15 +459,54 @@ export class SearchAgent implements Agent {
    * kept unless another strictly beats it. Returns null when the world is not offering this decision.
    */
   private treeDecide(dp: DecisionPoint, masked: GameState, scored: Array<{ o: LegalOption; policy: number }>, fallback: string): string | null {
+    const policyOf = new Map(scored.map((x) => [x.o.id, x.policy]));
+    // Each world gives every root option it opened a GAIN over that world's root; the gains are averaged over the
+    // worlds that opened the option (docs/deep-search-design.md §6). One world: exactly the earlier single tree.
+    const gains = new Map<string, { sum: number; n: number }>();
+    for (let k = 0; k < this.treeWorlds; k++) {
+      const world = this.treeBelief
+        ? sampleWorld(masked, dp.seat, Math.floor(this.random() * 0x7fffffff)).state
+        : this.determinize(masked, dp.seat);
+      const root = this.treeOnWorld(dp, world, scored, policyOf);
+      if (!root) {
+        if (k === 0) return null;
+        continue;
+      }
+      for (const kid of root.kids) {
+        const g = gains.get(kid.id) ?? { sum: 0, n: 0 };
+        g.sum += kid.node.value - root.value;
+        g.n++;
+        gains.set(kid.id, g);
+      }
+    }
+    // One-ply's rule: the policy's choice stands unless another option strictly beats it.
+    const total = (id: string): number => {
+      const g = gains.get(id)!;
+      return (policyOf.get(id) ?? 0) + this.w.lookahead * (g.sum / g.n);
+    };
+    if (gains.size === 0) return null;
+    let bestId = fallback;
+    let best = gains.has(fallback) ? total(fallback) : -Infinity;
+    for (const id of gains.keys()) {
+      if (id === fallback) continue;
+      const t = total(id);
+      if (t > best) {
+        best = t;
+        bestId = id;
+      }
+    }
+    return bestId;
+  }
+
+  /** The own-turn tree on one world; null when that world is not offering this decision. */
+  private treeOnWorld(dp: DecisionPoint, world: GameState, scored: Array<{ o: LegalOption; policy: number }>, policyOf: Map<string, number>): TreeNode | null {
     const me = dp.seat;
-    const world = this.determinize(masked, me);
     const first = new VtesEngine(simCopy(world), this.registry);
     const seen = first.decision();
     if (!seen || seen.seq !== dp.seq) return null;
     const start = turnOf(first.state);
     if (!start) return null;
     const root: TreeNode = { state: first.state, dp: seen, value: this.evaluate(first.state, me), done: false, visits: 0, kids: [], order: scored.map((x) => x.o.id).filter((id) => seen.options.some((o) => o.id === id)), opened: 0 };
-    const policyOf = new Map(scored.map((x) => [x.o.id, x.policy]));
     for (let sim = 0; sim < this.treeSims && !root.done; sim++) {
       this.treeSimulations++;
       // Walk down: open the next option of the first node that still has one unopened and is worth it.
@@ -485,20 +535,7 @@ export class SearchAgent implements Agent {
         n.done = n.opened >= n.order.length && n.kids.every((k) => k.node.done);
       }
     }
-    // One-ply's rule: the policy's choice stands unless another option strictly beats it.
-    let bestId = fallback;
-    const fb = root.kids.find((k) => k.id === fallback);
-    let best = fb ? (policyOf.get(fallback) ?? 0) + this.w.lookahead * (fb.node.value - root.value) : -Infinity;
-    for (const k of root.kids) {
-      if (k.id === fallback) continue;
-      const t = (policyOf.get(k.id) ?? 0) + this.w.lookahead * (k.node.value - root.value);
-      if (t > best) {
-        best = t;
-        bestId = k.id;
-      }
-    }
-    if (!fb && root.kids.length === 0) return null;
-    return bestId;
+    return root;
   }
 
   /**
