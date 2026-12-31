@@ -32,8 +32,11 @@ npx tsx scripts/agent-trial.mts run --models antigravity --tables 2 --seed 31 --
 It first plays the ten reference games on its own. If it stops, run the same command again: it resumes.
 
 **Model and conversations (so the results compare with the earlier trial, 2026-12-25..27):**
-- In Antigravity pick **Gemini Helium, effort xhigh** by hand in the model selector of the conversation. The earlier
-  games were played by `gemini-helium-xhigh` (checked in `~/.gemini/antigravity/brain/*/.system_generated/logs/transcript.jsonl`).
+- In Antigravity pick the model by hand in the model selector of the conversation:
+  - **table 1** (games 1-5, done 2026-12-31): Neon medium (games 1-2), Helium xhigh (games 3-5): 5 wins of 5;
+  - **table 2** (games 6-10): **Gemini Helium, effort medium** — xhigh won every game, so a cheaper player is
+    enough to beat the bots and to find bugs. Note the model per game: results are compared per model.
+  Check what actually ran in `~/.gemini/antigravity/brain/*/.system_generated/logs/transcript.jsonl`.
   Do not rely on a subagent's `model:` field: a subagent set to Carbon once ran on Helium.
 - **One game per conversation.** Paste the instructions into a NEW conversation for every game; the runner keeps the
   game and the agent keeps its notes in the file, so nothing is lost. One long conversation re-reads its whole history
