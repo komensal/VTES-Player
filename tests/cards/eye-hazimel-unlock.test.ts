@@ -109,3 +109,27 @@ describe("Eye of Hazimel cannot be moved or stolen while its bearer is ready", (
     expect(log).toContainEqual(expect.objectContaining({ type: "ControlChanged", id: "eye", to: "Alice" }));
   });
 });
+
+describe("Eye of Hazimel leaves play while its unlock question waits (gen-13 self-play)", () => {
+  function gone(): VtesEngine {
+    const engine = atUnlock(5);
+    expect(ids(engine)).toContain(PAY);
+    // As when the Eye rides an ally that burns in the same unlock phase.
+    find(engine.state, "V1").attached = find(engine.state, "V1").attached.filter((p) => p.card.id !== "eye");
+    return engine;
+  }
+  it("answering burn does not crash", () => {
+    const engine = gone();
+    expect(() => engine.choose(BURN)).not.toThrow();
+  });
+  it("answering pay costs no pool for a card that is gone", () => {
+    const engine = gone();
+    engine.choose(PAY);
+    expect(engine.state.seats[0]!.pool).toBe(5);
+  });
+  it("control: with the Eye still in play, paying burns 1 pool", () => {
+    const engine = atUnlock(5);
+    engine.choose(PAY);
+    expect(engine.state.seats[0]!.pool).toBe(4);
+  });
+});

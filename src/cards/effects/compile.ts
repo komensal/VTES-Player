@@ -23474,6 +23474,12 @@ export function compileSpec(printed: CardSpec): CardHandler {
         },
       ],
       apply: (frame, choice, ops) => {
+        // The card can leave play while the question waits: equipment on an
+        // ally that burns in the same unlock phase (gen-13 self-play, Eye of
+        // Hazimel: "no permanent in play"). Nothing is kept, so nothing is paid.
+        const kept = ops.state.seats.some((s) => s.permanents.some((p) => p.card.id === frame.cardId) ||
+          s.minions.some((m) => m.attached.some((p) => p.card.id === frame.cardId)));
+        if (!kept) return;
         if (choice.params["pay"] === "pool") {
           ops.emit({ type: "PoolBurned", seat: frame.seat, amount: poolOrBurn.pool });
           return;
