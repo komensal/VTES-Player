@@ -181,6 +181,21 @@ function mettle(level: "basic" | "superior", blood = 6) {
 }
 
 describe("Superior Mettle (101905)", () => {
+  it("is immediate damage prevention: never before range, only in damage resolution with damage pending [LSJ 20001114]", () => {
+    for (const level of ["basic", "superior"] as const) {
+      const g = fight({ hand: ["Superior Mettle"], v1: { disciplines: { for: level } } });
+      const seen: string[] = [];
+      expect(g.walk((dp) => {
+        if (dp.window === "combat.damageResolution" && dp.seat === "Alice") return true;
+        if (dp.seat === "Alice" && dp.options.some((o) => o.id.startsWith("play:Superior Mettle"))) seen.push(dp.window);
+        return false;
+      })).toBe(true);
+      expect(seen).toEqual([]);
+      expect(g.offered(`play:Superior Mettle:${level}`)).toBe(true);
+      expect(g.cf()!.pendingDamage.length).toBeGreaterThan(0);
+    }
+  });
+
   it("prevents all damage from the strike it answers (card cost 1)", () => {
     const { after1 } = mettle("basic");
     expect(after1).toBe(5);

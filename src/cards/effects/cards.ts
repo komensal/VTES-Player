@@ -20018,11 +20018,14 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     modes: [
       // "[for] Prevent all damage from the opposing minion's strike." —
-      // one STRIKE, not one round.
+      // one STRIKE, not one round, and played in damage resolution:
+      // "Cannot be used if there is no damage to prevent" (immediate damage
+      // prevention, group G00154 [LSJ 20001114]) — it was offered before
+      // range with nothing pending (Antigravity trial, table 2).
       {
         level: "basic",
         discipline: "for",
-        effects: [{ kind: "preventOpposingStrike" }],
+        effects: [{ kind: "preventAll" }],
       },
       // "[FOR] As above, and each round of this combat, this vampire may
       // burn 1 blood to prevent all damage from the opposing minion's
@@ -20031,7 +20034,7 @@ export const cardSpecs: CardSpec[] = [
         level: "superior",
         discipline: "for",
         effects: [
-          { kind: "preventOpposingStrike" },
+          { kind: "preventAll" },
           { kind: "initialStrikeShield", bloodCost: 1 },
         ],
       },

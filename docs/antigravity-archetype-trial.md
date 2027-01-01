@@ -123,3 +123,7 @@ opens after the referendum. Still open: Neonate Breach's vote preview counts a f
 - *Dementation not reflected in `capacity`* — prompt only; `ollamaPrompt` now shows `capacityOf` (and the effective Discipline levels).
 - *Discard down after the final oust* (table 2 game 3, The Bitter and Sweet Story leaving play with its ousted controller) — REAL, fixed: `reconcileHandSizeDown` asks nothing once one Methuselah stands. Test in library-verify-wave-532 (fails on the old code).
 - *Fame offered while Lab 2's Fame is in play* — not a bug: bringing a second unique card of the same name into play contests it (rulebook p. 17, Contested Cards); the engine offers the contest.
+- *Superior Mettle offered before range* (table 2 game 5) — REAL, fixed: immediate damage prevention (group G00154, "cannot be used if there is no damage to prevent" [LSJ 20001114]) is played in damage resolution; both modes now `preventAll`. Test in wave-542 (fails on the old code).
+- *Liquidation preview +7 pool* — REAL (preview only), fixed: the summary reads `pool`, not the cards burned.
+- *Dmitra Ilyanova's political action missing* — REAL, and eight more vampires with the same gap: logged OPEN in docs/partial-support.md as one wave.
+- Not bugs: an event uses the discard phase action (p. 36); Wider View at 1 pool (its cost would oust); Magic of the Smith found no equipment (the deck's only one was in the ash heap).

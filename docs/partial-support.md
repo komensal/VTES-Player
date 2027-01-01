@@ -221,3 +221,25 @@ it carries its own `allyAbilities.lockForStealth` instead (the p. 26
 on the rule that matters). Lifting `lockGrant` into a grafted helper
 called from `compileSpec` would let both use one path — worth doing when
 a third card type needs it, not in the middle of a card wave.
+
+## OPEN — vampires whose printed referendum is missing (found 2027-01-01)
+
+Found from the Antigravity archetype trial (Dmitra Ilyanova's political action was not offered). Each of these
+prints "… can call a referendum to … as a +1 stealth political action", and each is built as `flatCrypt` with a
+flat `stealth: 1` (or nothing) — the action and its referendum do not exist. Only Benjamin Rose (G5) and Horatio
+Ballard (G3) have the handler shape (`actionOptions` → `announceEntryAction({ political: true, stealth: 1,
+referendumSource })` → `applyReferendum`). The "fala … wierna" comments on these lines are no evidence.
+
+| Vampire | id | What the referendum does |
+|---|---|---|
+| Dmitra Ilyanova (G5) | 200349 | distribute 4 blood from the bank among ready vampires |
+| Mamadou Keita (G4) | 200906 | 1 unpreventable damage to a ready minion |
+| Montecalme (G5) | 201007 | burn any location |
+| Undele (G5) | 201409 | move two minion cards from your ash heap to hand (discard afterward) |
+| Kahina the Sorceress (G3) | 200742 | 1 damage to each minion with your corruption counters |
+| Zane (G5) | 201501 | if not a prince, receive (and contest) a prince's title |
+| Kai Simmons (G4) | 200743 | other seats' titled Sabbat vampires can call it to steal Kai |
+| Theo Bell (G2 ADV) | 201363 | with a Gehenna card in play, a justicar / Inner Circle member can call it to burn Theo |
+| Maxwell (G3) | 200966 | if untitled, the referendum half (check the printed text) |
+
+Build as one wave by mechanic (terms fixed at announcement where the card names a target, p. 25).

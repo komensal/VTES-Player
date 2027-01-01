@@ -110,3 +110,10 @@ describe("every play option carries one", () => {
     expect(seen).toBeGreaterThan(50);
   });
 });
+
+describe("the preview sizes a pool gain by the pool (Antigravity trial: Liquidation said +7)", () => {
+  it("Liquidation: burn 7 cards to gain 3 pool is poolGain 3", () => {
+    const spec = cardSpecs.find((s) => s.name === "Liquidation")!;
+    expect(summariseEffects(spec.modes[0]!.effects)).toEqual([{ tag: "poolGain", amount: 3 }]);
+  });
+});

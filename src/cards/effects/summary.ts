@@ -757,6 +757,9 @@ const PERMANENT_TAGS: Record<string, PlayEffectTag> = {
  *  units", which the reader must not treat as nothing. */
 function amountOf(p: EffectPrimitive): number | undefined {
   const o = p as unknown as Record<string, unknown>;
+  // Liquidation: "Burn 7 cards … to gain 3 pool" — the size of the pool gain is `pool`, not the cards burned
+  // (Antigravity trial: the preview said +7 pool).
+  if (p.kind === "burnLibraryForPool") return p.pool;
   // `points`: the pool a referendum allocates to burn (Kine Resources Contested: "allocate 4 points").
   for (const key of ["amount", "base", "value", "bonus", "count", "points"]) {
     const v = o[key];
