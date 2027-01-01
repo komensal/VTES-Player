@@ -302,3 +302,26 @@ describe("a bleed for 0 (bleedZero, Antigravity trial 2027-01-01)", () => {
     expect(pick(0)).toBe("bleed:V1");
   });
 });
+
+describe("a wake or intercept card that cannot lead to a block (wakeWaste, Antigravity exam 2027-01-01)", () => {
+  const wake = { id: "play:On the Qui Vive:-:V1:c1", kind: "playCard", label: "wake", card: "c1", minion: "V1", params: {},
+    effects: [{ tag: "wake" }] } as unknown as LegalOption;
+  const pass = { id: "pass", kind: "pass", label: "pass" } as LegalOption;
+  const pick = (window: string, weights = {}): string => {
+    const s = threeSeatGame();
+    const options = [wake, pass];
+    const dp = { seq: 1, seat: ME, window, options } as unknown as DecisionPoint;
+    return new HeuristicAgent({ seed: 5, weights }).decide(dp, options, viewFor(s, ME));
+  };
+  it("after the action resolved, the wake loses to passing", () => {
+    expect(pick("action.afterResolution", { wakeWaste: -0.5 })).toBe("pass");
+  });
+  it("with no action to block, the wake loses to passing", () => {
+    expect(pick("action.effects", { wakeWaste: -0.5 })).toBe("pass");
+  });
+  it("control: unpriced (the default), the score is unchanged from before", () => {
+    const a = pick("action.afterResolution");
+    const b = pick("action.afterResolution", { wakeWaste: 0 });
+    expect(a).toBe(b);
+  });
+});

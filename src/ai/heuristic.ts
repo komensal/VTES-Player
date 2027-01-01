@@ -65,6 +65,11 @@ export interface Weights {
    *  pool. Non-zero: such a bleed scores this instead of `bleedPrey`. 0 (default): as before — the Antigravity
    *  archetype trial (2027-01-01) saw the live bot bleed for 0 turn after turn (Carlton Van Wyk, Vagabond Mystic). */
   bleedZero: number;
+  /** A card that only wakes or adds intercept, played where it cannot lead to a block — after the action has
+   *  resolved, or a wake for a minion that cannot block this action. Non-zero: it scores this. 0 (default): as
+   *  before — the Antigravity exam (2027-01-01, table 2) found the live bot playing On the Qui Vive and Eyes of
+   *  Argus in ~230 decisions where the model passed, many after resolution. */
+  wakeWaste: number;
   /** Getting vampires out is the whole early game. */
   influenceTransfer: number;
   /**
@@ -502,6 +507,7 @@ export const DEFAULT_WEIGHTS: Weights = {
   // Below `pass` (0.5): a hunt that gains nothing still locks the vampire.
   huntFutile: -0.5,
   bleedZero: 0,
+  wakeWaste: 0,
   hunt: 1,
   influenceTransfer: 6,
   influenceProgress: 6,
@@ -1836,6 +1842,12 @@ export class HeuristicAgent implements Agent {
     me: SeatId,
   ): number {
     const w = this.w;
+    if (w.wakeWaste !== 0) {
+      const tags = (o.effects ?? []).map((e) => e.tag);
+      const onlyBlockHelp = tags.length > 0 && tags.every((t) => t === "wake" || t === "intercept");
+      if (onlyBlockHelp && (dp.window === "action.afterResolution" ||
+          (tags.includes("wake") && !this.blockFeasible(view, me, o.minion)))) return w.wakeWaste;
+    }
     // The AI does not read card TEXT — that would be a second, drifting
     // model of what cards do. It reads what the engine now reports on the
     // option: the LIVE cost, already including every modifier in force
