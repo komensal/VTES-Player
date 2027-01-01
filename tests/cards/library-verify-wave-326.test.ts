@@ -926,6 +926,17 @@ describe("Hel-Blá (4.162)", () => {
     expect(state.seats[0]!.ashHeap?.some((c) => c.id === "frk") ?? false).toBe(false);
   });
 
+  it("Rotting Behemoth with nothing else in the ash heap burns itself on entry, and the lock does not crash (gen-13 self-play)", () => {
+    const { state, engine } = helBoard([{ id: "rb", name: "Rotting Behemoth" }]);
+    expect(walkTo(engine, "act:Hel-Blá (G6)")).toBe(true);
+    const opt = findReviveOption(engine, "rb");
+    expect(opt).toBeDefined();
+    engine.choose(opt!);
+    expect(() => drive(engine, state, [], () => state.eventLog.some((e) => e.type === "ActionResolved"))).not.toThrow();
+    expect(state.seats.flatMap((x) => x.minions).some((m) => m.id === "rb")).toBe(false);
+    expect(state.seats[0]!.ashHeap?.some((c) => c.id === "rb") ?? false).toBe(true);
+  });
+
   it("printed: with 0 blood the action is not offered; when blocked it spends nothing and leaves the ally in the ash heap", () => {
     const poor = helBoard([{ id: "bone", name: "Bone Shambler" }]);
     poor.hel.blood = 0;

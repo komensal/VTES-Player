@@ -26030,8 +26030,11 @@ function addCryptAbilities(
           ops.returnAllyFromAshHeap(seat, p["card"]);
           // "…LOCKED": `returnAllyFromAshHeap` puts an ally into the
           // ready region unlocked (Split the Veil says nothing), so the
-          // lock is this card's own clause.
-          ops.emit({ type: "MinionLocked", minion: p["card"] });
+          // lock is this card's own clause. The ally is chosen at
+          // announcement and can leave the ash heap before resolution, so
+          // nothing may have come back to lock (gen-13 self-play, Hel-Blá:
+          // "unknown minion").
+          if (findMinion(ops.state, p["card"])) ops.emit({ type: "MinionLocked", minion: p["card"] });
           return;
         }
         case "yieldTitle": {
