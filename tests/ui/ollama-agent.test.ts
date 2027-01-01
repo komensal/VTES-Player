@@ -455,5 +455,7 @@ describe("the prompt shows the Discipline levels a minion plays at", () => {
     const prompt = ollamaPrompt(dp as never, dp.options as never, viewFor(state, "Alice"));
     expect(prompt).toContain('"dem":"superior"');
     expect(prompt).not.toContain('"dem":"basic"');
+    // …and the +1 capacity the Dementation card gives (table 2, game 2: Eddie Gaines and Cassandra).
+    expect(prompt).toContain(`"capacity":${(v.capacity ?? 0) + 1}`);
   });
 });

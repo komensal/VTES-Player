@@ -128,7 +128,7 @@ export function ollamaPrompt(dp: DecisionPoint, options: LegalOption[], view: Pl
   const wanted = new Set(["object", "table", "winning", ...(RULES[section] ?? ["actions"])]);
   const rules = RULE_SECTIONS.filter((s) => wanted.has(s.id)).map(ruleText);
   const minionSummary = (m: PlayerView["seats"][number]["minions"][number]) => ({
-    id: m.id, name: m.name, kind: m.kind, blood: m.blood, capacity: m.capacity,
+    id: m.id, name: m.name, kind: m.kind, blood: m.blood, capacity: capacityOf(m),
     strength: m.strength, bleed: m.bleedAmount, locked: m.locked, torpor: m.inTorpor,
     // The levels it plays at — printed plus Discipline cards and other boosts (Antigravity trial: Cassandra with
     // one Dementation read as basic [dem]).
