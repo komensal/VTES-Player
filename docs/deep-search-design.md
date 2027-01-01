@@ -127,6 +127,18 @@ opened it; the final pick is one-ply's rule on the averaged gains. `belief` buil
 combat cards can appear in the simulation. `worlds=1` without `belief` is exactly the earlier tree (tested).
 Bench: `tree=48,worlds=4,belief` against `tree=48`, 400 mixed deals — result below when it lands.
 
+## 7. An ordering prior for the tree (2027-01-01, design only)
+
+The tree opens root options in the heuristic policy's order (`order` in `treeDecide`) and widens progressively,
+so the order decides which options are ever simulated. The policy head of docs/policy-head-design.md cannot
+serve: it scores the planner's 13 round-intent classes, not the options of one decision. An ordering prior needs
+a PER-OPTION scorer: (position encoded for the deciding seat, option features) → logit, trained on the tree's own
+root visit counts or final pick. Steps: (1) record (masked encoding, offered option ids, the tree's per-option
+gains and pick) from SearchAgent self-play — generation runs today record the planner, not the tree; (2) an
+option embedding from the card vocabulary plus the option kind; (3) train beside the value head; (4) `prior=net`
+in the value-search spec reorders `order` and, as a second switch, replaces the policy term in the final pick.
+Bench each switch against `tree=48`, 400 deals. Not started: step 1 needs a SearchAgent self-play run.
+
 ## 4. Not in this plan
 
 Paid or cloud compute (local only). Changing the information boundary. Human game logs as training data (the
