@@ -122,3 +122,4 @@ opens after the referendum. Still open: Neonate Breach's vote preview counts a f
 - *`turn.master` skipped* (table 2 games 1 and 2) — not a bug: the seat played an out-of-turn master the turn before (Direct Intervention, Sudden Reversal), which costs its next master phase action (p. 8). Replayed from the stored answers (tmp-dbg replay, VP match).
 - *Dementation not reflected in `capacity`* — prompt only; `ollamaPrompt` now shows `capacityOf` (and the effective Discipline levels).
 - *Discard down after the final oust* (table 2 game 3, The Bitter and Sweet Story leaving play with its ousted controller) — REAL, fixed: `reconcileHandSizeDown` asks nothing once one Methuselah stands. Test in library-verify-wave-532 (fails on the old code).
+- *Fame offered while Lab 2's Fame is in play* — not a bug: bringing a second unique card of the same name into play contests it (rulebook p. 17, Contested Cards); the engine offers the contest.
