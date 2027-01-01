@@ -19667,7 +19667,9 @@ export class VtesEngine implements EngineOps {
         // minion's blood (WMRH Talk Radio); the minion still names whose
         // failure to block triggers it.
         if (p.seat) this.emit({ type: "PoolBurned", seat: p.seat, amount: p.amount });
-        else this.emit({ type: "BloodBurned", minion: p.minion, amount: p.amount });
+        // The minion can have left play during the action (gen-13 self-play
+        // game 8921: "unknown minion"); a minion not in play has no blood to burn.
+        else if (findMinion(this.state, p.minion)) this.emit({ type: "BloodBurned", minion: p.minion, amount: p.amount });
       }
     }
     // "If this vampire did not block this action, lock / attach it"
