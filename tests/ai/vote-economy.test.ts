@@ -280,3 +280,25 @@ describe("burning a hand card or the Edge for a vote is not free (voteBurnCardCo
     expect(plain.score(options[1]!, dp, v)).toBe(plain.score(options[3]!, dp, v));
   });
 });
+
+describe("a bleed for 0 (bleedZero, Antigravity trial 2027-01-01)", () => {
+  const opts = (amount: number): LegalOption[] => [
+    { id: "bleed:V1", kind: "takeAction", label: "bleed", minion: "V1", action: "bleed", bleed: amount } as LegalOption,
+    { id: "end", kind: "endMinionPhase", label: "end" } as LegalOption,
+  ];
+  const pick = (amount: number, weights = {}): string => {
+    const s = threeSeatGame();
+    const options = opts(amount);
+    const dp: DecisionPoint = { seq: 1, seat: ME, window: "turn.minion", options };
+    return new HeuristicAgent({ seed: 5, weights }).decide(dp, options, viewFor(s, ME));
+  };
+  it("priced futile, a 0-bleed loses to ending the turn", () => {
+    expect(pick(0, { bleedZero: -0.5 })).toBe("end");
+  });
+  it("a 1-bleed still bleeds with the switch on", () => {
+    expect(pick(1, { bleedZero: -0.5 })).toBe("bleed:V1");
+  });
+  it("control: unpriced (the default), the 0-bleed is still taken", () => {
+    expect(pick(0)).toBe("bleed:V1");
+  });
+});

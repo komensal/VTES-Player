@@ -61,6 +61,10 @@ export interface Weights {
    * pricing it like any other hunt.
    */
   huntFutile: number;
+  /** A bleed the engine prices at 0 (a 0-bleed ally, a bleed reduced to nothing) locks the minion and moves no
+   *  pool. Non-zero: such a bleed scores this instead of `bleedPrey`. 0 (default): as before — the Antigravity
+   *  archetype trial (2027-01-01) saw the live bot bleed for 0 turn after turn (Carlton Van Wyk, Vagabond Mystic). */
+  bleedZero: number;
   /** Getting vampires out is the whole early game. */
   influenceTransfer: number;
   /**
@@ -497,6 +501,7 @@ export const DEFAULT_WEIGHTS: Weights = {
   huntWhenEmpty: 20,
   // Below `pass` (0.5): a hunt that gains nothing still locks the vampire.
   huntFutile: -0.5,
+  bleedZero: 0,
   hunt: 1,
   influenceTransfer: 6,
   influenceProgress: 6,
@@ -1334,6 +1339,7 @@ export class HeuristicAgent implements Agent {
         // fixtures working rather than assuming 1
         // (docs/richer-options-design.md).
         const amount = o.bleed ?? actor?.bleedAmount ?? 1;
+        if (amount <= 0 && w.bleedZero !== 0) return w.bleedZero;
         // A bleed the target can absorb forever is still progress; a
         // bleed that can OUST them is the whole game.
         // A predator bleed (Rafaele Giovanni) ousts for no victory point,
