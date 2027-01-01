@@ -26592,6 +26592,9 @@ export class VtesEngine implements EngineOps {
   ): void {
     const seat = getSeat(this.state, seatId);
     if (seat.ousted) return;
+    // The last Methuselah standing has won: no hand-size standing rule after the final oust (Antigravity trial,
+    // The Bitter and Sweet Story leaving play with its ousted controller).
+    if (standingSeats(this.state).length <= 1) return;
     if (cardsTowardHandSize(this.state, seatId) <= handSizeOf(this.state, seatId)) {
       if (shuffleAfter) this.shuffleLibrary(seatId);
       return;

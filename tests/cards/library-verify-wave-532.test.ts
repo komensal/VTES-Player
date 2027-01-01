@@ -408,3 +408,35 @@ describe("Constanza Vinti (G2)", () => {
     expect(bleed((s) => ventrue(s, 2))).toBe(base);
   });
 });
+
+describe("The Bitter and Sweet Story: no discard down after the final oust (Antigravity trial, table 2)", () => {
+  function lastOust(carolStanding: boolean) {
+    const state = threeSeatGame();
+    state.seats[1]!.permanents.push(inPlay("bs", "The Bitter and Sweet Story"));
+    state.seats[0]!.victoryPoints = 1;
+    state.seats[0]!.hand = Array.from({ length: 9 }, (_, i) => ({ id: `h${i}`, name: "Conditioning" }));
+    state.seats[0]!.library = Array.from({ length: 12 }, (_, i) => ({ id: `l${i}`, name: "Conditioning" }));
+    state.seats[1]!.hand = [];
+    state.seats[1]!.pool = 1;
+    if (!carolStanding) state.seats[2]!.ousted = true;
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [["Alice", "bleed:V1"]]);
+    const seen: string[] = [];
+    for (let i = 0; i < 40 && !state.seats[1]!.ousted; i++) step(engine);
+    expect(state.seats[1]!.ousted).toBe(true);
+    for (let i = 0; i < 10; i++) {
+      const dp = engine.decision();
+      if (!dp) break;
+      seen.push(...dp.options.map((o) => o.id));
+      if (dp.options.some((o) => o.id.includes(":handSizeDown:"))) break;
+      step(engine);
+    }
+    return seen;
+  }
+  it("the last rival ousted: the game is over, no handSizeDown choice", () => {
+    expect(lastOust(false).some((i) => i.includes(":handSizeDown:"))).toBe(false);
+  });
+  it("control: with a rival still standing, the card leaving play does ask for the discard down", () => {
+    expect(lastOust(true).some((i) => i.includes(":handSizeDown:"))).toBe(true);
+  });
+});
