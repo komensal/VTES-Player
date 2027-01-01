@@ -164,7 +164,9 @@ export function policyFromName(name: string): PolicySpec {
       // `bleedzero`: a bleed for 0 scores like a futile hunt (Antigravity trial, 2027-01-01).
       let bleedZero = false;
       // `wakewaste`: a wake / intercept card that cannot lead to a block scores as futile.
-      let wakeWaste = false;
+      let wakeWaste = false;
+      // `convert`: Anarch Convert is brought out for its as-enter ability, not as a body.
+      let convertRule = false;
       for (const o of opts) {
         const [k, v] = o.split("=");
         if (k === "politics" && v === "policy") defer.add("referendum");
@@ -182,7 +184,8 @@ export function policyFromName(name: string): PolicySpec {
         else if (k === "bleedcards" && v === undefined) bleedCards = true;
         else if (k === "votecost" && v === undefined) voteCost = true;
         else if (k === "bleedzero" && v === undefined) bleedZero = true;
-        else if (k === "wakewaste" && v === undefined) wakeWaste = true;
+        else if (k === "wakewaste" && v === undefined) wakeWaste = true;
+        else if (k === "convert" && v === undefined) convertRule = true;
         // 2026-12-28 review fixes: `ownvotes`, `vpfloor`, `cover`, or `fixes` for all three.
         else if (k === "ownvotes" && v === undefined) ownVotes = true;
         else if (k === "vpfloor" && v === undefined) vpFloor = true;
@@ -201,14 +204,15 @@ export function policyFromName(name: string): PolicySpec {
       const keepPolicyChoice = defer.has("political") ? (o: LegalOption) => o.kind === "playCard" && politicalActions().has(o.name) : undefined;
       // `idle` (§6): in another seat's action that is not aimed at this seat and that it cannot block, pass.
       const forcePass = defer.has("idle") ? idleInAction : undefined;
-      const tags = [...(defer.size > 0 ? [`${[...defer].sort().join("+")} by policy`] : []), ...(rules ? ["rules"] : []), ...(rules2 ? ["rules2"] : []), ...(samples > 1 ? [`samples=${samples}`] : []), ...(replies === "model" ? ["replies"] : []), ...(horizon !== "action" ? [`horizon=${horizon}`] : []), ...(maxOptions !== null ? [`options=${maxOptions}`] : []), ...(passMargin > 0 ? [`pass=${passMargin}`] : []), ...(oustedNet ? ["ousted=net"] : []), ...(treeSims > 0 ? [`tree=${treeSims}`] : []), ...(treeC !== undefined ? [`treeC=${treeC}`] : []), ...(treeWorlds > 1 ? [`worlds=${treeWorlds}`] : []), ...(treeBelief ? ["belief"] : []), ...(bleedCards ? ["bleedcards"] : []), ...(voteCost ? ["votecost"] : []), ...(bleedZero ? ["bleedzero"] : []), ...(wakeWaste ? ["wakewaste"] : []), ...(ownVotes ? ["ownvotes"] : []), ...(vpFloor ? ["vpfloor"] : []), ...(coverCards ? ["cover"] : [])];
+      const tags = [...(defer.size > 0 ? [`${[...defer].sort().join("+")} by policy`] : []), ...(rules ? ["rules"] : []), ...(rules2 ? ["rules2"] : []), ...(samples > 1 ? [`samples=${samples}`] : []), ...(replies === "model" ? ["replies"] : []), ...(horizon !== "action" ? [`horizon=${horizon}`] : []), ...(maxOptions !== null ? [`options=${maxOptions}`] : []), ...(passMargin > 0 ? [`pass=${passMargin}`] : []), ...(oustedNet ? ["ousted=net"] : []), ...(treeSims > 0 ? [`tree=${treeSims}`] : []), ...(treeC !== undefined ? [`treeC=${treeC}`] : []), ...(treeWorlds > 1 ? [`worlds=${treeWorlds}`] : []), ...(treeBelief ? ["belief"] : []), ...(bleedCards ? ["bleedcards"] : []), ...(voteCost ? ["votecost"] : []), ...(bleedZero ? ["bleedzero"] : []), ...(wakeWaste ? ["wakewaste"] : []), ...(convertRule ? ["convert"] : []), ...(ownVotes ? ["ownvotes"] : []), ...(vpFloor ? ["vpfloor"] : []), ...(coverCards ? ["cover"] : [])];
       const name = tags.length > 0 ? `search(value, ${tags.join(", ")})` : "search(value)";
       // `rules2` (§9) is the second batch on top of the first.
       const baseWeights = rules2 ? { softRules: 1, softRules2: 1 } : rules ? { softRules: 1 } : null;
       const withBleed = bleedCards ? { ...(baseWeights ?? {}), bleedActionCards: 1 } : baseWeights;
       const withVotes = voteCost ? { ...(withBleed ?? {}), voteBurnCardCost: 2, voteBurnEdgeCost: 2.5 } : withBleed;
       const withZero = bleedZero ? { ...(withVotes ?? {}), bleedZero: -0.5 } : withVotes;
-      const policyWeights = wakeWaste ? { ...(withZero ?? {}), wakeWaste: -0.5 } : withZero;
+      const withWake = wakeWaste ? { ...(withZero ?? {}), wakeWaste: -0.5 } : withZero;
+      const policyWeights = convertRule ? { ...(withWake ?? {}), convertRule: 3 } : withWake;
       const extra = { ...(policyWeights ? { policyWeights } : {}), ...(samples > 1 ? { samples } : {}), ...(replies === "model" ? { replies } : {}), ...(horizon !== "action" ? { horizon } : {}), ...(maxOptions !== null ? { maxOptions } : {}), ...(passMargin > 0 ? { passMargin } : {}), ...(treeSims > 0 ? { treeSims } : {}), ...(treeC !== undefined ? { treeC } : {}), ...(treeWorlds > 1 ? { treeWorlds } : {}), ...(treeBelief ? { treeBelief } : {}), ...(ownVotes ? { ownVotes } : {}), ...(vpFloor ? { vpFloor } : {}), ...(coverCards ? { coverCards } : {}) };
       return { name, make: (s) => new SafeAgent(new SearchAgent({ registry, seed: s, weights, valueModel: model, ...extra, ...(policyWindow ? { policyWindow } : {}), ...(keepPolicyChoice ? { keepPolicyChoice } : {}), ...(forcePass ? { forcePass } : {}) })) };
     }

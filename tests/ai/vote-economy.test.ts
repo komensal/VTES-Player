@@ -325,3 +325,39 @@ describe("a wake or intercept card that cannot lead to a block (wakeWaste, Antig
     expect(a).toBe(b);
   });
 });
+
+describe("Anarch Convert is brought out for its ability (convertRule, owner report 2027-01-01)", () => {
+  function influence(weights = {}, withTarget = false): string {
+    const s = threeSeatGame();
+    const me = s.seats.find((x) => x.id === ME)!;
+    me.pool = 20;
+    const base = me.minions[0]!;
+    if (!withTarget) me.minions = [];
+    else base.title = null;
+    me.uncontrolled = [
+      { card: { ...base, id: "AC", name: "Anarch Convert (ANY)", capacity: 1, title: null }, counters: 0 },
+      { card: { ...base, id: "BIG", name: "Big Vampire", capacity: 6, title: null }, counters: 3 },
+    ];
+    const options = ["AC", "BIG"].map((id) => ({ id: `inf:add:${id}`, kind: "transferToVampire", label: id, minion: id }) as LegalOption);
+    const dp = { seq: 1, seat: ME, window: "turn.influence", options } as unknown as DecisionPoint;
+    return new HeuristicAgent({ seed: 5, weights }).decide(dp, options, viewFor(s, ME));
+  }
+  it("control: unpriced, the one-counter-left convert is finished first", () => {
+    expect(influence()).toBe("inf:add:AC");
+  });
+  it("with no other non-titled vampire in play, the convert waits", () => {
+    expect(influence({ convertRule: 3 })).toBe("inf:add:BIG");
+  });
+  it("with a target in play, the convert is finished as before", () => {
+    expect(influence({ convertRule: 3 }, true)).toBe("inf:add:AC");
+  });
+  it("at its entry, removing it beats keeping it", () => {
+    const s = threeSeatGame();
+    const options = [
+      { id: "choice:Anarch Convert (ANY):AC:convert:keep", kind: "answerChoice", label: "keep", params: { keep: "1" } },
+      { id: "choice:Anarch Convert (ANY):AC:convert:V1:pool", kind: "answerChoice", label: "remove", params: { target: "V1", benefit: "pool" } },
+    ] as unknown as LegalOption[];
+    const dp = { seq: 1, seat: ME, window: "choice", options } as unknown as DecisionPoint;
+    expect(new HeuristicAgent({ seed: 5, weights: { convertRule: 3 } }).decide(dp, options, viewFor(s, ME))).toBe(options[1]!.id);
+  });
+});

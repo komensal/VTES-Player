@@ -70,6 +70,11 @@ export interface Weights {
    *  before — the Antigravity exam (2027-01-01, table 2) found the live bot playing On the Qui Vive and Eyes of
    *  Argus in ~230 decisions where the model passed, many after resolution. */
   wakeWaste: number;
+  /** Anarch Convert is played for its as-enter ability (remove it: a non-titled vampire becomes Anarch, +1 pool
+   *  or a crypt draw), which needs another non-titled vampire already in play. Non-zero: removing it scores this
+   *  much above keeping it, and finishing its influence with no target scores as a bare transfer instead of the
+   *  one-counter-left progress bonus. 0 (default): as before (owner report 2027-01-01: bots bring it out first). */
+  convertRule: number;
   /** Getting vampires out is the whole early game. */
   influenceTransfer: number;
   /**
@@ -508,6 +513,7 @@ export const DEFAULT_WEIGHTS: Weights = {
   huntFutile: -0.5,
   bleedZero: 0,
   wakeWaste: 0,
+  convertRule: 0,
   hunt: 1,
   influenceTransfer: 6,
   influenceProgress: 6,
@@ -1060,6 +1066,7 @@ export class HeuristicAgent implements Agent {
     if (selfOusts(o, view)) return w.selfOustGuard;
     const wildHuntX = o.params["wildHuntX"];
     if (wildHuntX !== undefined) return base + Number(wildHuntX) * w.strikeDamage;
+    if (w.convertRule !== 0 && o.id.startsWith("choice:Anarch Convert") && o.params["target"]) return base + w.convertRule;
 
     // A COST, with a choice of currency. Pool is life (p. 4); blood is
     // fuel — so blood, unless the vampire cannot spare it.
@@ -1214,6 +1221,8 @@ export class HeuristicAgent implements Agent {
     if (!entry?.card) return w.influenceTransfer;
     const capacity = entry.card.capacity;
     const remaining = Math.max(1, capacity - entry.counters);
+    if (w.convertRule !== 0 && entry.card.name?.startsWith("Anarch Convert") && remaining <= 1 &&
+        !(seat?.minions ?? []).some((m) => m.kind === "vampire" && m.title === null)) return w.influenceTransfer;
     // WHICH vampire unlocks the hand you are actually holding. A card's
     // requirements live in the handler registry, which this policy has no
     // access to and should not — so the engine counts them and says
