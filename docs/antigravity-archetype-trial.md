@@ -127,3 +127,5 @@ opens after the referendum. Still open: Neonate Breach's vote preview counts a f
 - *Liquidation preview +7 pool* — REAL (preview only), fixed: the summary reads `pool`, not the cards burned.
 - *Dmitra Ilyanova's political action missing* — REAL, and eight more vampires with the same gap: logged OPEN in docs/partial-support.md as one wave.
 - Not bugs: an event uses the discard phase action (p. 36); Wider View at 1 pool (its cost would oust); Magic of the Smith found no equipment (the deck's only one was in the ash heap).
+- *Anarchist Uprising passed 7–4 but burned nothing* (table 2 game 5) — not a bug: replayed on the trial's engine, Lab 3 cast 7 against — three ready barons (Ángel Guerrero, Branimira, Adrino Manauara; locked vampires are ready, 2 votes each, p. 28) and the Edge. 7–7 is a tie, and a tie fails.
+- Trial finished: 10/10 games, 8 wins, mean 3.60 VP (+2.90 ±0.85 vs Balanced), Helium medium on table 2.
