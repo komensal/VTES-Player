@@ -125,7 +125,10 @@ each) and averages each root option's gain (child value minus that world's root 
 opened it; the final pick is one-ply's rule on the averaged gains. `belief` builds each world with `sampleWorld`
 (belief.ts: the other seats' face-down cards guessed from public reference lists), so blocks, reactions and
 combat cards can appear in the simulation. `worlds=1` without `belief` is exactly the earlier tree (tested).
-Bench: `tree=48,worlds=4,belief` against `tree=48`, 400 mixed deals — result below when it lands.
+Bench (2027-01-01, 400 mixed deals, frozen 393ae8b): `tree=12,worlds=4,belief` (the same 48 simulations split over
+four worlds) against `tree=48`: the single tree is AHEAD by 0.053 VP (margin 0.051), 1 game of 2000 hit the
+20,000-decision cap (seed 324, not yet examined). Splitting the budget costs more depth than the guessed hands
+buy back. `worlds=4` at 48 simulations each is four times the thinking time and was not benched. Off.
 
 ## 7. An ordering prior for the tree (2027-01-01, design only)
 
