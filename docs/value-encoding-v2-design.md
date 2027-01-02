@@ -137,3 +137,16 @@ already carry the edge and whose turn it is, so §2's list is what is still miss
   "crooked". Acceptable for training; the network is retrained after card fixes anyway.
 - A wider deck mix makes the value target noisier per sample; more games or epochs may be needed. The pilot
   measures validation error against gen-10's 1.205 on the same mix before committing 14 hours.
+
+## Results (48h window, 2027-01-01/02)
+
+- gen-12 (v2, its own games): value search `tree=48` against the live gen-9 (v1): gen-12 BEHIND by 0.210 VP
+  (margin 0.073, 200 deals).
+- gen-13 (v2, traits v2, league mix v3, 19,500 games + gen-12's; self-play closed by hand at 78/80 shards, two
+  games were heading to the 30,000-decision cap for 5+ hours): validation 1.231 VP (gen-12: 1.205, the mean:
+  1.598). Value search `tree=48` against the live gen-9: gen-13 BEHIND by 0.130 VP (margin 0.072, 200 deals,
+  `reports/value/gen13-search/`). The policy head (`--record-plans`) picks the planner's intent 32% of the time
+  against 61% for always-class-0: it learned nothing usable.
+- Verdict: v2 is not yet better than v1 in play. The live bot stays on gen-9. Open question for the next try:
+  whether v2's lower per-sample signal needs far more games, or whether encoding 2 loses information the v1
+  features carried.
