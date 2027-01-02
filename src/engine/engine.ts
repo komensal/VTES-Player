@@ -20136,7 +20136,13 @@ export class VtesEngine implements EngineOps {
         delete m.wakeLimit;
       }
     }
-    this.pop();
+    // The action frame, not whatever sits on top of it: a burn during resolution can push a
+    // Reform Body / Abandoning the Flesh offer above it (Nephandus burning a torpid vampire whose
+    // controller holds Reform Body), and popping that offer left the action to resolve again forever
+    // (gen-13 self-play game 7388). The offer stays and is answered next.
+    const at = this.state.frames.lastIndexOf(af);
+    if (at >= 0) this.state.frames.splice(at, 1);
+    else this.pop();
     // "When one of them bleeds successfully" (Chain of Command).
     const commanded = af.actionKind === "bleed" && success ? findMinion(this.state, af.acting) : null;
     if (commanded?.commandGroup !== undefined) {
